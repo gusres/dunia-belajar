@@ -252,11 +252,11 @@
   <div class="topbar">
     <div>
       <h1>🎙️ Audio Generator (111 Suara Lengkap &rarr; GitHub)</h1>
-      <p>Seluruh suara sistem, instruksi 7 game, dan soal PAUD–SD6 siap generate &amp; upload ke folder <code>audio/</code>.</p>
+      <p>Folder Admin • Seluruh suara sistem, instruksi 7 game, dan soal PAUD–SD6 siap generate &amp; upload ke <code>audio/</code>.</p>
     </div>
     <div class="topbar-btns">
       <button type="button" class="btn btn-sm btn-outline" onclick="paksaSegarkanCache()">🔄 Muat Ulang Terbaru</button>
-      <button type="button" class="btn btn-sm btn-outline" onclick="window.location.href='./'">&larr; Beranda</button>
+      <button type="button" class="btn btn-sm btn-outline" onclick="window.location.href='../'">&larr; Beranda</button>
     </div>
   </div>
 
@@ -1083,7 +1083,7 @@ function putarLokal(id) {
 }
 
 function putarGithub(id, ext = "wav") {
-  const a = new Audio(`./audio/${id}.${ext}?t=${Date.now()}`);
+  const a = new Audio(`../audio/${id}.${ext}?t=${Date.now()}`);
   a.play().catch(() => alert("File belum ter-deploy di Cloudflare Pages (tunggu ~30 detik setelah commit)."));
 }
 
