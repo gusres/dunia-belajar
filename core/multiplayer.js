@@ -1,5 +1,5 @@
 // =========================================================
-// MESIN MULTIPLAYER (SOLO, OFFLINE 1 LAYAR, ONLINE & BOT)
+// MESIN MULTIPLAYER (SOLO, SPLIT-SCREEN 2-4P, ONLINE & BOT)
 // =========================================================
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, set, get, update, onValue, off } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -22,11 +22,70 @@ function siapkanRTDB() {
 
 const MesinMultiplayer = {
   kodeRuangAktif: null,
-  peran: "host", // host atau tamu
+  peran: "host",
   listenerRef: null,
   timerBot: null,
 
-  // Penyeimbang kesulitan otomatis lintas jenjang (Smart Handicap)
+  // Membaca pengaturan mode & jumlah pemain dari URL game
+  ambilInfoMode() {
+    const p = new URLSearchParams(window.location.search);
+    const mode = p.get("mode") || "solo";
+    const jumlahPemain = mode === "split"
+      ? Math.max(2, Math.min(4, parseInt(p.get("pemain") || "2", 10)))
+      : 1;
+    const tipeTim = p.get("tim") || "vs"; // vs atau coop
+    const ruang = p.get("ruang") || "";
+    return { mode, jumlahPemain, tipeTim, ruang };
+  },
+
+  // Membangun kotak arena 1 sampai 4 pemain secara otomatis
+  buatArenaSplit(idWadah, jumlahPemain, namaPemain1 = "Pemain 1") {
+    const wadah = document.getElementById(idWadah);
+    if (!wadah) return;
+
+    if (jumlahPemain > 1) {
+      document.body.classList.add("mode-split-aktif");
+    }
+
+    wadah.className = `arena-split pemain-${jumlahPemain}`;
+    let html = "";
+    for (let i = 1; i <= jumlahPemain; i++) {
+      const labelNama = (i === 1) ? namaPemain1 : `Pemain ${i}`;
+      html += `
+        <div class="zona-pemain" data-p="${i}" id="zona-p-${i}">
+          <div class="header-zona">
+            <span class="badge-p${i}">P${i} • ${labelNama}</span>
+            <span>Skor: <strong id="skor-p-${i}">0</strong></span>
+          </div>
+          <div id="isi-zona-${i}" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:6px; padding-top:4px;"></div>
+        </div>
+      `;
+    }
+    wadah.innerHTML = html;
+  },
+
+  // Menyusun papan peringkat Juara 1 - 4 atau skor kerja sama tim
+  buatRingkasanPodium(daftarPemain, tipeTim = "vs") {
+    if (tipeTim === "coop") {
+      const totalSkor = daftarPemain.reduce((a, b) => a + b.skor, 0);
+      return `
+        <div style="font-size:1.1rem; font-weight:900; color:var(--aksen-utama); margin-bottom:6px;">
+          🤝 Kerja Sama Tim Berhasil!
+        </div>
+        <div>Total Skor Tim: <strong>${totalSkor} Poin</strong></div>
+      `;
+    }
+
+    const urut = [...daftarPemain].sort((a, b) => b.skor - a.skor);
+    const medali = ["🥇 Juara 1", "🥈 Juara 2", "🥉 Juara 3", "🏅 Juara 4"];
+    return urut.map((p, idx) => `
+      <div style="display:flex; justify-content:space-between; padding:6px 10px; background:var(--bg-arena); border-radius:8px; margin-bottom:4px; font-weight:800;">
+        <span>${medali[idx]}: ${p.nama}</span>
+        <span>${p.skor} Poin</span>
+      </div>
+    `).join("");
+  },
+
   aturanJenjang(jenjang) {
     const peta = {
       TK: { batasAngka: 10, waktuBonusDetik: 6, label: "TK / PAUD" },
@@ -37,7 +96,6 @@ const MesinMultiplayer = {
     return peta[jenjang] || peta.TK;
   },
 
-  // Buat ruang mabar online (kode 4 digit)
   async buatRuangOnline(gameId, tipeMode = "online-vs") {
     const db = siapkanRTDB();
     if (!db) return { sukses: false, pesan: "Koneksi internet / Realtime Database belum siap." };
@@ -48,8 +106,8 @@ const MesinMultiplayer = {
     const dataRuang = {
       kode,
       gameId,
-      tipeMode, // online-vs atau online-coop
-      status: "menunggu", // menunggu, main, selesai
+      tipeMode,
+      status: "menunggu",
       skorTim: 0,
       stikerTerbaru: "",
       pemain1: {
@@ -73,7 +131,6 @@ const MesinMultiplayer = {
     }
   },
 
-  // Gabung ke ruang mabar menggunakan kode 4 digit
   async gabungRuangOnline(kodeInput) {
     const db = siapkanRTDB();
     if (!db) return { sukses: false, pesan: "Koneksi internet belum siap." };
@@ -108,7 +165,6 @@ const MesinMultiplayer = {
     }
   },
 
-  // Pantau perubahan skor & status ruang secara real-time
   pantauRuang(kode, callbackUpdate) {
     const db = siapkanRTDB();
     if (!db) return;
@@ -127,7 +183,6 @@ const MesinMultiplayer = {
     this.hentikanBot();
   },
 
-  // Kirim skor & reaksi stiker cepat saat mabar
   async kirimProgresOnline(skorBaru, tambahSkorTim = 0) {
     const db = siapkanRTDB();
     if (!db || !this.kodeRuangAktif) return;
@@ -146,22 +201,10 @@ const MesinMultiplayer = {
     await update(ref(db, "ruang_mabar/" + this.kodeRuangAktif), updates).catch(() => {});
   },
 
-  async kirimStiker(emoji) {
-    const db = siapkanRTDB();
-    if (!db || !this.kodeRuangAktif) return;
-    const profil = window.SistemProfil ? window.SistemProfil.ambilProfilAktif() : null;
-    const pengirim = profil ? profil.nama : "Teman";
-    await update(ref(db, "ruang_mabar/" + this.kodeRuangAktif), {
-      stikerTerbaru: `${pengirim}: ${emoji}|${Date.now()}`
-    }).catch(() => {});
-  },
-
-  // Bot Cerdas Pengganti Otomatis (untuk latihan VS Bot atau jika lawan putus sinyal)
   jalankanBotLawan(kecepatanDetik = 6, onBotMenjawab) {
     this.hentikanBot();
     let skorBot = 0;
     this.timerBot = setInterval(() => {
-      // Bot punya peluang 75% menjawab benar agar anak tetap bersemangat
       if (Math.random() < 0.75) {
         skorBot += 10;
         if (onBotMenjawab) onBotMenjawab(skorBot);

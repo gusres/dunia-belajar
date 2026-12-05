@@ -278,3 +278,59 @@ body {
   0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(360deg); }
 }
+
+/* =========================================================
+   LAYAR TERBAGI (SPLIT-SCREEN) 2 - 4 PEMAIN BERSAMAAN
+   ========================================================= */
+body.mode-split-aktif {
+  padding: 6px 14px;
+  overflow: hidden;
+}
+
+.arena-split {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  height: calc(100vh - 58px);
+  min-height: 260px;
+  touch-action: manipulation;
+}
+
+.arena-split.pemain-1 { grid-template-columns: 1fr; }
+.arena-split.pemain-2 { grid-template-columns: 1fr 1fr; }
+.arena-split.pemain-3 { grid-template-columns: repeat(3, 1fr); }
+.arena-split.pemain-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+
+.zona-pemain {
+  background: var(--bg-kartu);
+  border: var(--border-kartu);
+  border-radius: 16px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.zona-pemain[data-p="1"] { border-color: #29B6F6; }
+.zona-pemain[data-p="2"] { border-color: #FF7043; }
+.zona-pemain[data-p="3"] { border-color: #66BB6A; }
+.zona-pemain[data-p="4"] { border-color: #AB47BC; }
+
+.header-zona {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 900;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed rgba(128, 128, 128, 0.35);
+}
+
+.badge-p1 { background: #29B6F6; color: #FFF; padding: 2px 8px; border-radius: 8px; }
+.badge-p2 { background: #FF7043; color: #FFF; padding: 2px 8px; border-radius: 8px; }
+.badge-p3 { background: #66BB6A; color: #FFF; padding: 2px 8px; border-radius: 8px; }
+.badge-p4 { background: #AB47BC; color: #FFF; padding: 2px 8px; border-radius: 8px; }
+/* AKHIR TAMBAHAN SPLIT-SCREEN */
