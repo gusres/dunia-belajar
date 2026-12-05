@@ -280,20 +280,34 @@ body {
 }
 
 /* =========================================================
-   LAYAR TERBAGI (SPLIT-SCREEN) SALING BERHADAPAN (TABLETOP)
+   KUNCI LAYAR PENUH TANPA SCROLL (100dvh) & SPLIT-SCREEN
    ========================================================= */
-body.mode-split-aktif {
+body.layar-game-penuh {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
   padding: 6px 12px;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Papan instruksi Audio Gate melayang di tengah meja saat bicara, lalu hilang otomatis */
+body.layar-game-penuh #papan-audio-gate {
+  flex-shrink: 0;
+  padding: 4px 12px !important;
+  margin: 0 auto 4px !important;
+  font-size: 0.85rem !important;
+  width: 100%;
+  max-width: 760px;
+}
+
+/* Pada mode layar terbagi 2-4 pemain, papan instruksi mengambang di tengah saat bicara */
 body.mode-split-aktif #papan-audio-gate {
-  display: none;
+  display: none !important;
 }
 
 body.mode-split-aktif:has(.terkunci-sentuh) #papan-audio-gate {
-  display: flex;
+  display: flex !important;
   position: fixed;
   top: 50%;
   left: 50%;
@@ -301,29 +315,30 @@ body.mode-split-aktif:has(.terkunci-sentuh) #papan-audio-gate {
   z-index: 8500;
   width: 88%;
   max-width: 460px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
 
 .arena-split {
   display: grid;
-  gap: 8px;
+  gap: 6px;
   width: 100%;
-  height: calc(100vh - 52px);
-  min-height: 250px;
+  flex: 1;
+  min-height: 0;
   touch-action: manipulation;
 }
 
 /* 1 Pemain: Layar penuh normal */
 .arena-split.pemain-1 {
   grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
   grid-template-areas: "p1";
 }
 
 /* 2 Pemain: Atas & Bawah saling berhadapan (180 derajat) */
 .arena-split.pemain-2 {
   grid-template-columns: 1fr;
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas:
     "p2"
     "p1";
@@ -331,8 +346,8 @@ body.mode-split-aktif:has(.terkunci-sentuh) #papan-audio-gate {
 
 /* 3 Pemain: P2 di atas (terbalik 180°), P1 & P3 berdampingan di bawah */
 .arena-split.pemain-3 {
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas:
     "p2 p2"
     "p1 p3";
@@ -340,8 +355,8 @@ body.mode-split-aktif:has(.terkunci-sentuh) #papan-audio-gate {
 
 /* 4 Pemain: P2 & P4 di atas (terbalik 180°), P1 & P3 di bawah */
 .arena-split.pemain-4 {
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas:
     "p2 p4"
     "p1 p3";
@@ -350,11 +365,12 @@ body.mode-split-aktif:has(.terkunci-sentuh) #papan-audio-gate {
 .zona-pemain {
   background: var(--bg-kartu);
   border: var(--border-kartu);
-  border-radius: 16px;
-  padding: 6px 10px;
+  border-radius: 14px;
+  padding: 5px 8px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  min-height: 0;
   position: relative;
   overflow: hidden;
   touch-action: manipulation;
@@ -366,17 +382,18 @@ body.mode-split-aktif:has(.terkunci-sentuh) #papan-audio-gate {
 .zona-pemain[data-p="4"] { grid-area: p4; border-color: #AB47BC; transform: rotate(180deg); }
 
 .header-zona {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 900;
-  padding-bottom: 3px;
+  padding-bottom: 2px;
   border-bottom: 1px dashed rgba(128, 128, 128, 0.35);
 }
 
-.badge-p1 { background: #29B6F6; color: #FFF; padding: 2px 8px; border-radius: 8px; }
-.badge-p2 { background: #FF7043; color: #FFF; padding: 2px 8px; border-radius: 8px; }
-.badge-p3 { background: #66BB6A; color: #FFF; padding: 2px 8px; border-radius: 8px; }
-.badge-p4 { background: #AB47BC; color: #FFF; padding: 2px 8px; border-radius: 8px; }
+.badge-p1 { background: #29B6F6; color: #FFF; padding: 1px 7px; border-radius: 7px; }
+.badge-p2 { background: #FF7043; color: #FFF; padding: 1px 7px; border-radius: 7px; }
+.badge-p3 { background: #66BB6A; color: #FFF; padding: 1px 7px; border-radius: 7px; }
+.badge-p4 { background: #AB47BC; color: #FFF; padding: 1px 7px; border-radius: 7px; }
 /* AKHIR TAMBAHAN SPLIT-SCREEN */
