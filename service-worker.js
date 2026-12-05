@@ -1,7 +1,7 @@
 // =========================================================
 // SERVICE WORKER PWA - ANTI-BLANK REDIRECT & OFFLINE CACHE
 // =========================================================
-const NAMA_CACHE = "dunia-belajar-v4";
+const NAMA_CACHE = "dunia-belajar-v6";
 const ASET_INTI = [
   "./",
   "./manifest.json",
@@ -11,6 +11,7 @@ const ASET_INTI = [
   "./core/ui-shell.js",
   "./core/audio-ai.js",
   "./core/multiplayer.js",
+  "./core/kurikulum-soal.js",
   "./games/mtk-hitung-buah",
   "./games/bindo-huruf-vokal",
   "./games/mtk-balap-hitung",
