@@ -9,7 +9,7 @@
   <script src="core/katalog-game.js"></script>
   <script src="core/kurikulum-soal.js"></script>
   <script src="core/ui-shell.js"></script>
-  <script src="core/audio-ai.js"></script>
+  <script src="core/audio-ai.js?v=111"></script>
   <script type="module" src="core/profil-cloud.js"></script>
   <script type="module" src="core/multiplayer.js"></script>
   <style>
@@ -90,7 +90,8 @@
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <div class="lencana-bintang">⭐ <span id="ui-bintang">0</span></div>
-        <button class="tombol-anak" style="padding:8px 12px; min-height:44px; font-size:0.9rem; background:#64748B;" onclick="bukaGantiProfil()">👤</button>
+        <button class="tombol-anak" id="btn-suara-beranda" style="padding:8px 12px; min-height:44px; font-size:0.95rem; background:var(--aksen-kedua);" onclick="toggleSuaraBeranda()" title="Suara">🔊</button>
+        <button class="tombol-anak" style="padding:8px 12px; min-height:44px; font-size:0.9rem; background:#64748B;" onclick="bukaGantiProfil()" title="Ganti Profil">👤</button>
       </div>
     </div>
 
@@ -241,7 +242,28 @@ const DAFTAR_HADIAH = [
   { id: "🛸", tipe: "stiker", nama: "Stiker UFO", harga: 30 }
 ];
 
+// Penghubung otomatis untuk fungsi suara versi lama
+window.playSuara = window.playSuara || ((idAtauTeks, opt) => window.AudioAI && window.AudioAI.play(idAtauTeks, opt));
+window.ucapkan   = window.ucapkan   || ((teks, opt)       => window.AudioAI && window.AudioAI.speak(teks, opt));
+window.bicara    = window.bicara    || ((teks, opt)       => window.AudioAI && window.AudioAI.speak(teks, opt));
+window.playVoice = window.playVoice || ((idAtauTeks, opt) => window.AudioAI && window.AudioAI.play(idAtauTeks, opt));
+
+function segarkanIkonSuara() {
+  const btn = document.getElementById("btn-suara-beranda");
+  if (btn && window.AudioAI) {
+    btn.textContent = window.AudioAI.isMuted() ? "🔇" : "🔊";
+  }
+}
+
+function toggleSuaraBeranda() {
+  if (!window.AudioAI) return;
+  const muted = window.AudioAI.toggleMute();
+  segarkanIkonSuara();
+  if (!muted) window.AudioAI.sfx("klik");
+}
+
 function inisialisasiBeranda() {
+  segarkanIkonSuara();
   if (!window.SistemProfil) return;
   const profil = window.SistemProfil.ambilProfilAktif();
   if (!profil) {
@@ -291,6 +313,7 @@ function bukaGantiProfil() {
 }
 
 function pindahTab(nama) {
+  if (window.AudioAI) window.AudioAI.sfx("klik");
   ["belajar", "toko", "rapor"].forEach(t => {
     document.getElementById("konten-" + t).style.display = (t === nama) ? "block" : "none";
     document.getElementById("tab-" + t).classList.toggle("aktif", t === nama);
@@ -317,6 +340,7 @@ function renderJenjang() {
 }
 
 function pilihJenjang(idJenjang) {
+  if (window.AudioAI) window.AudioAI.sfx("klik");
   jenjangDipilih = idJenjang;
   const j = window.DAFTAR_JENJANG[idJenjang];
   document.getElementById("jejak-pelajaran").textContent = `${j.ikon} ${j.nama}`;
@@ -336,6 +360,7 @@ function pilihJenjang(idJenjang) {
 }
 
 function pilihPelajaran(idPel) {
+  if (window.AudioAI) window.AudioAI.sfx("klik");
   pelajaranDipilih = window.DAFTAR_PELAJARAN.find(p => p.id === idPel);
   const j = window.DAFTAR_JENJANG[jenjangDipilih];
   document.getElementById("jejak-tema").textContent = `${j.nama} ➔ ${pelajaranDipilih.nama}`;
@@ -356,6 +381,7 @@ function pilihPelajaran(idPel) {
 }
 
 function pilihTemaMateri(idTema) {
+  if (window.AudioAI) window.AudioAI.sfx("klik");
   const daftarTema = window.HelperKatalog.ambilTemaByPelajaran(pelajaranDipilih.id);
   temaDipilih = daftarTema.find(t => t.id === idTema);
   const j = window.DAFTAR_JENJANG[jenjangDipilih];
@@ -389,6 +415,7 @@ function pilihLevel(lvl) {
 }
 
 function pilihGame(idGame) {
+  if (window.AudioAI) window.AudioAI.sfx("klik");
   gameDipilih = window.HelperKatalog.cariGame(idGame);
   if (!gameDipilih) return;
   pilihLevel("mudah");
@@ -546,25 +573,14 @@ function bukaRaporOrtu() {
   }).join("");
 }
 
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker
-        .register("./service-worker.js?v=111")
-        .then((reg) => {
-          reg.update();
-        })
-        .catch((err) => console.warn("SW gagal didaftarkan:", err));
-    });
-  }
-</script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./service-worker.js?v=111")
+      .then((reg) => reg.update())
+      .catch((err) => console.warn("SW gagal didaftarkan:", err));
+  });
 }
 </script>
-  <!-- 1. Muat mesin audio 111 suara terlebih dahulu -->
-  <script src="core/audio-ai.js?v=111"></script>
-
-  <!-- 2. Baru muat skrip menu utama / modul game Anda di bawahnya -->
-  <script src="app.js?v=111"></script>
-</body>
 </body>
 </html>
