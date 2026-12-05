@@ -144,7 +144,6 @@
     .chip.limit { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
     .chip.error { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
 
-    /* Box Status Khusus di Kartu GitHub */
     .gh-status-box {
       margin-top: 10px;
       padding: 9px 11px;
@@ -253,7 +252,7 @@
   <div class="topbar">
     <div>
       <h1>🎙️ Audio Generator (111 Suara Lengkap &rarr; GitHub)</h1>
-      <p>Versi 2.1 • Seluruh suara sistem, instruksi game, dan soal PAUD–SD6 siap generate &amp; upload ke <code>audio/</code>.</p>
+      <p>Seluruh suara sistem, instruksi 7 game, dan soal PAUD–SD6 siap generate &amp; upload ke folder <code>audio/</code>.</p>
     </div>
     <div class="topbar-btns">
       <button type="button" class="btn btn-sm btn-outline" onclick="paksaSegarkanCache()">🔄 Muat Ulang Terbaru</button>
@@ -262,6 +261,7 @@
   </div>
 
   <div class="grid-config">
+    <!-- KOLOM KIRI: MULTI GEMINI API KEY -->
     <div class="card">
       <div class="card-title">
         <span>🔑 Gemini API Keys (<span id="count-keys">0</span>)</span>
@@ -312,6 +312,7 @@
       </div>
     </div>
 
+    <!-- KOLOM KANAN: KONEKSI GITHUB -->
     <div class="card">
       <div class="card-title">
         <span>🐙 Koneksi GitHub (Auto-Commit)</span>
@@ -345,6 +346,7 @@
     </div>
   </div>
 
+  <!-- TOOLBAR AKSI MASSAL -->
   <div class="toolbar">
     <div class="toolbar-actions">
       <button type="button" class="btn" id="btn-gen-kurang" onclick="prosesMassal(false, false)">⚡ Generate yang Belum Ada</button>
@@ -514,7 +516,7 @@ let daftarItem = [];
 let keyPool = [];
 let rotasiIdx = 0;
 let audioLokal = {};
-let githubFileMap = {}; // id -> { sha, ext }
+let githubFileMap = {};
 let filterKategori = "Semua";
 let sedangJalan = false;
 let stopMassal = false;
