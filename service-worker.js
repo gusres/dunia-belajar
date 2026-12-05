@@ -15,7 +15,10 @@ const ASET_INTI = [
   "./games/mtk-hitung-buah",
   "./games/bindo-huruf-vokal",
   "./games/mtk-balap-hitung",
-  "./games/bindo-suku-kata"
+  "./games/bindo-suku-kata",
+  "./ipa-habitat-hewan",
+  "./ips-profesi-alat",
+  "./bing-kosakata-gambar"
 ];
 
 self.addEventListener("install", (event) => {
