@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Audio Generator - Dunia Belajar</title>
+  <title>Audio Generator (111 Suara) - Dunia Belajar</title>
   <style>
     :root {
       --bg: #F1F5F9;
@@ -43,8 +43,9 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-    .topbar h1 { margin: 0; font-size: 1.18rem; font-weight: 800; }
-    .topbar p { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
+    .topbar h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .topbar p { margin: 2px 0 0; font-size: 0.83rem; color: var(--muted); }
+    .topbar-btns { display: flex; flex-wrap: wrap; gap: 6px; }
 
     .grid-config {
       display: grid;
@@ -120,7 +121,7 @@
       white-space: nowrap;
     }
     .btn:hover { opacity: 0.92; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
     .btn-outline { background: #FFF; color: var(--text); border-color: #CBD5E1; }
     .btn-success { background: var(--success); }
@@ -142,6 +143,21 @@
     .chip.aktif { background: #DBEAFE; border-color: #93C5FD; color: #1E40AF; }
     .chip.limit { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
     .chip.error { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
+
+    /* Box Status Khusus di Kartu GitHub */
+    .gh-status-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .gh-status-box.ok { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
+    .gh-status-box.warn { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
+    .gh-status-box.err { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
 
     .toolbar {
       background: var(--card);
@@ -237,16 +253,19 @@
   <div class="topbar">
     <div>
       <h1>🎙️ Audio Generator (111 Suara Lengkap &rarr; GitHub)</h1>
-      <p>Seluruh suara sistem, instruksi game, dan soal PAUD–SD6 siap generate &amp; upload ke folder <code>audio/</code>.</p>
+      <p>Versi 2.1 • Seluruh suara sistem, instruksi game, dan soal PAUD–SD6 siap generate &amp; upload ke <code>audio/</code>.</p>
     </div>
-    <button type="button" class="btn btn-outline" onclick="window.location.href='./'">&larr; Kembali ke Beranda</button>
+    <div class="topbar-btns">
+      <button type="button" class="btn btn-sm btn-outline" onclick="paksaSegarkanCache()">🔄 Muat Ulang Terbaru</button>
+      <button type="button" class="btn btn-sm btn-outline" onclick="window.location.href='./'">&larr; Beranda</button>
+    </div>
   </div>
 
   <div class="grid-config">
     <div class="card">
       <div class="card-title">
         <span>🔑 Gemini API Keys (<span id="count-keys">0</span>)</span>
-        <button type="button" class="btn btn-sm btn-outline" onclick="ujiSemuaKey()">🧪 Tes Key</button>
+        <button type="button" class="btn btn-sm btn-outline" id="btn-tes-key" onclick="ujiSemuaKey()">🧪 Tes Key</button>
       </div>
 
       <label for="input-keys">Daftar Gemini API Key (1 baris = 1 key, otomatis rotasi saat limit)</label>
@@ -296,7 +315,7 @@
     <div class="card">
       <div class="card-title">
         <span>🐙 Koneksi GitHub (Auto-Commit)</span>
-        <button type="button" class="btn btn-sm btn-outline" onclick="cekFileDiGithub()">🔍 Cek Folder audio/</button>
+        <button type="button" class="btn btn-sm" id="btn-cek-gh" onclick="cekFileDiGithub()">🔍 Cek Folder audio/</button>
       </div>
 
       <label for="gh-token">GitHub Personal Access Token (izin: Contents Read &amp; Write)</label>
@@ -320,8 +339,8 @@
       <label for="prompt-gaya">Instruksi Gaya Bicara AI</label>
       <input type="text" id="prompt-gaya" value="Ucapkan dengan nada ceria, ramah anak-anak Indonesia, artikulasi jelas, dan tempo sedang:" oninput="simpanKonfig()">
 
-      <div style="margin-top:12px; padding:10px; background:#F8FAFC; border:1px solid var(--border); border-radius:10px; font-size:0.8rem; color:var(--muted);">
-        💡 Ketuk <strong>Cek Folder audio/</strong> lalu pilih filter <strong>Belum Ada di GitHub</strong> untuk hanya membuat 82 suara yang masih kurang.
+      <div class="gh-status-box" id="gh-status-box">
+        ℹ️ Ketuk <strong>Cek Folder audio/</strong> untuk memeriksa file suara yang sudah terunggah di GitHub.
       </div>
     </div>
   </div>
@@ -341,7 +360,7 @@
     </div>
 
     <div class="status-line">
-      <span id="status-teks">Siap digunakan.</span>
+      <span id="status-teks">Siap digunakan (111 aset suara terdaftar).</span>
       <span id="ringkasan-jumlah">0 / 111 Tersedia</span>
     </div>
 
@@ -495,7 +514,7 @@ let daftarItem = [];
 let keyPool = [];
 let rotasiIdx = 0;
 let audioLokal = {};
-let githubShaMap = {};
+let githubFileMap = {}; // id -> { sha, ext }
 let filterKategori = "Semua";
 let sedangJalan = false;
 let stopMassal = false;
@@ -505,10 +524,22 @@ window.addEventListener("DOMContentLoaded", () => {
   muatDaftarItem();
   renderFilter();
   renderList();
-  if (document.getElementById("gh-token").value.trim()) {
-    cekFileDiGithub();
-  }
+  cekFileDiGithub();
 });
+
+async function paksaSegarkanCache() {
+  try {
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+  } catch (e) {}
+  window.location.href = `${window.location.pathname}?v=${Date.now()}`;
+}
 
 function muatKonfig() {
   document.getElementById("input-keys").value = localStorage.getItem("db_gemini_api_keys_v1") || "";
@@ -590,12 +621,15 @@ function ambilKeyAktif() {
 
 async function ujiSemuaKey() {
   if (!keyPool.length) return alert("Masukkan minimal 1 Gemini API Key terlebih dahulu!");
+  const btn = document.getElementById("btn-tes-key");
+  btn.disabled = true;
+  btn.textContent = "⏳ Menguji...";
   setStatus("Menguji semua Gemini API Key...");
   for (const k of keyPool) {
     k.status = "aktif";
     renderChips();
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k.key)}`);
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k.key)}`, { cache: "no-store" });
       if (r.ok) k.status = "siap";
       else if (r.status === 429) { k.status = "limit"; k.cooldown = Date.now() + 60000; }
       else k.status = "error";
@@ -604,44 +638,93 @@ async function ujiSemuaKey() {
     }
     renderChips();
   }
+  btn.disabled = false;
+  btn.textContent = "🧪 Tes Key";
   const valid = keyPool.filter(k => k.status === "siap").length;
   setStatus(`Tes selesai: ${valid} dari ${keyPool.length} key aktif.`);
 }
 
+// =========================================================
+// GITHUB REST API (CEK FOLDER & UPLOAD LANGSUNG)
+// =========================================================
+function setStatusGithub(teks, tipe = "") {
+  const box = document.getElementById("gh-status-box");
+  if (!box) return;
+  box.className = `gh-status-box ${tipe}`.trim();
+  box.innerHTML = teks;
+}
+
 async function cekFileDiGithub() {
+  const btn = document.getElementById("btn-cek-gh");
   const token = document.getElementById("gh-token").value.trim();
   const owner = document.getElementById("gh-owner").value.trim() || "gusres";
   const repo = document.getElementById("gh-repo").value.trim() || "dunia-belajar";
   const branch = document.getElementById("gh-branch").value.trim() || "main";
 
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "⏳ Mengecek...";
+  }
+  setStatusGithub(`⏳ Menghubungi GitHub (<code>${owner}/${repo}/audio</code>)...`);
   setStatus("Memeriksa isi folder audio/ di GitHub...");
+
   const headers = { "Accept": "application/vnd.github+json" };
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
   try {
-    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/audio?ref=${encodeURIComponent(branch)}`, { headers });
+    const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/audio?ref=${encodeURIComponent(branch)}&_=${Date.now()}`;
+    const res = await fetch(apiUrl, { headers, cache: "no-store" });
+
     if (res.status === 404) {
-      githubShaMap = {};
+      githubFileMap = {};
       renderList();
-      setStatus("Folder audio/ belum ada di GitHub (otomatis dibuat saat upload pertama).");
+      const msg = `⚠️ Folder <code>audio/</code> belum ditemukan di <code>${owner}/${repo}</code> (branch <code>${branch}</code>). Akan otomatis dibuat saat upload pertama.`;
+      setStatusGithub(msg, "warn");
+      setStatus("Folder audio/ belum ada di GitHub.");
       return;
     }
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    if (res.status === 401 || res.status === 403) {
+      const errJson = await res.json().catch(() => ({}));
+      throw new Error(errJson.message || `Akses ditolak (HTTP ${res.status}). Periksa Token GitHub.`);
+    }
+
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => ({}));
+      throw new Error(errJson.message || `HTTP ${res.status}`);
+    }
 
     const files = await res.json();
-    githubShaMap = {};
+    githubFileMap = {};
+    let totalFileDiFolder = 0;
+
     if (Array.isArray(files)) {
       files.forEach(f => {
-        if (f.name && f.name.endsWith(".wav")) {
-          githubShaMap[f.name.replace(/\.wav$/, "")] = f.sha;
+        if (f.name && (f.name.endsWith(".wav") || f.name.endsWith(".mp3"))) {
+          totalFileDiFolder++;
+          const ext = f.name.endsWith(".wav") ? "wav" : "mp3";
+          const id = f.name.replace(/\.(wav|mp3)$/, "");
+          if (!githubFileMap[id] || ext === "wav") {
+            githubFileMap[id] = { sha: f.sha, ext };
+          }
         }
       });
     }
+
     renderList();
-    const jmlAda = daftarItem.filter(x => githubShaMap[x.id]).length;
-    setStatus(`Sinkron GitHub selesai: ${jmlAda} dari ${daftarItem.length} file sudah ada di folder audio/.`);
+    const cocokCount = daftarItem.filter(x => githubFileMap[x.id]).length;
+    const kurangCount = daftarItem.length - cocokCount;
+    const ringkasan = `✅ Sinkron berhasil! Ditemukan <strong>${cocokCount} dari ${daftarItem.length}</strong> suara di GitHub (${totalFileDiFolder} total file di folder <code>audio/</code>). Kurang <strong>${kurangCount}</strong> file.`;
+    setStatusGithub(ringkasan, "ok");
+    setStatus(`Sinkron GitHub selesai: ${cocokCount}/${daftarItem.length} ada, ${kurangCount} belum ada.`);
   } catch (err) {
+    setStatusGithub(`❌ Gagal mengecek folder <code>audio/</code>: ${err.message}`, "err");
     setStatus(`Gagal memeriksa GitHub: ${err.message}`);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "🔍 Cek Folder audio/";
+    }
   }
 }
 
@@ -661,15 +744,16 @@ async function uploadKeGithub(id) {
   const owner = document.getElementById("gh-owner").value.trim() || "gusres";
   const repo = document.getElementById("gh-repo").value.trim() || "dunia-belajar";
   const branch = document.getElementById("gh-branch").value.trim() || "main";
-  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/audio/${id}.wav`;
+  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/audio/${id}.wav`;
 
   setStatus(`Mengunggah audio/${id}.wav ke GitHub...`);
 
   try {
-    let sha = githubShaMap[id] || "";
+    let sha = (githubFileMap[id] && githubFileMap[id].ext === "wav") ? githubFileMap[id].sha : "";
     if (!sha) {
-      const cek = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
-        headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
+      const cek = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`, {
+        headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" },
+        cache: "no-store"
       });
       if (cek.ok) {
         const info = await cek.json();
@@ -700,7 +784,7 @@ async function uploadKeGithub(id) {
     }
 
     const hasil = await putRes.json();
-    githubShaMap[id] = hasil?.content?.sha || "uploaded";
+    githubFileMap[id] = { sha: hasil?.content?.sha || "uploaded", ext: "wav" };
     renderList();
     setStatus(`✅ Berhasil upload audio/${id}.wav ke GitHub!`);
     return true;
@@ -723,6 +807,9 @@ async function uploadSemuaLokalKeGithub() {
   setStatus(`✅ Selesai mengunggah ${siapUpload.length} file suara ke GitHub!`);
 }
 
+// =========================================================
+// DAFTAR ITEM SUARA & RENDER UI
+// =========================================================
 function muatDaftarItem() {
   let kustom = [];
   let teksEdit = {};
@@ -766,7 +853,7 @@ function renderFilter() {
   const kats = ["Semua", "Belum Ada di GitHub", ...Array.from(new Set(daftarItem.map(x => x.kategori)))];
   document.getElementById("filter-bar").innerHTML = kats.map(k => {
     let count = daftarItem.length;
-    if (k === "Belum Ada di GitHub") count = daftarItem.filter(x => !githubShaMap[x.id]).length;
+    if (k === "Belum Ada di GitHub") count = daftarItem.filter(x => !githubFileMap[x.id]).length;
     else if (k !== "Semua") count = daftarItem.filter(x => x.kategori === k).length;
     return `<button type="button" class="filter-btn ${filterKategori === k ? "aktif" : ""}" onclick="pilihFilter('${k}')">${k} (${count})</button>`;
   }).join("");
@@ -781,20 +868,20 @@ function pilihFilter(k) {
 function renderList() {
   renderFilter();
 
-  const totalTersedia = daftarItem.filter(x => githubShaMap[x.id] || audioLokal[x.id]?.status === "siap").length;
+  const totalTersedia = daftarItem.filter(x => githubFileMap[x.id] || audioLokal[x.id]?.status === "siap").length;
   document.getElementById("ringkasan-jumlah").textContent = `${totalTersedia} / ${daftarItem.length} Tersedia`;
   document.getElementById("progress-fill").style.width = `${Math.round((totalTersedia / daftarItem.length) * 100)}%`;
 
   let tampil = daftarItem;
   if (filterKategori === "Belum Ada di GitHub") {
-    tampil = daftarItem.filter(x => !githubShaMap[x.id]);
+    tampil = daftarItem.filter(x => !githubFileMap[x.id]);
   } else if (filterKategori !== "Semua") {
     tampil = daftarItem.filter(x => x.kategori === filterKategori);
   }
 
   document.getElementById("list-suara").innerHTML = tampil.map(item => {
     const lok = audioLokal[item.id];
-    const diGh = Boolean(githubShaMap[item.id]);
+    const infoGh = githubFileMap[item.id];
     const siapLokal = lok && lok.status === "siap";
 
     let kelasRow = "";
@@ -804,15 +891,15 @@ function renderList() {
       badgeHtml = `<span class="badge-status lokal">⏳ Membuat suara...</span>`;
     } else if (lok && lok.status === "error") {
       badgeHtml = `<span class="badge-status err">❌ ${lok.msg}</span>`;
-    } else if (siapLokal && diGh) {
+    } else if (siapLokal && infoGh) {
       kelasRow = "ada-gh";
-      badgeHtml = `<span class="badge-status gh">✅ Terunggah di GitHub</span>`;
+      badgeHtml = `<span class="badge-status gh">✅ Terunggah (.${infoGh.ext})</span>`;
     } else if (siapLokal) {
       kelasRow = "siap-lokal";
       badgeHtml = `<span class="badge-status lokal">🔵 Siap (${Math.round(lok.bytes.length / 1024)} KB)</span>`;
-    } else if (diGh) {
+    } else if (infoGh) {
       kelasRow = "ada-gh";
-      badgeHtml = `<span class="badge-status gh">✅ Ada di GitHub</span>`;
+      badgeHtml = `<span class="badge-status gh">✅ Ada di GitHub (.${infoGh.ext})</span>`;
     }
 
     return `
@@ -831,8 +918,8 @@ function renderList() {
             <button type="button" class="btn btn-sm btn-outline" onclick="putarLokal('${item.id}')" title="Dengar">▶️</button>
             <button type="button" class="btn btn-sm btn-success" onclick="uploadKeGithub('${item.id}')" title="Upload ke GitHub">☁️ Upload</button>
             <button type="button" class="btn btn-sm btn-outline" onclick="unduhSatu('${item.id}')" title="Unduh WAV">⬇️</button>
-          ` : (diGh ? `
-            <button type="button" class="btn btn-sm btn-outline" onclick="putarGithub('${item.id}')" title="Putar dari GitHub">🔊</button>
+          ` : (infoGh ? `
+            <button type="button" class="btn btn-sm btn-outline" onclick="putarGithub('${item.id}', '${infoGh.ext}')" title="Putar dari GitHub">🔊</button>
           ` : "")}
         </div>
       </div>
@@ -844,6 +931,9 @@ function setStatus(teks) {
   document.getElementById("status-teks").textContent = teks;
 }
 
+// =========================================================
+// GENERATOR GEMINI TTS + ROTASI BANYAK API KEY
+// =========================================================
 async function generateSatu(id) {
   if (!keyPool.length) {
     alert("Masukkan minimal 1 Gemini API Key di kotak atas!");
@@ -944,7 +1034,7 @@ async function prosesMassal(timpaSemua, autoUpload) {
 
   const target = timpaSemua
     ? daftarItem
-    : daftarItem.filter(x => !githubShaMap[x.id] && audioLokal[x.id]?.status !== "siap");
+    : daftarItem.filter(x => !githubFileMap[x.id] && audioLokal[x.id]?.status !== "siap");
 
   if (!target.length) {
     alert("Semua 111 file suara sudah tersedia! Gunakan 'Generate Ulang Semua' jika ingin menimpa ulang.");
@@ -990,8 +1080,8 @@ function putarLokal(id) {
   a.play();
 }
 
-function putarGithub(id) {
-  const a = new Audio(`./audio/${id}.wav?t=${Date.now()}`);
+function putarGithub(id, ext = "wav") {
+  const a = new Audio(`./audio/${id}.${ext}?t=${Date.now()}`);
   a.play().catch(() => alert("File belum ter-deploy di Cloudflare Pages (tunggu ~30 detik setelah commit)."));
 }
 
