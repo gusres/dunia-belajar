@@ -27,6 +27,7 @@
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-preset { background: #334155; color: #F8FAFC; font-size: 0.82rem; padding: 8px 12px; }
     .btn-utama { background: #0284C7; color: #FFFFFF; width: 100%; justify-content: center; font-size: 1rem; padding: 14px; }
+    .btn-ulang { background: #D97706; color: #FFFFFF; width: 100%; justify-content: center; font-size: 0.95rem; padding: 12px; margin-top: 8px; }
     .btn-zip { background: #16A34A; color: #FFFFFF; width: 100%; justify-content: center; font-size: 1rem; padding: 14px; margin-top: 10px; }
     .btn-kecil { padding: 6px 10px; font-size: 0.8rem; background: #475569; color: #FFF; }
     .item-hasil {
@@ -36,14 +37,14 @@
     .info-item { flex: 1; overflow: hidden; }
     .nama-file { font-weight: 700; color: #38BDF8; font-size: 0.88rem; }
     .teks-item { font-size: 0.8rem; color: #94A3B8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .status-bar { background: #0F172A; padding: 10px 12px; border-radius: 10px; font-size: 0.88rem; color: #FDE047; margin-top: 10px; }
+    .status-bar { background: #0F172A; padding: 12px; border-radius: 10px; font-size: 0.88rem; color: #FDE047; margin-top: 10px; border: 1px solid #334155; }
   </style>
 </head>
 <body>
 <div class="wadah">
   <div class="kartu">
-    <h1>🎙️ Pabrik Suara AI Massal (Offline Audio)</h1>
-    <p>Cetak klip suara AI natural sekaligus dalam format <strong>.WAV</strong> siap pakai untuk folder <code>audio/</code>.</p>
+    <h1>🎙️ Pabrik Suara AI Massal (Anti-Limit 429)</h1>
+    <p>Dilengkapi jeda aman otomatis (6,5 detik/file) agar tidak melebihi batas kuota gratis 10 suara/menit.</p>
 
     <label for="api-key">Gemini API Key (Otomatis tersimpan di HP)</label>
     <input type="password" id="api-key" placeholder="Tempel kunci API AIzaSy... di sini">
@@ -79,7 +80,8 @@
     <label for="daftar-teks">Format per baris: <code>nama_file | Teks yang diucapkan AI</code></label>
     <textarea id="daftar-teks"></textarea>
 
-    <button type="button" id="btn-mulai" class="btn-utama" onclick="mulaiGenerateMassal()">🚀 Mulai Cetak Semua Suara AI</button>
+    <button type="button" id="btn-mulai" class="btn-utama" onclick="mulaiGenerateMassal(false)">🚀 Mulai Cetak Semua Suara AI</button>
+    <button type="button" id="btn-ulang" class="btn-ulang" style="display:none;" onclick="mulaiGenerateMassal(true)">🔄 Cetak Ulang yang Gagal Saja</button>
     <div id="status-proses" class="status-bar" style="display:none;">Siap mencetak...</div>
   </div>
 
@@ -142,15 +144,10 @@ inputKey.addEventListener("change", () => localStorage.setItem("gemini_tts_api_k
 
 function muatPreset(jenis) {
   document.getElementById("daftar-teks").value = PRESET_DATA[jenis];
-  if (jenis === "angka") {
-    document.getElementById("gaya-baca").selectedIndex = 1;
-  } else {
-    document.getElementById("gaya-baca").selectedIndex = 0;
-  }
+  document.getElementById("gaya-baca").selectedIndex = (jenis === "angka") ? 1 : 0;
 }
 muatPreset("angka");
 
-// Ubah PCM 24kHz dari Gemini TTS menjadi file WAV valid (44-byte RIFF header)
 function pcmBase64KeWavBlob(base64Pcm, sampleRate = 24000) {
   const biner = atob(base64Pcm);
   const panjangData = biner.length;
@@ -166,12 +163,12 @@ function pcmBase64KeWavBlob(base64Pcm, sampleRate = 24000) {
   tulisTeks(8, "WAVE");
   tulisTeks(12, "fmt ");
   view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true); // PCM
-  view.setUint16(22, 1, true); // Mono
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
   view.setUint32(24, sampleRate, true);
   view.setUint32(28, sampleRate * 2, true);
   view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true); // 16-bit
+  view.setUint16(34, 16, true);
   tulisTeks(36, "data");
   view.setUint32(40, panjangData, true);
 
@@ -203,7 +200,9 @@ async function panggilGeminiTTS(apiKey, teks, suara, gaya) {
 
   if (!resp.ok) {
     const errText = await resp.text();
-    throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 120)}`);
+    const err = new Error(`HTTP ${resp.status}: ${errText.slice(0, 100)}`);
+    err.status = resp.status;
+    throw err;
   }
 
   const json = await resp.json();
@@ -214,9 +213,14 @@ async function panggilGeminiTTS(apiKey, teks, suara, gaya) {
   return pcmBase64KeWavBlob(inlineData.data, 24000);
 }
 
-const jeda = (ms) => new Promise(r => setTimeout(r, ms));
+async function tungguDenganHitungMundur(detik, statusEl, pesanAwal) {
+  for (let sisa = detik; sisa > 0; sisa--) {
+    statusEl.textContent = `${pesanAwal} (${sisa} detik)...`;
+    await new Promise(r => setTimeout(r, 1000));
+  }
+}
 
-async function mulaiGenerateMassal() {
+async function mulaiGenerateMassal(hanyaYangBelum = false) {
   const apiKey = inputKey.value.trim();
   if (!apiKey) {
     alert("Masukkan Gemini API Key terlebih dahulu!");
@@ -224,7 +228,7 @@ async function mulaiGenerateMassal() {
   }
   localStorage.setItem("gemini_tts_api_key", apiKey);
 
-  const baris = document.getElementById("daftar-teks").value
+  let baris = document.getElementById("daftar-teks").value
     .split("\n")
     .map(b => b.trim())
     .filter(b => b && b.includes("|"));
@@ -235,25 +239,39 @@ async function mulaiGenerateMassal() {
   }
 
   const btnMulai = document.getElementById("btn-mulai");
+  const btnUlang = document.getElementById("btn-ulang");
   const statusEl = document.getElementById("status-proses");
   const daftarHasilEl = document.getElementById("daftar-hasil");
   const panelHasil = document.getElementById("panel-hasil");
 
   btnMulai.disabled = true;
+  btnUlang.disabled = true;
   statusEl.style.display = "block";
   panelHasil.style.display = "block";
-  daftarHasilEl.innerHTML = "";
-  hasilAudioMap.length = 0;
+
+  if (!hanyaYangBelum) {
+    daftarHasilEl.innerHTML = "";
+    hasilAudioMap.length = 0;
+  } else {
+    // Hapus kartu error lama sebelum mencetak ulang
+    document.querySelectorAll(".kartu-error").forEach(el => el.remove());
+    const sudahAda = new Set(hasilAudioMap.map(item => item.namaFile));
+    baris = baris.filter(b => {
+      const nama = b.split("|")[0].trim().replace(/[^a-zA-Z0-9_-]/g, "_") + ".wav";
+      return !sudahAda.has(nama);
+    });
+  }
 
   const suara = document.getElementById("pilih-suara").value;
   const gaya = document.getElementById("gaya-baca").value;
+  let adaYangGagal = false;
 
   for (let i = 0; i < baris.length; i++) {
     const [rawNama, ...sisaTeks] = baris[i].split("|");
     const namaFile = rawNama.trim().replace(/[^a-zA-Z0-9_-]/g, "_") + ".wav";
     const teks = sisaTeks.join("|").trim();
 
-    statusEl.textContent = `⏳ Mencetak (${i + 1}/${baris.length}): ${namaFile}...`;
+    statusEl.textContent = `🎙️ Mencetak (${i + 1}/${baris.length}): ${namaFile}...`;
 
     let sukses = false;
     for (let coba = 1; coba <= 3 && !sukses; coba++) {
@@ -267,7 +285,7 @@ async function mulaiGenerateMassal() {
         div.className = "item-hasil";
         div.innerHTML = `
           <div class="info-item">
-            <div class="nama-file">${namaFile}</div>
+            <div class="nama-file">✅ ${namaFile}</div>
             <div class="teks-item">${teks}</div>
           </div>
           <button type="button" class="btn-kecil" onclick="putarAudio('${urlBlob}')">🔊 Putar</button>
@@ -276,23 +294,34 @@ async function mulaiGenerateMassal() {
         daftarHasilEl.appendChild(div);
         sukses = true;
       } catch (err) {
-        if (coba < 3) {
-          statusEl.textContent = `⚠️ Antre ulang (${coba}/3) untuk ${namaFile}...`;
-          await jeda(2500);
+        if (err.status === 429 && coba < 3) {
+          await tungguDenganHitungMundur(62, statusEl, `⏸️ Batas 10 suara/menit tercapai. Otomatis lanjut cetak ${namaFile} dalam`);
+        } else if (coba < 3) {
+          await tungguDenganHitungMundur(8, statusEl, `⚠️ Gangguan koneksi, mencoba ulang ${namaFile} dalam`);
         } else {
+          adaYangGagal = true;
           const divErr = document.createElement("div");
-          divErr.className = "item-hasil";
+          divErr.className = "item-hasil kartu-error";
           divErr.style.borderColor = "#EF4444";
-          divErr.innerHTML = `<div class="info-item"><div class="nama-file" style="color:#F87171;">Gagal: ${namaFile}</div><div class="teks-item">${err.message}</div></div>`;
+          divErr.innerHTML = `<div class="info-item"><div class="nama-file" style="color:#F87171;">❌ Gagal: ${namaFile}</div><div class="teks-item">${err.message}</div></div>`;
           daftarHasilEl.appendChild(divErr);
         }
       }
     }
-    if (i < baris.length - 1) await jeda(1200);
+
+    // Jeda aman 6,5 detik antar file agar tidak menabrak batas 10 permintaan/menit
+    if (i < baris.length - 1 && sukses) {
+      await tungguDenganHitungMundur(7, statusEl, `⏳ Jeda aman kuota gratis sebelum file berikutnya`);
+    }
   }
 
-  statusEl.textContent = `✅ Selesai! ${hasilAudioMap.length} dari ${baris.length} suara AI berhasil dicetak.`;
+  statusEl.textContent = adaYangGagal
+    ? `⚠️ Selesai sebagian (${hasilAudioMap.length} file berhasil). Ketuk tombol oranye di atas untuk mencetak ulang yang gagal.`
+    : `🎉 Selesai semua! Total ${hasilAudioMap.length} suara AI siap diunduh (.ZIP).`;
+
   btnMulai.disabled = false;
+  btnUlang.disabled = false;
+  btnUlang.style.display = adaYangGagal ? "inline-flex" : "none";
 }
 
 function putarAudio(url) {
@@ -300,7 +329,6 @@ function putarAudio(url) {
   audio.play();
 }
 
-// Pembungkus ZIP murni tanpa library eksternal (kompatibel penuh di Chrome HP)
 async function unduhSemuaZip() {
   if (hasilAudioMap.length === 0) return;
 
