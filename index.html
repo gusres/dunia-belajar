@@ -129,19 +129,35 @@
 <!-- MODAL PILIH MODE BERMAIN -->
 <div id="modal-mode" class="modal-latar">
   <div class="kartu-tema modal-isi" style="text-align:center;">
-    <div id="mode-ikon" style="font-size:3rem;">🍎</div>
-    <h3 id="mode-judul" style="margin:6px 0;">Judul Game</h3>
-    <p id="mode-desk" style="font-size:0.88rem; color:var(--teks-sekunder);">Deskripsi</p>
+    <div id="mode-ikon" style="font-size:2.8rem;">🍎</div>
+    <h3 id="mode-judul" style="margin:4px 0;">Judul Game</h3>
+    <p id="mode-desk" style="font-size:0.85rem; color:var(--teks-sekunder); margin-bottom:10px;">Deskripsi</p>
 
     <div class="grid-mode">
-      <button class="tombol-anak" onclick="mulaiGame('solo')">🧑 Main Sendiri</button>
+      <button class="tombol-anak" onclick="mulaiGame('solo')">🧑 1 Pemain</button>
       <button class="tombol-anak" style="background:#7E57C2;" onclick="mulaiGame('bot')">🤖 Lawan Bot</button>
-      <button class="tombol-anak" style="background:#00897B;" onclick="mulaiGame('offline-vs')">⚔️ Berdua 1 HP (VS)</button>
-      <button class="tombol-anak" style="background:#43A047;" onclick="mulaiGame('offline-coop')">🤝 Berdua Tim</button>
-      <button class="tombol-anak" style="background:#E53935; grid-column: span 2;" onclick="buatRuangMabar()">🌐 Buat Ruang Mabar Online</button>
     </div>
-    <div id="info-ruang-online" style="display:none; margin-top:12px; padding:12px; background:var(--bg-arena); border-radius:12px;"></div>
-    <button class="tombol-anak" style="margin-top:12px; background:#64748B; width:100%;" onclick="tutupModal('modal-mode')">Batal</button>
+
+    <div style="margin-top:12px; padding:10px; background:var(--bg-arena); border-radius:14px;">
+      <div style="font-weight:900; font-size:0.86rem; margin-bottom:6px;">📱 Main Bareng 1 Layar (Layar Terbagi)</div>
+      <div style="display:flex; gap:6px; justify-content:center; margin-bottom:8px;">
+        <label style="font-size:0.82rem; font-weight:800; cursor:pointer;">
+          <input type="radio" name="tipe-tim-split" value="vs" checked> ⚔️ Adu Cepat (VS)
+        </label>
+        <label style="font-size:0.82rem; font-weight:800; cursor:pointer;">
+          <input type="radio" name="tipe-tim-split" value="coop"> 🤝 Kerja Sama Tim
+        </label>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
+        <button class="tombol-anak" style="background:#0288D1; padding:8px; font-size:0.86rem;" onclick="mulaiSplitScreen(2)">👥 2 Pemain</button>
+        <button class="tombol-anak" style="background:#00897B; padding:8px; font-size:0.86rem;" onclick="mulaiSplitScreen(3)">👨‍👩‍👦 3 Pemain</button>
+        <button class="tombol-anak" style="background:#43A047; padding:8px; font-size:0.86rem;" onclick="mulaiSplitScreen(4)">👨‍👩‍👧‍👦 4 Pemain</button>
+      </div>
+    </div>
+
+    <button class="tombol-anak" style="background:#E53935; width:100%; margin-top:10px;" onclick="buatRuangMabar()">🌐 Buat Ruang Mabar Online</button>
+    <div id="info-ruang-online" style="display:none; margin-top:10px; padding:10px; background:var(--bg-arena); border-radius:12px;"></div>
+    <button class="tombol-anak" style="margin-top:10px; background:#64748B; width:100%; min-height:42px;" onclick="tutupModal('modal-mode')">Batal</button>
   </div>
 </div>
 
@@ -282,6 +298,17 @@ function mulaiGame(mode, kodeRuang = "") {
   if (!gameDipilih) return;
   const param = new URLSearchParams({ mode });
   if (kodeRuang) param.set("ruang", kodeRuang);
+  window.location.href = `${gameDipilih.file}?${param.toString()}`;
+}
+
+function mulaiSplitScreen(jumlahPemain) {
+  if (!gameDipilih) return;
+  const timDipilih = document.querySelector('input[name="tipe-tim-split"]:checked')?.value || "vs";
+  const param = new URLSearchParams({
+    mode: "split",
+    pemain: String(jumlahPemain),
+    tim: timDipilih
+  });
   window.location.href = `${gameDipilih.file}?${param.toString()}`;
 }
 
