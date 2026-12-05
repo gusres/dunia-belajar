@@ -1,7 +1,9 @@
 // =========================================================
-// MESIN KURIKULUM & LEVEL KESULITAN (PAUD, TK, SD KELAS 1-6)
+// MESIN KURIKULUM, SOAL PR KUSTOM & SUARA REKAMAN ORANG TUA
 // =========================================================
 window.KurikulumSoal = {
+  _riwayatKustom: {},
+
   ambilParameter() {
     const p = new URLSearchParams(window.location.search);
     const profil = window.SistemProfil ? window.SistemProfil.ambilProfilAktif() : null;
@@ -52,8 +54,149 @@ window.KurikulumSoal = {
     return this.acak(Array.from(set));
   },
 
-  // 1. GAME HITUNG BUAH SEGAR (VISUAL COUNTING -> OPERASI VISUAL)
+  // =========================================================
+  // PENYIMPANAN SOAL PR KUSTOM & REKAMAN SUARA (IndexedDB)
+  // =========================================================
+  ambilKonfigOrtu() {
+    try {
+      return JSON.parse(localStorage.getItem("db_konfig_ortu_v1") || "{}");
+    } catch (e) {
+      return {};
+    }
+  },
+
+  ambilSemuaSoalKustom() {
+    try {
+      return JSON.parse(localStorage.getItem("db_soal_kustom_ortu_v1") || "[]");
+    } catch (e) {
+      return [];
+    }
+  },
+
+  simpanSemuaSoalKustom(daftar) {
+    localStorage.setItem("db_soal_kustom_ortu_v1", JSON.stringify(daftar));
+  },
+
+  hitungSoalKustomGame(gameId) {
+    return this.ambilSemuaSoalKustom().filter(s => s.aktif && s.gameId === gameId).length;
+  },
+
+  ambilSoalKustomCocok(gameId, jenjang, level) {
+    const semua = this.ambilSemuaSoalKustom().filter(
+      s => s.aktif && s.gameId === gameId && s.jenjang === jenjang && (s.level === "semua" || s.level === level)
+    );
+    if (!semua.length) return null;
+
+    const cfg = this.ambilKonfigOrtu();
+    if (cfg.modeKustom === "campur" && Math.random() < 0.45) return null;
+
+    if (!this._riwayatKustom[gameId]) this._riwayatKustom[gameId] = [];
+    let belumDipakai = semua.filter(s => !this._riwayatKustom[gameId].includes(s.id));
+
+    if (!belumDipakai.length) {
+      if (cfg.modeKustom === "campur") return null;
+      this._riwayatKustom[gameId] = [];
+      belumDipakai = semua;
+    }
+
+    const terpilih = this.pilihAcak(belumDipakai);
+    this._riwayatKustom[gameId].push(terpilih.id);
+
+    if (terpilih.voiceId) {
+      const p = new URLSearchParams(window.location.search);
+      if ((p.get("pemain") || "1") === "1") {
+        setTimeout(() => this.putarSuaraById(terpilih.voiceId), 350);
+      }
+    }
+    return terpilih;
+  },
+
+  bukaDBSuara() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open("db_suara_ortu_v1", 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains("rekaman")) {
+          db.createObjectStore("rekaman", { keyPath: "id" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  },
+
+  async simpanSuaraDB(data) {
+    const db = await this.bukaDBSuara();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("rekaman", "readwrite");
+      tx.objectStore("rekaman").put(data);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  },
+
+  async ambilSemuaSuaraDB() {
+    try {
+      const db = await this.bukaDBSuara();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction("rekaman", "readonly");
+        const req = tx.objectStore("rekaman").getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) {
+      return [];
+    }
+  },
+
+  async hapusSuaraDB(id) {
+    const db = await this.bukaDBSuara();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("rekaman", "readwrite");
+      tx.objectStore("rekaman").delete(id);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  },
+
+  async putarSuaraById(id) {
+    const semua = await this.ambilSemuaSuaraDB();
+    const item = semua.find(x => x.id === id);
+    if (!item || !item.blob) return false;
+    const url = URL.createObjectURL(item.blob);
+    const audio = new Audio(url);
+    audio.onended = () => URL.revokeObjectURL(url);
+    await audio.play().catch(() => {});
+    return true;
+  },
+
+  async putarSuaraKategori(kategori) {
+    const cfg = this.ambilKonfigOrtu();
+    if (cfg.suaraOrtuAktif === false) return false;
+    const semua = await this.ambilSemuaSuaraDB();
+    const cocok = semua.filter(x => x.kategori === kategori);
+    if (!cocok.length) return false;
+    const terpilih = this.pilihAcak(cocok);
+    return await this.putarSuaraById(terpilih.id);
+  },
+
+  // =========================================================
+  // 1. GAME HITUNG BUAH SEGAR
+  // =========================================================
   soalHitungBuah(jenjang, level) {
+    const kustom = this.ambilSoalKustomCocok("mtk-hitung-buah", jenjang, level);
+    if (kustom) {
+      const benarNum = Number(kustom.benar) || 1;
+      const opsiNum = Array.from(new Set(kustom.opsi.map(x => Number(x) || 1)));
+      if (!opsiNum.includes(benarNum)) opsiNum[0] = benarNum;
+      return {
+        tampilan: kustom.judul,
+        subTeks: kustom.tanya || "Soal PR Orang Tua",
+        benar: benarNum,
+        opsi: this.acak(opsiNum)
+      };
+    }
+
     const buahList = ["🍎", "🍊", "🍌", "🍓", "🍇", "🍉"];
     const b1 = this.pilihAcak(buahList);
     const b2 = this.pilihAcak(buahList.filter(x => x !== b1));
@@ -108,7 +251,6 @@ window.KurikulumSoal = {
       };
     }
 
-    // SD5 & SD6: Pecahan / Perbandingan Buah
     const pembagi = level === "mudah" ? 2 : (level === "sedang" ? 4 : 5);
     const kelipatan = Math.floor(3 + Math.random() * 6);
     const total = pembagi * kelipatan;
@@ -122,8 +264,22 @@ window.KurikulumSoal = {
     };
   },
 
-  // 2. GAME BALAP LARI ANGKA (ARITMATIKA ADAPTIF)
+  // =========================================================
+  // 2. GAME BALAP LARI ANGKA
+  // =========================================================
   soalBalapHitung(jenjang, level) {
+    const kustom = this.ambilSoalKustomCocok("mtk-balap-hitung", jenjang, level);
+    if (kustom) {
+      const benarNum = Number(kustom.benar) || 0;
+      const salahList = kustom.opsi.map(x => Number(x)).filter(n => !Number.isNaN(n) && n !== benarNum);
+      while (salahList.length < 2) salahList.push(benarNum + salahList.length + 1);
+      return {
+        teks: kustom.judul,
+        hasil: benarNum,
+        opsi: this.acak([benarNum, salahList[0], salahList[1]])
+      };
+    }
+
     const r = (min, max) => Math.floor(min + Math.random() * (max - min + 1));
 
     if (jenjang === "PAUD") {
@@ -203,7 +359,6 @@ window.KurikulumSoal = {
       return { teks: `${persen}% dari ${basis} = ?`, hasil, opsi: this.buatOpsiAngka(hasil, 3, 6) };
     }
 
-    // SD6: Bilangan bulat negatif, kuadrat, & persamaan aljabar sederhana
     if (level === "mudah") {
       const a = r(3, 9), b = r(a + 2, a + 12);
       return { teks: `-${a} + ${b} = ?`, hasil: b - a, opsi: this.buatOpsiAngka(b - a, 3, 4) };
@@ -217,8 +372,23 @@ window.KurikulumSoal = {
     return { teks: `(${a} × ${b}) - ${c} = ?`, hasil: a * b - c, opsi: this.buatOpsiAngka(a * b - c, 3, 12) };
   },
 
+  // =========================================================
   // 3. GAME TEBAK HURUF & EJAAN BAKU
+  // =========================================================
   soalHurufVokal(jenjang, level) {
+    const kustom = this.ambilSoalKustomCocok("bindo-huruf-vokal", jenjang, level);
+    if (kustom) {
+      return {
+        ikon: kustom.ikon || "📝",
+        depan: kustom.depan || "",
+        belakang: kustom.belakang || "",
+        huruf: kustom.benar.toUpperCase(),
+        bunyi: kustom.tanya || `Huruf yang tepat adalah ${kustom.benar.toUpperCase()}`,
+        audio: "",
+        opsi: this.acak(kustom.opsi.map(x => x.toUpperCase()))
+      };
+    }
+
     const bankDasar = [
       { ikon: "🍎", depan: "", belakang: "pel", huruf: "A", bunyi: "A seperti Apel", audio: "huruf_a", opsi: ["A", "I", "U", "E"] },
       { ikon: "🐟", depan: "", belakang: "kan", huruf: "I", bunyi: "I seperti Ikan", audio: "huruf_i", opsi: ["I", "A", "O", "U"] },
@@ -262,8 +432,24 @@ window.KurikulumSoal = {
     return { ...item, opsi: this.acak(item.opsi) };
   },
 
+  // =========================================================
   // 4. GAME PABRIK SUKU KATA
+  // =========================================================
   soalSukuKata(jenjang, level) {
+    const kustom = this.ambilSoalKustomCocok("bindo-suku-kata", jenjang, level);
+    if (kustom) {
+      const awal = kustom.depan || kustom.judul;
+      const utuh = (awal.replace(/\s*-\s*/g, "") + kustom.benar).toUpperCase();
+      return {
+        ikon: kustom.ikon || "🏭",
+        awal,
+        benar: kustom.benar.toLowerCase(),
+        kataUtuh: utuh,
+        audioKata: "",
+        opsi: this.acak(kustom.opsi.map(x => x.toLowerCase()))
+      };
+    }
+
     const bankDasar = [
       { ikon: "👕", awal: "ba", benar: "ju", kataUtuh: "BAJU", audioKata: "kata_baju", opsi: ["ju", "ku", "la", "ti"] },
       { ikon: "📚", awal: "bu", benar: "ku", kataUtuh: "BUKU", audioKata: "kata_buku", opsi: ["ku", "ju", "ta", "pi"] },
@@ -304,8 +490,21 @@ window.KurikulumSoal = {
     return { ...item, opsi: this.acak(item.opsi) };
   },
 
+  // =========================================================
   // 5. GAME IPA (SAINS ADAPTIF)
+  // =========================================================
   soalIPA(jenjang, level) {
+    const kustom = this.ambilSoalKustomCocok("ipa-habitat-hewan", jenjang, level);
+    if (kustom) {
+      return {
+        ikon: kustom.ikon || "🔬",
+        judul: kustom.judul,
+        tanya: kustom.tanya || "Pilih jawaban yang tepat:",
+        benar: kustom.benar,
+        opsi: this.acak(kustom.opsi)
+      };
+    }
+
     const bankAnak = [
       { ikon: "🐟", judul: "Ikan Badut", tanya: "Tempat hidupnya di...", benar: "🌊 Laut", opsi: ["🌊 Laut", "🏜️ Gurun", "🌲 Hutan", "❄️ Kutub"] },
       { ikon: "🐫", judul: "Unta", tanya: "Tempat hidupnya di...", benar: "🏜️ Gurun Pasir", opsi: ["🏜️ Gurun Pasir", "🌊 Laut", "❄️ Kutub Es", "🌿 Rawa"] },
@@ -346,10 +545,142 @@ window.KurikulumSoal = {
     return { ...item, opsi: this.acak(item.opsi) };
   },
 
+  // =========================================================
   // 6. GAME IPS & SOSIAL ADAPTIF
+  // =========================================================
   soalIPS(jenjang, level) {
+    const kustom = this.ambilSoalKustomCocok("ips-profesi-alat", jenjang, level);
+    if (kustom) {
+      return {
+        ikon: kustom.ikon || "🌍",
+        judul: kustom.judul,
+        tanya: kustom.tanya || "Pilih jawaban yang tepat:",
+        benar: kustom.benar,
+        opsi: this.acak(kustom.opsi)
+      };
+    }
+
     const bankAnak = [
       { ikon: "🩺 🏥", judul: "Mengobati Orang Sakit", tanya: "Siapakah profesi ini?", benar: "👩‍⚕️ Dokter", opsi: ["👩‍⚕️ Dokter", "👨‍🚒 Pemadam", "👨‍🍳 Koki", "👨‍✈️ Pilot"] },
       { ikon: "🚒 🧯", judul: "Memadamkan Api Kebakaran", tanya: "Siapakah profesi ini?", benar: "👨‍🚒 Pemadam", opsi: ["👨‍🚒 Pemadam", "👮 Polisi", "👩‍🏫 Guru", "👨‍🌾 Petani"] },
       { ikon: "📚 ✏️", judul: "Mengajar Siswa di Sekolah", tanya: "Siapakah profesi ini?", benar: "👩‍🏫 Guru", opsi: ["👩‍🏫 Guru", "👨‍🚀 Astronot", "👩‍⚕️ Dokter", "⚓ Nelayan"] },
-      { ikon: "🌾 🚜", judul: "Menanam Padi di Sawah", tanya: "Siapakah profesi 
+      { ikon: "🌾 🚜", judul: "Menanam Padi di Sawah", tanya: "Siapakah profesi ini?", benar: "👨‍🌾 Petani", opsi: ["👨‍🌾 Petani", "👨‍✈️ Pilot", "👨‍🍳 Koki", "👮 Polisi"] },
+      { ikon: "✈️ 🛫", judul: "Mengemudikan Pesawat Terbang", tanya: "Siapakah profesi ini?", benar: "👨‍✈️ Pilot", opsi: ["👨‍✈️ Pilot", "⚓ Nelayan", "👨‍🚒 Pemadam", "👩‍🏫 Guru"] }
+    ];
+
+    const bankSD12 = [
+      { ikon: "⭐", judul: "Lambang Bintang Emas", tanya: "Simbol Pancasila sila ke berapa?", benar: "1️⃣ Sila Pertama", opsi: ["1️⃣ Sila Pertama", "2️⃣ Sila Kedua", "3️⃣ Sila Ketiga", "4️⃣ Sila Keempat"] },
+      { ikon: "🌳", judul: "Lambang Pohon Beringin", tanya: "Simbol Pancasila sila ke berapa?", benar: "3️⃣ Sila Ketiga", opsi: ["3️⃣ Sila Ketiga", "1️⃣ Sila Pertama", "2️⃣ Sila Kedua", "5️⃣ Sila Kelima"] },
+      { ikon: "🧭", judul: "Matahari Terbit", tanya: "Matahari terbit di sebelah...", benar: "➡️ Timur", opsi: ["➡️ Timur", "⬅️ Barat", "⬆️ Utara", "⬇️ Selatan"] },
+      { ikon: "⛵ 🐟", judul: "Pekerjaan di Pesisir Pantai", tanya: "Penduduk pantai banyak bekerja sebagai...", benar: "⚓ Nelayan", opsi: ["⚓ Nelayan", "⛏️ Penambang", "🌲 Penebang Kayu", "🏔️ Pemandu Gunung"] }
+    ];
+
+    const bankSD34 = [
+      { ikon: "🎶", judul: "Alat Musik Angklung", tanya: "Berasal dari provinsi...", benar: "🏛️ Jawa Barat", opsi: ["🏛️ Jawa Barat", "🏝️ Bali", "🌋 Sumatera Barat", "🌊 Sulawesi Selatan"] },
+      { ikon: "🏭", judul: "Kegiatan Membuat Barang", tanya: "Dalam ekonomi disebut kegiatan...", benar: "⚙️ Produksi", opsi: ["⚙️ Produksi", "🚚 Distribusi", "🛒 Konsumsi", "💰 Investasi"] },
+      { ikon: "🚚", judul: "Menyalurkan Barang ke Toko", tanya: "Dalam ekonomi disebut kegiatan...", benar: "📦 Distribusi", opsi: ["📦 Distribusi", "⚙️ Produksi", "🛒 Konsumsi", "🏦 Tabungan"] },
+      { ikon: "☀️ 💨", judul: "Sinar Matahari & Angin", tanya: "Termasuk sumber daya alam...", benar: "♻️ Dapat Diperbarui", opsi: ["♻️ Dapat Diperbarui", "⛽ Tidak Diperbarui", "🪨 Barang Tambang", "🏭 Buatan Pabrik"] }
+    ];
+
+    const bankSD56 = [
+      { ikon: "🇮🇩", judul: "Proklamasi Kemerdekaan RI", tanya: "Dibacakan pada tanggal...", benar: "📅 17 Agustus 1945", opsi: ["📅 17 Agustus 1945", "📅 28 Oktober 1928", "📅 1 Juni 1945", "📅 10 November 1945"] },
+      { ikon: "🌏", judul: "Letak Geografis Indonesia", tanya: "Terletak di antara Samudra Hindia dan...", benar: "🌊 Samudra Pasifik", opsi: ["🌊 Samudra Pasifik", "🧊 Samudra Arktik", "⛵ Samudra Atlantik", "🏜️ Laut Merah"] },
+      { ikon: "🤝", judul: "Kerja Sama Negara Asia Tenggara", tanya: "Organisasi regionalnya bernama...", benar: "🌐 ASEAN", opsi: ["🌐 ASEAN", "🇪🇺 Uni Eropa", "🇺🇳 PBB", "🏅 OPEC"] },
+      { ikon: "🇸🇬", judul: "Negara Tetangga Berikon Merlion", tanya: "Nama negara tersebut adalah...", benar: "🦁 Singapura", opsi: ["🦁 Singapura", "🐘 Thailand", "🌺 Malaysia", "🌋 Filipina"] }
+    ];
+
+    let kolam = bankAnak;
+    if (jenjang === "SD1" || jenjang === "SD2") kolam = bankSD12;
+    else if (jenjang === "SD3" || jenjang === "SD4") kolam = bankSD34;
+    else if (jenjang === "SD5" || jenjang === "SD6") kolam = bankSD56;
+
+    const item = this.pilihAcak(kolam);
+    return { ...item, opsi: this.acak(item.opsi) };
+  },
+
+  // =========================================================
+  // 7. GAME BAHASA INGGRIS ADAPTIF
+  // =========================================================
+  soalEnglish(jenjang, level) {
+    const kustom = this.ambilSoalKustomCocok("bing-kosakata-gambar", jenjang, level);
+    if (kustom) {
+      return {
+        ikon: kustom.ikon || "🇬🇧",
+        judul: kustom.judul,
+        tanya: kustom.tanya || "Choose the correct answer:",
+        benar: kustom.benar.toUpperCase(),
+        opsi: this.acak(kustom.opsi.map(x => x.toUpperCase()))
+      };
+    }
+
+    const bankAnak = [
+      { ikon: "🍎", judul: "Apel", tanya: "Pilih bahasa Inggrisnya:", benar: "APPLE", opsi: ["APPLE", "BANANA", "ORANGE", "GRAPE"] },
+      { ikon: "🐱", judul: "Kucing", tanya: "Pilih bahasa Inggrisnya:", benar: "CAT", opsi: ["CAT", "DOG", "BIRD", "FISH"] },
+      { ikon: "🐶", judul: "Anjing", tanya: "Pilih bahasa Inggrisnya:", benar: "DOG", opsi: ["DOG", "CAT", "RABBIT", "TIGER"] },
+      { ikon: "☀️", judul: "Matahari", tanya: "Pilih bahasa Inggrisnya:", benar: "SUN", opsi: ["SUN", "MOON", "STAR", "CLOUD"] },
+      { ikon: "📖", judul: "Buku", tanya: "Pilih bahasa Inggrisnya:", benar: "BOOK", opsi: ["BOOK", "PENCIL", "BAG", "TABLE"] },
+      { ikon: "🚗", judul: "Mobil", tanya: "Pilih bahasa Inggrisnya:", benar: "CAR", opsi: ["CAR", "BUS", "TRAIN", "SHIP"] }
+    ];
+
+    const bankSD12 = [
+      { ikon: "🐘", judul: level === "mudah" ? "Gajah" : "Big Gray Animal", tanya: "What animal is this?", benar: "ELEPHANT", opsi: ["ELEPHANT", "MONKEY", "LION", "ZEBRA"] },
+      { ikon: "🌈", judul: level === "mudah" ? "Pelangi" : "Colors in the Sky", tanya: "What is this?", benar: "RAINBOW", opsi: ["RAINBOW", "RAIN", "WIND", "SNOW"] },
+      { ikon: "🏫", judul: level === "mudah" ? "Sekolah" : "Place to Study", tanya: "Choose the right word:", benar: "SCHOOL", opsi: ["SCHOOL", "HOSPITAL", "MARKET", "GARDEN"] },
+      { ikon: "💧", judul: level === "mudah" ? "Air" : "We Drink It", tanya: "Choose the right word:", benar: "WATER", opsi: ["WATER", "FIRE", "MILK", "BREAD"] },
+      { ikon: "✏️", judul: level === "mudah" ? "Pensil" : "Tool for Writing", tanya: "Choose the right word:", benar: "PENCIL", opsi: ["PENCIL", "ERASER", "RULER", "CHAIR"] }
+    ];
+
+    const bankSD34 = [
+      { ikon: "🐘🐭", judul: "Opposite of BIG", tanya: "Lawan kata dari BIG adalah...", benar: "SMALL", opsi: ["SMALL", "TALL", "LONG", "FAST"] },
+      { ikon: "🔥❄️", judul: "Opposite of HOT", tanya: "Lawan kata dari HOT adalah...", benar: "COLD", opsi: ["COLD", "WARM", "DRY", "WET"] },
+      { ikon: "📅", judul: "Day After Sunday", tanya: "Hari setelah Minggu adalah...", benar: "MONDAY", opsi: ["MONDAY", "FRIDAY", "SATURDAY", "TUESDAY"] },
+      { ikon: "👩‍⚕️", judul: "Works in a Hospital", tanya: "Profesi di rumah sakit:", benar: "DOCTOR", opsi: ["DOCTOR", "TEACHER", "FARMER", "PILOT"] },
+      { ikon: "🌅", judul: "Greeting at 07:00 AM", tanya: "Sapaan di pagi hari:", benar: "GOOD MORNING", opsi: ["GOOD MORNING", "GOOD NIGHT", "GOODBYE", "THANK YOU"] }
+    ];
+
+    const bankSD56 = [
+      { ikon: "🏫", judul: "She ___ to school every day.", tanya: "Lengkapi kalimat Simple Present:", benar: "GOES", opsi: ["GOES", "GO", "GOING", "GONE"] },
+      { ikon: "⚽", judul: "They ___ playing football now.", tanya: "Lengkapi kalimat Present Continuous:", benar: "ARE", opsi: ["ARE", "IS", "AM", "WAS"] },
+      { ikon: "🌍", judul: "Synonym of SMART", tanya: "Persamaan kata dari SMART:", benar: "CLEVER", opsi: ["CLEVER", "LAZY", "SLOW", "WEAK"] },
+      { ikon: "🏔️", judul: "Highest Landform", tanya: "Bentuk daratan tertinggi:", benar: "MOUNTAIN", opsi: ["MOUNTAIN", "VALLEY", "OCEAN", "ISLAND"] },
+      { ikon: "🕒", judul: "Yesterday, I ___ a new book.", tanya: "Bentuk lampau (Past Tense) dari BUY:", benar: "BOUGHT", opsi: ["BOUGHT", "BUY", "BUYS", "BUYING"] }
+    ];
+
+    let kolam = bankAnak;
+    if (jenjang === "SD1" || jenjang === "SD2") kolam = bankSD12;
+    else if (jenjang === "SD3" || jenjang === "SD4") kolam = bankSD34;
+    else if (jenjang === "SD5" || jenjang === "SD6") kolam = bankSD56;
+
+    const item = this.pilihAcak(kolam);
+    return { ...item, opsi: this.acak(item.opsi) };
+  }
+};
+
+// =========================================================
+// SAMBUNGKAN REKAMAN SUARA ORANG TUA KE SISTEM AUDIO GAME
+// =========================================================
+window.addEventListener("DOMContentLoaded", () => {
+  if (!window.AudioAI) return;
+
+  const asliPujian = window.AudioAI.pujianAcak.bind(window.AudioAI);
+  const asliKoreksi = window.AudioAI.koreksiAcak.bind(window.AudioAI);
+  const asliPutar = window.AudioAI.putar.bind(window.AudioAI);
+
+  window.AudioAI.pujianAcak = async function () {
+    const diputar = await window.KurikulumSoal.putarSuaraKategori("pujian");
+    if (!diputar) return asliPujian();
+  };
+
+  window.AudioAI.koreksiAcak = async function () {
+    const diputar = await window.KurikulumSoal.putarSuaraKategori("koreksi");
+    if (!diputar) return asliKoreksi();
+  };
+
+  window.AudioAI.putar = async function (namaFile) {
+    if (namaFile === "selesai_stage") {
+      const diputar = await window.KurikulumSoal.putarSuaraKategori("selesai");
+      if (diputar) return;
+    }
+    return asliPutar(namaFile);
+  };
+});
