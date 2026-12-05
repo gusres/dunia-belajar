@@ -14,18 +14,21 @@
   <style>
     .bar-atas { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
     .kartu-ips { background: var(--bg-arena); border-radius: 12px; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 8px; text-align: center; }
-    .ikon-alat { font-size: 2.4rem; line-height: 1; }
-    .judul-ips { font-size: 1.12rem; font-weight: 900; }
-    .petunjuk-tugas { font-size: 0.92rem; font-weight: 700; color: var(--teks-sekunder); }
+    .ikon-alat { font-size: 2.35rem; line-height: 1; }
+    .judul-ips { font-size: 1.1rem; font-weight: 900; }
+    .petunjuk-tugas { font-size: 0.9rem; font-weight: 700; color: var(--teks-sekunder); }
+    .btn-suara-mini { background: var(--aksen-kedua); color: #FFF; border: none; border-radius: 99px; padding: 4px 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
     .grid-pilihan { flex-shrink: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .btn-ips { font-size: 0.98rem; min-height: 44px; padding: 4px 6px; width: 100%; touch-action: manipulation; }
-    .pemain-2 .ikon-alat { font-size: 1.7rem; }
-    .pemain-2 .judul-ips { font-size: 0.94rem; }
-    .pemain-2 .petunjuk-tugas { font-size: 0.78rem; }
+    .pemain-2 .ikon-alat { font-size: 1.65rem; }
+    .pemain-2 .judul-ips { font-size: 0.92rem; }
+    .pemain-2 .petunjuk-tugas { font-size: 0.76rem; }
+    .pemain-2 .btn-suara-mini { padding: 2px 8px; font-size: 0.72rem; }
     .pemain-2 .btn-ips { font-size: 0.84rem; min-height: 30px; height: 32px; padding: 2px 4px; border-radius: 9px; box-shadow: 0 2px 0 #D84315; }
-    .pemain-3 .ikon-alat, .pemain-4 .ikon-alat { font-size: 1.35rem; }
-    .pemain-3 .judul-ips, .pemain-4 .judul-ips { font-size: 0.82rem; }
-    .pemain-3 .petunjuk-tugas, .pemain-4 .petunjuk-tugas { font-size: 0.7rem; }
+    .pemain-3 .ikon-alat, .pemain-4 .ikon-alat { font-size: 1.3rem; }
+    .pemain-3 .judul-ips, .pemain-4 .judul-ips { font-size: 0.8rem; }
+    .pemain-3 .petunjuk-tugas, .pemain-4 .petunjuk-tugas { font-size: 0.68rem; }
+    .pemain-3 .btn-suara-mini, .pemain-4 .btn-suara-mini { padding: 2px 7px; font-size: 0.66rem; }
     .pemain-3 .btn-ips, .pemain-4 .btn-ips { font-size: 0.76rem; min-height: 28px; height: 30px; padding: 1px 3px; border-radius: 8px; box-shadow: 0 2px 0 #D84315; }
     .info-status-zona { flex-shrink: 0; text-align: center; font-size: 0.78rem; font-weight: 800; color: var(--aksen-utama); line-height: 1.2; }
   </style>
@@ -75,6 +78,13 @@ function inisialisasiGame() {
   }
 }
 
+function putarSoalIPS(p) {
+  const st = statePemain[p];
+  if (st && st.itemSoal && st.itemSoal.audio && window.AudioAI) {
+    window.AudioAI.putar(st.itemSoal.audio);
+  }
+}
+
 function buatSoalUntukPemain(p) {
   const st = statePemain[p];
   const wadah = document.getElementById(`isi-zona-${p}`);
@@ -97,11 +107,13 @@ function buatSoalUntukPemain(p) {
       <div class="ikon-alat">${item.ikon}</div>
       <div class="judul-ips">${item.judul}</div>
       <div class="petunjuk-tugas">${item.tanya}</div>
+      ${item.audio ? `<button type="button" class="btn-suara-mini" onpointerdown="event.preventDefault(); putarSoalIPS(${p})">🔊 Dengar Soal</button>` : ""}
     </div>
     <div class="grid-pilihan">
       ${item.opsi.map((teks, idx) => `<button class="tombol-anak btn-ips" id="btn-${p}-${idx}" data-jawab="${teks}" onpointerdown="event.preventDefault(); tanganiSentuh(${p}, this)">${teks}</button>`).join("")}
     </div>
   `;
+  if (infoMode.jumlahPemain === 1 && st.soalKe > 1 && item.audio) putarSoalIPS(p);
 }
 
 function tanganiSentuh(p, tombolEl) {
@@ -162,7 +174,10 @@ async function cekSemuaSelesai() {
 
 window.addEventListener("DOMContentLoaded", async () => {
   inisialisasiGame();
-  if (window.AudioAI) await window.AudioAI.audioGate("ins_ips_profesi", "Lihat petunjuk alat atau tugasnya, lalu pilih profesi yang sesuai!", "wadah-arena");
+  if (window.AudioAI) {
+    await window.AudioAI.audioGate("ins_ips_profesi", "Lihat petunjuk alat atau tugasnya, lalu pilih profesi yang sesuai!", "wadah-arena");
+    if (infoMode.jumlahPemain === 1) setTimeout(() => putarSoalIPS(1), 2400);
+  }
 });
 </script>
 </body>
