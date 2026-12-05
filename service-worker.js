@@ -12,7 +12,7 @@ const DAFTAR_GAME_OTOMATIS = (self.KATALOG_GAME || []).map(
 
 // Nama cache otomatis berubah setiap kali ada game baru di katalog-game.js
 const SIDIK_KATALOG = (self.KATALOG_GAME || []).map((g) => g.id).join("_");
-const NAMA_CACHE = "dunia-belajar-" + (SIDIK_KATALOG || "inti-v2");
+const NAMA_CACHE = "dunia-belajar-v4" + (SIDIK_KATALOG || "inti-v2");
 
 const ASET_INTI = [
   "./",
