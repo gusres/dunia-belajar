@@ -1,7 +1,7 @@
 // =========================================================
 // SERVICE WORKER PWA - PENGUNCI ASET & AUDIO AI OFFLINE
 // =========================================================
-const NAMA_CACHE = "dunia-belajar-v1";
+const NAMA_CACHE = "dunia-belajar-v3";
 const ASET_INTI = [
   "./",
   "./manifest.json",
@@ -11,7 +11,10 @@ const ASET_INTI = [
   "./core/ui-shell.js",
   "./core/audio-ai.js",
   "./core/multiplayer.js",
-  "./games/mtk-hitung-buah.html"
+  "./games/mtk-hitung-buah.html",
+  "./games/bindo-huruf-vokal.html",
+  "./games/mtk-balap-hitung.html",
+  "./games/bindo-suku-kata.html"
 ];
 
 self.addEventListener("install", (event) => {
