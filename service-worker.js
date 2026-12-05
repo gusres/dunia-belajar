@@ -1,24 +1,30 @@
 // =========================================================
-// SERVICE WORKER PWA - ANTI-BLANK REDIRECT & OFFLINE CACHE
+// SERVICE WORKER PWA - BACA KATALOG OTOMATIS & CACHE OFFLINE
 // =========================================================
-const NAMA_CACHE = "dunia-belajar-v6";
+
+// Jembatan agar core/katalog-game.js bisa dibaca di dalam Service Worker
+self.window = self;
+importScripts("./core/katalog-game.js");
+
+const DAFTAR_GAME_OTOMATIS = (self.KATALOG_GAME || []).map(
+  (g) => "./" + g.file.replace(/\.html$/, "")
+);
+
+// Nama cache otomatis berubah setiap kali ada game baru di katalog-game.js
+const SIDIK_KATALOG = (self.KATALOG_GAME || []).map((g) => g.id).join("_");
+const NAMA_CACHE = "dunia-belajar-" + (SIDIK_KATALOG || "inti");
+
 const ASET_INTI = [
   "./",
   "./manifest.json",
   "./core/katalog-game.js",
+  "./core/kurikulum-soal.js",
   "./core/profil-cloud.js",
   "./core/tema.css",
   "./core/ui-shell.js",
   "./core/audio-ai.js",
   "./core/multiplayer.js",
-  "./core/kurikulum-soal.js",
-  "./games/mtk-hitung-buah",
-  "./games/bindo-huruf-vokal",
-  "./games/mtk-balap-hitung",
-  "./games/bindo-suku-kata",
-  "./ipa-habitat-hewan",
-  "./ips-profesi-alat",
-  "./bing-kosakata-gambar"
+  ...DAFTAR_GAME_OTOMATIS
 ];
 
 self.addEventListener("install", (event) => {
@@ -39,24 +45,38 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = event.request.url;
-  if (url.includes("firestore.googleapis.com") || url.includes("firebaseio.com") || event.request.method !== "GET") {
+  if (
+    url.includes("firestore.googleapis.com") ||
+    url.includes("firebaseio.com") ||
+    event.request.method !== "GET"
+  ) {
     return;
   }
 
-  // Jika alamat memakai .html, arahkan bersih tanpa .html agar tidak diblokir Chrome
+  // Bersihkan akhiran .html agar tidak terkena redirect blank di Cloudflare Pages
   if (event.request.mode === "navigate" && /\.html(\?|$)/.test(url)) {
     const urlBersih = url.replace(/\.html(\?|$)/, "$1");
     event.respondWith(Response.redirect(urlBersih, 302));
     return;
   }
 
+  const isNavigasi = event.request.mode === "navigate";
+
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: event.request.mode === "navigate" }).then((responCache) => {
+    caches.match(event.request, { ignoreSearch: isNavigasi }).then((responCache) => {
       const ambilJaringan = fetch(event.request)
         .then((responNet) => {
           if (responNet && responNet.status === 200 && !responNet.redirected) {
             const salinan = responNet.clone();
-            caches.open(NAMA_CACHE).then((cache) => cache.put(event.request, salinan));
+            caches.open(NAMA_CACHE).then((cache) => {
+              if (isNavigasi) {
+                const urlBersih = new URL(event.request.url);
+                urlBersih.search = "";
+                cache.put(urlBersih.toString(), salinan);
+              } else {
+                cache.put(event.request, salinan);
+              }
+            });
           }
           return responNet;
         })
