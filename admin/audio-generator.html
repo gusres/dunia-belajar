@@ -3,670 +3,274 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin - Pabrik Suara AI Direct GitHub</title>
+  <title>Admin - Pabrik Suara AI</title>
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body { margin: 0; padding: 16px; background: #0F172A; color: #F8FAFC; }
-    .wadah { max-width: 760px; margin: 0 auto; }
-    .kartu { background: #1E293B; border: 1px solid #334155; border-radius: 16px; padding: 16px; margin-bottom: 16px; }
-    h1 { font-size: 1.3rem; margin: 0 0 6px; color: #38BDF8; }
-    h2 { font-size: 1.05rem; margin: 0 0 10px; color: #FDE047; }
-    p { font-size: 0.88rem; color: #CBD5E1; margin: 0 0 12px; line-height: 1.45; }
-    label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; color: #94A3B8; }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #475569;
-      background: #0F172A; color: #FFFFFF; font-size: 0.92rem; margin-bottom: 12px;
-    }
-    textarea { min-height: 185px; font-family: 'Courier New', monospace; font-size: 0.84rem; line-height: 1.4; }
-    .baris-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grup-tombol { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    button {
-      border: none; border-radius: 10px; padding: 11px 16px; font-weight: 700;
-      font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-    }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-preset { background: #334155; color: #F8FAFC; font-size: 0.82rem; padding: 8px 12px; }
-    .btn-utama { background: #0284C7; color: #FFFFFF; width: 100%; justify-content: center; font-size: 1rem; padding: 14px; }
-    .btn-jeda { background: #D97706; color: #FFFFFF; flex: 1; justify-content: center; padding: 13px; }
-    .btn-lanjut { background: #16A34A; color: #FFFFFF; flex: 1; justify-content: center; padding: 13px; }
-    .btn-zip { background: #475569; color: #FFFFFF; width: 100%; justify-content: center; font-size: 0.9rem; padding: 11px; margin-top: 10px; }
-    .btn-kecil { padding: 6px 10px; font-size: 0.8rem; background: #475569; color: #FFF; }
-    .item-hasil {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #0F172A; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; border: 1px solid #334155;
-    }
-    .info-item { flex: 1; overflow: hidden; }
-    .nama-file { font-weight: 700; color: #38BDF8; font-size: 0.86rem; }
-    .teks-item { font-size: 0.78rem; color: #94A3B8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .status-bar {
-      background: #0F172A; padding: 12px; border-radius: 10px; font-size: 0.88rem;
-      color: #FDE047; margin-top: 10px; border: 1px solid #475569; line-height: 1.4;
-    }
-    .cek-opsi { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 0.86rem; color: #E2E8F0; }
-    .cek-opsi input { width: auto; margin: 0; }
+    * { box-sizing: border-box; font-family: sans-serif; }
+    body { margin: 0; padding: 14px; background: #0F172A; color: #F8FAFC; }
+    .wadah { max-width: 720px; margin: 0 auto; }
+    .kartu { background: #1E293B; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    h1 { font-size: 1.2rem; margin: 0 0 8px; color: #38BDF8; }
+    label { display: block; font-size: 0.8rem; font-weight: bold; margin-bottom: 4px; color: #94A3B8; }
+    input, select, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0F172A; color: #FFF; font-size: 0.9rem; margin-bottom: 10px; }
+    textarea { min-height: 165px; font-family: monospace; font-size: 0.82rem; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .flex { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    button { border: none; border-radius: 8px; padding: 11px 14px; font-weight: bold; font-size: 0.88rem; cursor: pointer; color: #FFF; }
+    button:disabled { opacity: 0.5; }
+    .btn-abu { background: #334155; font-size: 0.78rem; padding: 8px 10px; }
+    .btn-biru { background: #0284C7; width: 100%; font-size: 0.98rem; padding: 13px; }
+    .btn-kuning { background: #D97706; flex: 1; }
+    .btn-hijau { background: #16A34A; flex: 1; }
+    .status { background: #0F172A; padding: 11px; border-radius: 8px; font-size: 0.85rem; color: #FDE047; margin-top: 10px; border: 1px solid #475569; }
+    .item { display: flex; justify-content: space-between; align-items: center; background: #0F172A; padding: 8px 10px; border-radius: 8px; margin-top: 6px; border: 1px solid #334155; font-size: 0.82rem; }
+    .badge-cek { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: bold; margin-bottom: 10px; background: #7F1D1D; color: #FCA5A5; }
   </style>
 </head>
 <body>
 <div class="wadah">
   <div class="kartu">
-    <h1>🎙️ Pabrik Suara AI ➔ Langsung ke GitHub</h1>
-    <p>Mencoba ulang otomatis sampai berhasil, menjeda otomatis jika kuota habis, dan mengunggah file <code>.wav</code> langsung ke folder <code>audio/</code>.</p>
+    <h1>🎙️ Pabrik Suara AI ➔ GitHub</h1>
+    <div id="cek-kode" class="badge-cek">🔴 Kode terpotong saat ditempel! Hapus & tempel ulang.</div>
 
-    <label for="api-key">1. Gemini API Key</label>
-    <input type="password" id="api-key" placeholder="Tempel kunci API AIzaSy... di sini">
+    <label>1. Gemini API Key</label>
+    <input type="password" id="api-key" placeholder="Tempel AIzaSy... di sini">
 
-    <div class="baris-2">
+    <div class="grid2">
       <div>
-        <label for="gh-repo">2. Repositori GitHub (user/repo)</label>
+        <label>2. Repo GitHub (user/repo)</label>
         <input type="text" id="gh-repo" value="gusrestu/dunia-belajar">
       </div>
       <div>
-        <label for="gh-token">3. GitHub Token (Contents: Write)</label>
-        <input type="password" id="gh-token" placeholder="Tempel github_pat_... (opsional)">
+        <label>3. GitHub Token</label>
+        <input type="password" id="gh-token" placeholder="github_pat_...">
       </div>
     </div>
 
-    <div class="baris-2">
+    <div class="grid2">
       <div>
-        <label for="pilih-suara">Karakter Suara AI</label>
+        <label>Suara AI</label>
         <select id="pilih-suara">
-          <option value="Aoede">Aoede (Ceria & Ramah Anak)</option>
-          <option value="Kore">Kore (Lembut & Jelas)</option>
-          <option value="Puck">Puck (Energik & Lincah)</option>
-          <option value="Zephyr">Zephyr (Tenang & Hangat)</option>
+          <option value="Aoede">Aoede (Ceria)</option>
+          <option value="Kore">Kore (Lembut)</option>
+          <option value="Puck">Puck (Energik)</option>
         </select>
       </div>
       <div>
-        <label for="gaya-baca">Gaya Intonasi</label>
+        <label>Gaya Bicara</label>
         <select id="gaya-baca">
-          <option value="Ucapkan dengan nada ceria, hangat, jelas, dan ramah untuk anak TK dan SD: ">Ramah Anak (TK & SD)</option>
-          <option value="Ucapkan satu kata atau frasa ini dengan jelas, natural, dan tempo sedang tanpa tambahan kata lain: ">Potongan Kata/Angka</option>
+          <option value="Ucapkan dengan nada ceria dan ramah untuk anak TK dan SD: ">Ramah Anak (TK & SD)</option>
+          <option value="Ucapkan satu kata atau frasa ini dengan jelas dan tempo sedang tanpa tambahan kata lain: ">Potongan Kata/Angka</option>
         </select>
       </div>
     </div>
-
-    <label class="cek-opsi">
-      <input type="checkbox" id="cek-skip-github" checked>
-      Lewati file yang sudah ada di folder <code>audio/</code> GitHub (hemat kuota saat melanjutkan)
+    <label style="display:flex;align-items:center;gap:6px;color:#E2E8F0;font-weight:normal;">
+      <input type="checkbox" id="cek-skip" checked style="width:auto;margin:0;"> Lewati file yang sudah ada di folder <code>audio/</code> GitHub
     </label>
   </div>
 
   <div class="kartu">
-    <h2>Daftar Suara yang Akan Dicetak</h2>
-    <div class="grup-tombol">
-      <button type="button" class="btn-preset" onclick="muatPreset('angka')">🔢 Paket 1: Angka & Operator</button>
-      <button type="button" class="btn-preset" onclick="muatPreset('pujian')">⭐ Paket 2: Pujian & Koreksi</button>
-      <button type="button" class="btn-preset" onclick="muatPreset('minggu1')">🎮 Paket 3: Instruksi Minggu 1</button>
+    <div class="flex">
+      <button type="button" class="btn-abu" onclick="muatPreset('angka')">🔢 Daftar 1: Angka</button>
+      <button type="button" class="btn-abu" onclick="muatPreset('pujian')">⭐ Daftar 2: Pujian</button>
+      <button type="button" class="btn-abu" onclick="muatPreset('minggu1')">🎮 Daftar 3: Minggu 1</button>
     </div>
 
-    <label for="daftar-teks">Format per baris: <code>nama_file | Teks yang diucapkan AI</code></label>
+    <label>Daftar Suara (Format: nama_file | Teks)</label>
     <textarea id="daftar-teks"></textarea>
 
-    <button type="button" id="btn-mulai" class="btn-utama" onclick="mulaiGenerateMassal()">🚀 Mulai Cetak & Simpan ke GitHub</button>
-    <div id="kontrol-jeda" style="display:none; gap:8px; margin-top:8px;">
-      <button type="button" id="btn-jeda" class="btn-jeda" onclick="setJeda(true, '⏸️ Dijeda manual oleh pengguna. Tekan Lanjutkan kapan saja.')">⏸️ Jeda Proses</button>
-      <button type="button" id="btn-lanjut" class="btn-lanjut" style="display:none;" onclick="setJeda(false)">▶️ Lanjutkan</button>
+    <button type="button" id="btn-mulai" class="btn-biru" onclick="mulaiCetak()">🚀 Mulai Cetak & Simpan ke GitHub</button>
+    <div id="kontrol-jeda" class="flex" style="display:none;margin-top:8px;">
+      <button type="button" id="btn-jeda" class="btn-kuning" onclick="setJeda(true, '⏸️ Dijeda. Tekan Lanjutkan kapan saja.')">⏸️ Jeda</button>
+      <button type="button" id="btn-lanjut" class="btn-hijau" style="display:none;" onclick="setJeda(false)">▶️ Lanjutkan</button>
     </div>
-    <div id="status-proses" class="status-bar" style="display:none;">Siap mencetak...</div>
+    <div id="status-proses" class="status" style="display:none;">Menunggu...</div>
   </div>
 
   <div class="kartu" id="panel-hasil" style="display:none;">
-    <h2>Progres File Selesai (<span id="jumlah-jadi">0</span> file)</h2>
+    <strong style="color:#FDE047;">Hasil Selesai (<span id="jumlah-jadi">0</span> file)</strong>
     <div id="daftar-hasil"></div>
-    <button type="button" class="btn-zip" onclick="unduhSemuaZip()">📦 Cadangan: Unduh Semua (.ZIP) ke HP</button>
   </div>
 </div>
 
 <script>
-const PRESET_DATA = {
-  angka: `tanya_berapa | Berapa hasil dari
-angka_0 | nol
-angka_1 | satu
-angka_2 | dua
-angka_3 | tiga
-angka_4 | empat
-angka_5 | lima
-angka_6 | enam
-angka_7 | tujuh
-angka_8 | delapan
-angka_9 | sembilan
-angka_10 | sepuluh
-angka_11 | sebelas
-belas | belas
-puluh | puluh
-seratus | seratus
-ratus | ratus
-op_tambah | ditambah
-op_kurang | dikurangi
-op_kali | dikali
-op_bagi | dibagi
-op_samadengan | sama dengan berapa?`,
-
-  pujian: `benar_1 | Hebat sekali! Jawabanmu benar!
-benar_2 | Keren! Kamu pintar!
-benar_3 | Luar biasa! Ayo lanjut!
-salah_1 | Ups, belum tepat. Coba perhatikan lagi ya!
-salah_2 | Hampir benar! Coba hitung sekali lagi.
-bantuan_1 | Ayo kita lihat petunjuknya bersama-sama.
-selesai_stage | Selamat! Kamu berhasil menyelesaikan tantangan ini!`,
-
-  minggu1: `ins_mtk_hitung_buah | Hitung jumlah buah di layar, lalu ketuk angka yang tepat!
-ins_bindo_huruf_vokal | Dengarkan bunyi hurufnya, lalu pilih balok huruf yang benar!
-ins_mtk_balap_hitung | Geser karakter ke jalur jawaban berhitung yang benar!
-ins_bindo_suku_kata | Gabungkan balok suku kata menjadi nama benda yang utuh!
-huruf_a | A
-huruf_i | I
-huruf_u | U
-huruf_e | E
-huruf_o | O`
+const PRESET = {
+  angka: "tanya_berapa | Berapa hasil dari\nangka_0 | nol\nangka_1 | satu\nangka_2 | dua\nangka_3 | tiga\nangka_4 | empat\nangka_5 | lima\nangka_6 | enam\nangka_7 | tujuh\nangka_8 | delapan\nangka_9 | sembilan\nangka_10 | sepuluh\nangka_11 | sebelas\nbelas | belas\npuluh | puluh\nseratus | seratus\nratus | ratus\nop_tambah | ditambah\nop_kurang | dikurangi\nop_kali | dikali\nop_bagi | dibagi\nop_samadengan | sama dengan berapa?",
+  pujian: "benar_1 | Hebat sekali! Jawabanmu benar!\nbenar_2 | Keren! Kamu pintar!\nbenar_3 | Luar biasa! Ayo lanjut!\nsalah_1 | Ups, belum tepat. Coba perhatikan lagi ya!\nsalah_2 | Hampir benar! Coba hitung sekali lagi.\nbantuan_1 | Ayo kita lihat petunjuknya bersama-sama.\nselesai_stage | Selamat! Kamu berhasil menyelesaikan tantangan ini!\nlevel_bos | Wah, ada tantangan bos! Ayo kita taklukkan bersama!\nayo_mulai | Waktunya bermain!",
+  minggu1: "ins_mtk_hitung_buah | Hitung jumlah buah di layar, lalu ketuk angka yang tepat!\nins_bindo_huruf_vokal | Dengarkan bunyi hurufnya, lalu pilih balok huruf yang benar!\nins_mtk_balap_hitung | Geser karakter ke jalur jawaban berhitung yang benar!\nins_bindo_suku_kata | Gabungkan balok suku kata menjadi nama benda yang utuh!\nhuruf_a | A\nhuruf_i | I\nhuruf_u | U\nhuruf_e | E\nhuruf_o | O\nsuku_ba | ba\nsuku_ju | ju\nsuku_bu | bu\nsuku_ku | ku\nsuku_bo | bo\nsuku_la | la\nsuku_ma | ma\nsuku_ta | ta\nsuku_ro | ro\nsuku_ti | ti\nkata_baju | baju\nkata_buku | buku\nkata_bola | bola\nkata_mata | mata\nkata_roti | roti"
 };
 
-const hasilAudioMap = [];
-let sedangDijeda = false;
-let sedangBerjalan = false;
+let dijeda = false, berjalan = false;
 
-// Simpan & muat pengaturan otomatis di HP
-const simpanInput = (id, key) => {
+["api-key", "gh-repo", "gh-token"].forEach(id => {
   const el = document.getElementById(id);
-  el.value = localStorage.getItem(key) || el.value;
-  el.addEventListener("change", () => localStorage.setItem(key, el.value.trim()));
-};
-simpanInput("api-key", "gemini_tts_api_key");
-simpanInput("gh-repo", "gh_repo_audio");
-simpanInput("gh-token", "gh_token_audio");
+  const tersimpan = localStorage.getItem("cfg_" + id);
+  if (tersimpan) el.value = tersimpan;
+  el.addEventListener("change", () => localStorage.setItem("cfg_" + id, el.value.trim()));
+});
 
-function muatPreset(jenis) {
-  document.getElementById("daftar-teks").value = PRESET_DATA[jenis];
-  document.getElementById("gaya-baca").selectedIndex = (jenis === "angka") ? 1 : 0;
-}
-muatPreset("angka");
-
-function setJeda(status, pesan = "") {
-  sedangDijeda = status;
-  document.getElementById("btn-jeda").style.display = status ? "none" : "inline-flex";
-  document.getElementById("btn-lanjut").style.display = status ? "inline-flex" : "none";
-  if (status && pesan) {
-    document.getElementById("status-proses").textContent = pesan;
-  }
+function muatPreset(k) {
+  document.getElementById("daftar-teks").value = PRESET[k];
+  document.getElementById("gaya-baca").selectedIndex = (k === "angka") ? 1 : 0;
 }
 
-async function tungguJikaDijeda() {
-  while (sedangDijeda) {
-    await new Promise(r => setTimeout(r, 500));
-  }
+function setJeda(st, msg) {
+  dijeda = st;
+  document.getElementById("btn-jeda").style.display = st ? "none" : "inline-block";
+  document.getElementById("btn-lanjut").style.display = st ? "inline-block" : "none";
+  if (st && msg) document.getElementById("status-proses").textContent = msg;
 }
 
-async function tungguDenganHitungMundur(detik, pesanAwal) {
-  for (let sisa = detik; sisa > 0; sisa--) {
-    await tungguJikaDijeda();
-    document.getElementById("status-proses").textContent = `${pesanAwal} (${sisa} detik)...`;
+async function tungguMundur(detik, pesan) {
+  for (let s = detik; s > 0; s--) {
+    while (dijeda) await new Promise(r => setTimeout(r, 500));
+    document.getElementById("status-proses").textContent = pesan + " (" + s + " detik)...";
     await new Promise(r => setTimeout(r, 1000));
   }
 }
 
-// Konversi PCM 24kHz ke WAV + Base64
-function pcmBase64KeWav(base64Pcm, sampleRate = 24000) {
-  const biner = atob(base64Pcm);
-  const panjangData = biner.length;
-  const buffer = new ArrayBuffer(44 + panjangData);
-  const view = new DataView(buffer);
-
-  const tulisTeks = (offset, str) => {
-    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-  };
-
-  tulisTeks(0, "RIFF");
-  view.setUint32(4, 36 + panjangData, true);
-  tulisTeks(8, "WAVE");
-  tulisTeks(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  tulisTeks(36, "data");
-  view.setUint32(40, panjangData, true);
-
-  const bytes = new Uint8Array(buffer);
-  for (let i = 0; i < panjangData; i++) bytes[44 + i] = biner.charCodeAt(i);
-
-  let strWavBiner = "";
-  for (let i = 0; i < bytes.length; i++) strWavBiner += String.fromCharCode(bytes[i]);
-  const base64Wav = btoa(strWavBiner);
-
-  return {
-    blob: new Blob([buffer], { type: "audio/wav" }),
-    base64Wav
-  };
+function pcmKeWavBase64(b64Pcm) {
+  const bin = atob(b64Pcm);
+  const len = bin.length;
+  const buf = new ArrayBuffer(44 + len);
+  const v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF"); v.setUint32(4, 36 + len, true); w(8, "WAVE"); w(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 24000, true); v.setUint32(28, 48000, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  w(36, "data"); v.setUint32(40, len, true);
+  const u8 = new Uint8Array(buf);
+  for (let i = 0; i < len; i++) u8[44 + i] = bin.charCodeAt(i);
+  let str = "";
+  for (let i = 0; i < u8.length; i += 32768) {
+    str += String.fromCharCode.apply(null, u8.subarray(i, i + 32768));
+  }
+  return { blob: new Blob([buf], { type: "audio/wav" }), b64: btoa(str) };
 }
 
-// Cek apakah file sudah ada di folder audio/ GitHub
-async function cekFileDiGitHub(repo, token, namaFile) {
-  if (!repo || !token) return null;
+async function cekShaGitHub(repo, token, nama) {
   try {
-    const url = `https://api.github.com/repos/${repo}/contents/audio/${namaFile}`;
-    const resp = await fetch(url, {
-      headers: {
-        "Authorization": `Bearer ${token}`,
-        "Accept": "application/vnd.github+json"
-      }
+    const r = await fetch("https://api.github.com/repos/" + repo + "/contents/audio/" + nama, {
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" }
     });
-    if (resp.ok) {
-      const data = await resp.json();
-      return data.sha; // Mengembalikan SHA jika file sudah ada
-    }
+    if (r.ok) return (await r.json()).sha;
   } catch {}
   return null;
 }
 
-// Unggah langsung ke folder audio/ di GitHub
-async function unggahKeGitHub(repo, token, namaFile, base64Wav) {
-  const url = `https://api.github.com/repos/${repo}/contents/audio/${namaFile}`;
-  const shaLama = await cekFileDiGitHub(repo, token, namaFile);
-
-  const payload = {
-    message: `Tambah audio AI: ${namaFile}`,
-    content: base64Wav
-  };
-  if (shaLama) payload.sha = shaLama;
-
-  const resp = await fetch(url, {
+async function uploadGitHub(repo, token, nama, b64) {
+  const sha = await cekShaGitHub(repo, token, nama);
+  const body = { message: "Audio AI: " + nama, content: b64 };
+  if (sha) body.sha = sha;
+  const r = await fetch("https://api.github.com/repos/" + repo + "/contents/audio/" + nama, {
     method: "PUT",
-    headers: {
-      "Authorization": `Bearer ${token}`,
-      "Accept": "application/vnd.github+json",
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(payload)
-  });
-
-  if (!resp.ok) {
-    const err = await resp.text();
-    throw new Error(`GitHub Upload Gagal (${resp.status}): ${err.slice(0, 90)}`);
-  }
-}
-
-async function panggilGeminiTTS(apiKey, teks, suara, gaya) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const body = {
-    contents: [{ parts: [{ text: gaya + '"' + teks + '"' }] }],
-    generationConfig: {
-      responseModalities: ["AUDIO"],
-      speechConfig: {
-        voiceConfig: { prebuiltVoiceConfig: { voiceName: suara } }
-      }
-    }
-  };
-
-  const resp = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
     body: JSON.stringify(body)
   });
-
-  if (!resp.ok) {
-    const errText = await resp.text();
-    const err = new Error(`HTTP ${resp.status}: ${errText.slice(0, 100)}`);
-    err.status = resp.status;
-    throw err;
-  }
-
-  const json = await resp.json();
-  const inlineData = json?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-  if (!inlineData || !inlineData.data) {
-    throw new Error("Respons audio kosong dari AI.");
-  }
-  return pcmBase64KeWav(inlineData.data, 24000);
+  if (!r.ok) throw new Error("Gagal upload GitHub (" + r.status + ")");
 }
 
-function tambahKartuStatus(namaFile, teks, labelStatus, urlBlob = null) {
-  const daftarHasilEl = document.getElementById("daftar-hasil");
+async function panggilTTS(key, teks, suara, gaya) {
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=" + encodeURIComponent(key), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: gaya + '"' + teks + '"' }] }],
+      generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: suara } } } }
+    })
+  });
+  if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+  const j = await r.json();
+  const d = j?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+  if (!d) throw new Error("Audio kosong");
+  return pcmKeWavBase64(d);
+}
+
+function tambahLog(teks, url) {
   const div = document.createElement("div");
-  div.className = "item-hasil";
-  div.innerHTML = `
-    <div class="info-item">
-      <div class="nama-file">${labelStatus} ${namaFile}</div>
-      <div class="teks-item">${teks}</div>
-    </div>
-    ${urlBlob ? `<button type="button" class="btn-kecil" onclick="new Audio('${urlBlob}').play()">🔊 Putar</button>` : ""}
-  `;
-  daftarHasilEl.prepend(div);
+  div.className = "item";
+  div.innerHTML = "<span>" + teks + "</span>" + (url ? '<button type="button" class="btn-abu" onclick="new Audio(\'' + url + '\').play()">🔊</button>' : "");
+  document.getElementById("daftar-hasil").prepend(div);
 }
 
-async function mulaiGenerateMassal() {
-  if (sedangBerjalan) return;
-  const apiKey = document.getElementById("api-key").value.trim();
+async function mulaiCetak() {
+  if (berjalan) return;
+  const key = document.getElementById("api-key").value.trim();
   const repo = document.getElementById("gh-repo").value.trim();
   const token = document.getElementById("gh-token").value.trim();
-  const lewatiSudahAda = document.getElementById("cek-skip-github").checked;
+  const skip = document.getElementById("cek-skip").checked;
+  const baris = document.getElementById("daftar-teks").value.split("\n").map(b => b.trim()).filter(b => b && b.includes("|"));
 
-  if (!apiKey) {
-    alert("Masukkan Gemini API Key terlebih dahulu!");
-    return;
-  }
+  if (!key) return alert("Isi Gemini API Key terlebih dahulu!");
+  if (!baris.length) return alert("Daftar suara masih kosong!");
 
-  const baris = document.getElementById("daftar-teks").value
-    .split("\n")
-    .map(b => b.trim())
-    .filter(b => b && b.includes("|"));
-
-  if (baris.length === 0) {
-    alert("Daftar teks kosong. Gunakan format: nama_file | Teks");
-    return;
-  }
-
-  sedangBerjalan = true;
-  sedangDijeda = false;
+  berjalan = true; dijeda = false;
   document.getElementById("btn-mulai").disabled = true;
   document.getElementById("kontrol-jeda").style.display = "flex";
   document.getElementById("status-proses").style.display = "block";
   document.getElementById("panel-hasil").style.display = "block";
   document.getElementById("daftar-hasil").innerHTML = "";
-  hasilAudioMap.length = 0;
 
   const suara = document.getElementById("pilih-suara").value;
   const gaya = document.getElementById("gaya-baca").value;
-  let totalSelesai = 0;
+  let selesai = 0;
 
   for (let i = 0; i < baris.length; i++) {
-    await tungguJikaDijeda();
+    while (dijeda) await new Promise(r => setTimeout(r, 500));
+    const bagian = baris[i].split("|");
+    const nama = bagian[0].trim().replace(/[^a-zA-Z0-9_-]/g, "_") + ".wav";
+    const teks = bagian.slice(1).join("|").trim();
 
-    const [rawNama, ...sisaTeks] = baris[i].split("|");
-    const namaFile = rawNama.trim().replace(/[^a-zA-Z0-9_-]/g, "_") + ".wav";
-    const teks = sisaTeks.join("|").trim();
-
-    // Cek jika file sudah ada di GitHub agar tidak buang kuota
-    if (lewatiSudahAda && repo && token) {
-      document.getElementById("status-proses").textContent = `🔍 Mengecek (${i + 1}/${baris.length}): ${namaFile} di GitHub...`;
-      const sudahAdaSha = await cekFileDiGitHub(repo, token, namaFile);
-      if (sudahAdaSha) {
-        totalSelesai++;
-        document.getElementById("jumlah-jadi").textContent = totalSelesai;
-        tambahKartuStatus(namaFile, teks, "⏭️ Sudah ada di GitHub:");
+    if (skip && repo && token) {
+      document.getElementById("status-proses").textContent = "🔍 Mengecek " + nama + " di GitHub...";
+      if (await cekShaGitHub(repo, token, nama)) {
+        selesai++; document.getElementById("jumlah-jadi").textContent = selesai;
+        tambahLog("⏭️ Sudah ada: " + nama);
         continue;
       }
     }
 
-    // Loop tak terbatas sampai file ini berhasil dicetak & diunggah (tidak akan terlewat)
-    let suksesFileIni = false;
-    let jumlahHit429 = 0;
-
-    while (!suksesFileIni) {
-      await tungguJikaDijeda();
-      document.getElementById("status-proses").textContent = `🎙️ Mencetak (${i + 1}/${baris.length}): ${namaFile}...`;
-
+    let ok = false, hit429 = 0;
+    while (!ok) {
+      while (dijeda) await new Promise(r => setTimeout(r, 500));
+      document.getElementById("status-proses").textContent = "🎙️ Mencetak (" + (i + 1) + "/" + baris.length + "): " + nama + "...";
       try {
-        const { blob, base64Wav } = await panggilGeminiTTS(apiKey, teks, suara, gaya);
-        const urlBlob = URL.createObjectURL(blob);
-
-        // Jika GitHub Token diisi, langsung upload ke folder audio/ GitHub
+        const res = await panggilTTS(key, teks, suara, gaya);
         if (repo && token) {
-          document.getElementById("status-proses").textContent = `☁️ Mengunggah ${namaFile} ke GitHub...`;
-          await unggahKeGitHub(repo, token, namaFile, base64Wav);
+          document.getElementById("status-proses").textContent = "☁️ Mengunggah " + nama + " ke GitHub...";
+          await uploadGitHub(repo, token, nama, res.b64);
         }
-
-        hasilAudioMap.push({ namaFile, blob, urlBlob });
-        totalSelesai++;
-        document.getElementById("jumlah-jadi").textContent = totalSelesai;
-
-        const label = (repo && token) ? "✅ Tersimpan di GitHub:" : "✅ Siap diunduh:";
-        tambahKartuStatus(namaFile, teks, label, urlBlob);
-        suksesFileIni = true;
+        selesai++; document.getElementById("jumlah-jadi").textContent = selesai;
+        tambahLog("✅ Tersimpan: " + nama, URL.createObjectURL(res.blob));
+        ok = true;
       } catch (err) {
         if (err.status === 429) {
-          jumlahHit429++;
-          // Jika sudah menunggu 65 detik tapi masih 429, berarti kuota HARIAN habis -> Jeda otomatis!
-          if (jumlahHit429 >= 2) {
-            jumlahHit429 = 0;
-            setJeda(true, `🛑 Kuota harian API habis saat memproses ${namaFile}. Proses DIJEDA OTOMATIS agar tidak ada file terlewat. Ganti API Key atau lanjutkan besok lalu tekan "Lanjutkan".`);
-            await tungguJikaDijeda();
+          hit429++;
+          if (hit429 >= 2) {
+            hit429 = 0;
+            setJeda(true, "🛑 Kuota harian habis di file " + nama + ". Dijeda otomatis agar tidak terlewat. Tekan Lanjutkan nanti.");
           } else {
-            await tungguDenganHitungMundur(65, `⏸️ Limit per menit tercapai. Menunggu kuota pulih untuk mengulang ${namaFile}`);
+            await tungguMundur(65, "⏸️ Limit per menit, menunggu ulang " + nama);
           }
         } else {
-          // Error jaringan / GitHub -> tunggu 8 detik lalu coba lagi file yang sama
-          await tungguDenganHitungMundur(8, `⚠️ ${err.message}. Mencoba ulang ${namaFile}`);
+          await tungguMundur(8, "⚠️ " + err.message + ", mengulang " + nama);
         }
       }
     }
-
-    // Jeda aman 8 detik sebelum lanjut ke file berikutnya
-    if (i < baris.length - 1) {
-      await tungguDenganHitungMundur(8, `⏳ Jeda aman kuota sebelum file berikutnya`);
-    }
+    if (i < baris.length - 1) await tungguMundur(8, "⏳ Jeda aman sebelum file berikutnya");
   }
 
-  document.getElementById("status-proses").textContent = `🎉 SELESAI SEMUA! ${totalSelesai} file suara AI sudah lengkap tanpa ada yang terlewat.`;
+  document.getElementById("status-proses").textContent = "🎉 Selesai! " + selesai + " file suara AI lengkap di GitHub.";
   document.getElementById("btn-mulai").disabled = false;
   document.getElementById("kontrol-jeda").style.display = "none";
-  sedangBerjalan = false;
+  berjalan = false;
 }
 
-async function unduhSemuaZip() {
-  if (hasilAudioMap.length === 0) {
-    alert("Belum ada file baru yang dicetak di sesi ini.");
-    return;
-  }
-  const tabelCrc = new Uint32Array(256);
-  for (let i = 0; i < 256; i++) {
-    let c = i;
-    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-    tabelCrc[i] = c;
-  }
-  const hitungCrc32 = (u8) => {
-    let crc = 0xFFFFFFFF;
-    for (let i = 0; i < u8.length; i++) crc = tabelCrc[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
-    return (crc ^ 0xFFFFFFFF) >>> 0;
-  };
-
-  const encoder = new TextEncoder();
-  const bagianLokal = [];
-  const direktoriPusat = [];
-  let offset = 0;
-
-  for (const item of hasilAudioMap) {
-    const namaBytes = encoder.encode(item.namaFile);
-    const dataBytes = new Uint8Array(await item.blob.arrayBuffer());
-    const crc = hitungCrc32(dataBytes);
-
-    const headerLokal = new Uint8Array(30 + namaBytes.length);
-    const vLokal = new DataView(headerLokal.buffer);
-    vLokal.setUint32(0, 0x04034B50, true);
-    vLokal.setUint16(4, 20, true);
-    vLokal.setUint32(14, crc, true);
-    vLokal.setUint32(18, dataBytes.length, true);
-    vLokal.setUint32(22, dataBytes.length, true);
-    vLokal.setUint16(26, namaBytes.length, true);
-    headerLokal.set(namaBytes, 30);
-
-    bagianLokal.push(headerLokal, dataBytes);
-
-    const headerPusat = new Uint8Array(46 + namaBytes.length);
-    const vPusat = new DataView(headerPusat.buffer);
-    vPusat.setUint32(0, 0x02014B50, true);
-    vPusat.setUint16(4, 20, true);
-    vPusat.setUint16(6, 20, true);
-    vPusat.setUint32(16, crc, true);
-    vPusat.setUint32(20, dataBytes.length, true);
-    vPusat.setUint32(24, dataBytes.length, true);
-    vPusat.setUint16(28, namaBytes.length, true);
-    vPusat.setUint32(42, offset, true);
-    headerPusat.set(namaBytes, 46);
-
-    direktoriPusat.push(headerPusat);
-    offset += headerLokal.length + dataBytes.length;
-  }
-
-  const ukuranPusat = direktoriPusat.reduce((a, b) => a + b.length, 0);
-  const akhirPusat = new Uint8Array(22);
-  const vAkhir = new DataView(akhirPusat.buffer);
-  vAkhir.setUint32(0, 0x06054B50, true);
-  vAkhir.setUint16(8, hasilAudioMap.length, true);
-  vAkhir.setUint16(10, hasilAudioMap.length, true);
-  vAkhir.setUint32(12, ukuranPusat, true);
-  vAkhir.setUint32(16, offset, true);
-
-  const zipBlob = new Blob([...bagianLokal, ...direktoriPusat, ak");
-  const btnUlang = document.getElementById("btn-ulang");
-  const statusEl = document.getElementById("status-proses");
-  const daftarHasilEl = document.getElementById("daftar-hasil");
-  const panelHasil = document.getElementById("panel-hasil");
-
-  btnMulai.disabled = true;
-  btnUlang.disabled = true;
-  statusEl.style.display = "block";
-  panelHasil.style.display = "block";
-
-  if (!hanyaYangBelum) {
-    daftarHasilEl.innerHTML = "";
-    hasilAudioMap.length = 0;
-  } else {
-    // Hapus kartu error lama sebelum mencetak ulang
-    document.querySelectorAll(".kartu-error").forEach(el => el.remove());
-    const sudahAda = new Set(hasilAudioMap.map(item => item.namaFile));
-    baris = baris.filter(b => {
-      const nama = b.split("|")[0].trim().replace(/[^a-zA-Z0-9_-]/g, "_") + ".wav";
-      return !sudahAda.has(nama);
-    });
-  }
-
-  const suara = document.getElementById("pilih-suara").value;
-  const gaya = document.getElementById("gaya-baca").value;
-  let adaYangGagal = false;
-
-  for (let i = 0; i < baris.length; i++) {
-    const [rawNama, ...sisaTeks] = baris[i].split("|");
-    const namaFile = rawNama.trim().replace(/[^a-zA-Z0-9_-]/g, "_") + ".wav";
-    const teks = sisaTeks.join("|").trim();
-
-    statusEl.textContent = `🎙️ Mencetak (${i + 1}/${baris.length}): ${namaFile}...`;
-
-    let sukses = false;
-    for (let coba = 1; coba <= 3 && !sukses; coba++) {
-      try {
-        const blob = await panggilGeminiTTS(apiKey, teks, suara, gaya);
-        const urlBlob = URL.createObjectURL(blob);
-        hasilAudioMap.push({ namaFile, blob, urlBlob });
-        document.getElementById("jumlah-jadi").textContent = hasilAudioMap.length;
-
-        const div = document.createElement("div");
-        div.className = "item-hasil";
-        div.innerHTML = `
-          <div class="info-item">
-            <div class="nama-file">✅ ${namaFile}</div>
-            <div class="teks-item">${teks}</div>
-          </div>
-          <button type="button" class="btn-kecil" onclick="putarAudio('${urlBlob}')">🔊 Putar</button>
-          <a href="${urlBlob}" download="${namaFile}" class="btn-kecil" style="text-decoration:none;">⬇️</a>
-        `;
-        daftarHasilEl.appendChild(div);
-        sukses = true;
-      } catch (err) {
-        if (err.status === 429 && coba < 3) {
-          await tungguDenganHitungMundur(62, statusEl, `⏸️ Batas 10 suara/menit tercapai. Otomatis lanjut cetak ${namaFile} dalam`);
-        } else if (coba < 3) {
-          await tungguDenganHitungMundur(8, statusEl, `⚠️ Gangguan koneksi, mencoba ulang ${namaFile} dalam`);
-        } else {
-          adaYangGagal = true;
-          const divErr = document.createElement("div");
-          divErr.className = "item-hasil kartu-error";
-          divErr.style.borderColor = "#EF4444";
-          divErr.innerHTML = `<div class="info-item"><div class="nama-file" style="color:#F87171;">❌ Gagal: ${namaFile}</div><div class="teks-item">${err.message}</div></div>`;
-          daftarHasilEl.appendChild(divErr);
-        }
-      }
-    }
-
-    // Jeda aman 6,5 detik antar file agar tidak menabrak batas 10 permintaan/menit
-    if (i < baris.length - 1 && sukses) {
-      await tungguDenganHitungMundur(7, statusEl, `⏳ Jeda aman kuota gratis sebelum file berikutnya`);
-    }
-  }
-
-  statusEl.textContent = adaYangGagal
-    ? `⚠️ Selesai sebagian (${hasilAudioMap.length} file berhasil). Ketuk tombol oranye di atas untuk mencetak ulang yang gagal.`
-    : `🎉 Selesai semua! Total ${hasilAudioMap.length} suara AI siap diunduh (.ZIP).`;
-
-  btnMulai.disabled = false;
-  btnUlang.disabled = false;
-  btnUlang.style.display = adaYangGagal ? "inline-flex" : "none";
-}
-
-function putarAudio(url) {
-  const audio = new Audio(url);
-  audio.play();
-}
-
-async function unduhSemuaZip() {
-  if (hasilAudioMap.length === 0) return;
-
-  const tabelCrc = new Uint32Array(256);
-  for (let i = 0; i < 256; i++) {
-    let c = i;
-    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-    tabelCrc[i] = c;
-  }
-  const hitungCrc32 = (u8) => {
-    let crc = 0xFFFFFFFF;
-    for (let i = 0; i < u8.length; i++) crc = tabelCrc[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
-    return (crc ^ 0xFFFFFFFF) >>> 0;
-  };
-
-  const encoder = new TextEncoder();
-  const bagianLokal = [];
-  const direktoriPusat = [];
-  let offset = 0;
-
-  for (const item of hasilAudioMap) {
-    const namaBytes = encoder.encode(item.namaFile);
-    const dataBytes = new Uint8Array(await item.blob.arrayBuffer());
-    const crc = hitungCrc32(dataBytes);
-
-    const headerLokal = new Uint8Array(30 + namaBytes.length);
-    const vLokal = new DataView(headerLokal.buffer);
-    vLokal.setUint32(0, 0x04034B50, true);
-    vLokal.setUint16(4, 20, true);
-    vLokal.setUint32(14, crc, true);
-    vLokal.setUint32(18, dataBytes.length, true);
-    vLokal.setUint32(22, dataBytes.length, true);
-    vLokal.setUint16(26, namaBytes.length, true);
-    headerLokal.set(namaBytes, 30);
-
-    bagianLokal.push(headerLokal, dataBytes);
-
-    const headerPusat = new Uint8Array(46 + namaBytes.length);
-    const vPusat = new DataView(headerPusat.buffer);
-    vPusat.setUint32(0, 0x02014B50, true);
-    vPusat.setUint16(4, 20, true);
-    vPusat.setUint16(6, 20, true);
-    vPusat.setUint32(16, crc, true);
-    vPusat.setUint32(20, dataBytes.length, true);
-    vPusat.setUint32(24, dataBytes.length, true);
-    vPusat.setUint16(28, namaBytes.length, true);
-    vPusat.setUint32(42, offset, true);
-    headerPusat.set(namaBytes, 46);
-
-    direktoriPusat.push(headerPusat);
-    offset += headerLokal.length + dataBytes.length;
-  }
-
-  const ukuranPusat = direktoriPusat.reduce((a, b) => a + b.length, 0);
-  const akhirPusat = new Uint8Array(22);
-  const vAkhir = new DataView(akhirPusat.buffer);
-  vAkhir.setUint32(0, 0x06054B50, true);
-  vAkhir.setUint16(8, hasilAudioMap.length, true);
-  vAkhir.setUint16(10, hasilAudioMap.length, true);
-  vAkhir.setUint32(12, ukuranPusat, true);
-  vAkhir.setUint32(16, offset, true);
-
-  const zipBlob = new Blob([...bagianLokal, ...direktoriPusat, akhirPusat], { type: "application/zip" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(zipBlob);
-  link.download = `paket-audio-ai-${Date.now()}.zip`;
-  link.click();
-}
+muatPreset("angka");
+const badge = document.getElementById("cek-kode");
+badge.textContent = "🟢 Sistem Siap Digunakan";
+badge.style.background = "#14532D";
+badge.style.color = "#86EFAC";
 </script>
 </body>
 </html>
