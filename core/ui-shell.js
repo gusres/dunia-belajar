@@ -151,10 +151,6 @@ UIAnak.sinkronTemaProfil();
 window.addEventListener("profil-siap", () => UIAnak.sinkronTemaProfil());
 window.addEventListener("DOMContentLoaded", () => {
   UIAnak.mulaiPantauScreenTime();
-  // Jika halaman berada di dalam folder games/, wajibkan orientasi mendatar
-  if (window.location.pathname.includes("/games/")) {
-    UIAnak.aktifkanWajibLandscape();
-  }
 });
 
 window.UIAnak = UIAnak;
