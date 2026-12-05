@@ -55,7 +55,6 @@ self.addEventListener("activate", (event) => {
     return;
   }
 
-
   // Bersihkan akhiran .html agar tidak terkena redirect blank di Cloudflare Pages
   if (event.request.mode === "navigate" && /\.html(\?|$)/.test(url)) {
     const urlBersih = url.replace(/\.html(\?|$)/, "$1");
