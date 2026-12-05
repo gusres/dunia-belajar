@@ -1,93 +1,93 @@
-// =========================================================
-// SERVICE WORKER PWA - BACA KATALOG OTOMATIS & CACHE OFFLINE
-// =========================================================
+/**
+ * service-worker.js — Cache Offline & Sinkronisasi Aset Dunia Belajar (v111)
+ */
+const CACHE_NAME = "dunia-belajar-shell-v111";
+const AUDIO_CACHE_NAME = "dunia-belajar-audio-v111";
 
-// Jembatan agar core/katalog-game.js bisa dibaca di dalam Service Worker
-self.window = self;
-importScripts("./core/katalog-game.js");
-
-const DAFTAR_GAME_OTOMATIS = (self.KATALOG_GAME || []).map(
-  (g) => "./" + g.file.replace(/\.html$/, "")
-);
-
-// Nama cache otomatis berubah setiap kali ada game baru di katalog-game.js
-const SIDIK_KATALOG = (self.KATALOG_GAME || []).map((g) => g.id).join("_");
-const NAMA_CACHE = "dunia-belajar-v4" + (SIDIK_KATALOG || "inti-v2");
-
-const ASET_INTI = [
+const CORE_ASSETS = [
   "./",
-  "./admin-ortu",
+  "./index.html",
   "./manifest.json",
-  "./core/katalog-game.js",
-  "./core/kurikulum-soal.js",
-  "./core/profil-cloud.js",
-  "./core/tema.css",
-  "./core/ui-shell.js",
-  "./core/audio-ai.js",
-  "./core/multiplayer.js",
-  ...DAFTAR_GAME_OTOMATIS
+  "./core/audio-ai.js"
 ];
 
+// 1. INSTALL: Simpan kerangka utama aplikasi tanpa gagal jika ada aset opsional
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(NAMA_CACHE).then((cache) => cache.addAll(ASET_INTI)).catch(() => {})
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await Promise.allSettled(
+        CORE_ASSETS.map((url) =>
+          fetch(url, { cache: "no-store" }).then((res) => {
+            if (res && res.ok) return cache.put(url, res);
+          })
+        )
+      );
+    }).then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
+// 2. ACTIVATE: Hapus seluruh cache versi lama otomatis
 self.addEventListener("activate", (event) => {
+  const validCaches = new Set([CACHE_NAME, AUDIO_CACHE_NAME]);
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== NAMA_CACHE).map((k) => caches.delete(k)))
-    )
+    caches.keys()
+      .then((keys) =>
+        Promise.all(
+          keys.map((key) => {
+            if (!validCaches.has(key)) {
+              return caches.delete(key);
+            }
+          })
+        )
+      )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-  const url = event.request.url;
-  if (
-    event.request.method !== "GET" ||
-    url.includes("firestore.googleapis.com") ||
-    url.includes("generativelanguage.googleapis.com") ||
-    url.includes("api.github.com") ||
-    url.includes("audio-generator")
-  ) {
+// 3. FETCH: Cache-First untuk 111 file audio, Network-First untuk HTML/JS/CSS
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  const url = new URL(req.url);
+
+  // Lewati API eksternal (Gemini TTS & GitHub REST API)
+  if (url.origin !== self.location.origin) return;
+
+  // Strategi A: File Audio (.wav / .mp3) -> Cache-First agar hemat kuota & cepat offline
+  if (url.pathname.includes("/audio/") && /\.(wav|mp3)$/i.test(url.pathname)) {
+    event.respondWith(
+      caches.open(AUDIO_CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(req, { ignoreSearch: true });
+        if (cached) return cached;
+
+        const networkRes = await fetch(req);
+        if (networkRes && networkRes.ok) {
+          cache.put(req, networkRes.clone()).catch(() => {});
+        }
+        return networkRes;
+      })
+    );
     return;
   }
 
-  // Bersihkan akhiran .html agar tidak terkena redirect blank di Cloudflare Pages
-  if (event.request.mode === "navigate" && /\.html(\?|$)/.test(url)) {
-    const urlBersih = url.replace(/\.html(\?|$)/, "$1");
-    event.respondWith(Response.redirect(urlBersih, 302));
-    return;
-  }
-
-  const isNavigasi = event.request.mode === "navigate";
-
+  // Strategi B: Halaman HTML, JS (core/audio-ai.js), CSS -> Network-First dengan fallback offline
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: isNavigasi }).then((responCache) => {
-      const ambilJaringan = fetch(event.request)
-        .then((responNet) => {
-          if (responNet && responNet.status === 200 && !responNet.redirected) {
-            const salinan = responNet.clone();
-            caches.open(NAMA_CACHE).then((cache) => {
-              if (isNavigasi) {
-                const urlBersih = new URL(event.request.url);
-                urlBersih.search = "";
-                cache.put(urlBersih.toString(), salinan);
-              } else {
-                cache.put(event.request, salinan);
-              }
-            });
-          }
-          return responNet;
-        })
-        .catch(() => responCache);
-
-      if (url.includes("/audio/") && responCache) {
-        return responCache;
-      }
-      return responCache || ambilJaringan;
-    })
+    fetch(req)
+      .then((networkRes) => {
+        if (networkRes && networkRes.ok) {
+          const clone = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+        }
+        return networkRes;
+      })
+      .catch(async () => {
+        const cached = await caches.match(req, { ignoreSearch: true });
+        if (cached) return cached;
+        if (req.mode === "navigate") {
+          return caches.match("./index.html");
+        }
+        return new Response("Offline", { status: 503, statusText: "Offline" });
+      })
   );
 });
