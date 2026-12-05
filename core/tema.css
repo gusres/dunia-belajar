@@ -1,6 +1,5 @@
 /* =========================================================
-   8 TEMA DUNIA DINAMIS & ERGONOMI LAYAR SENTUH ANAK
-   Dioptimalkan ringan untuk HP RAM kecil & posisi mendatar
+   8 TEMA DUNIA DINAMIS & ERGONOMI BACA ANAK (FONT & IKON BESAR)
    ========================================================= */
 
 :root {
@@ -21,15 +20,15 @@
   --font-utama: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-/* 1. KARTUN 2D (Default Cerah) */
+/* 1. KARTUN 2D */
 [data-tema="kartun-2d"] {
   --bg-utama: #FFF8E1;
   --bg-kartu: #FFFFFF;
   --bg-arena: #FFE082;
   --teks-utama: #3E2723;
-  --teks-sekunder: #6D4C41;
+  --teks-sekunder: #5D4037;
   --aksen-utama: #FF7043;
-  --aksen-kedua: #26C6DA;
+  --aksen-kedua: #00ACC1;
   --border-kartu: 3px solid #FFB74D;
   --radius-kartu: 22px;
   --radius-tombol: 18px;
@@ -37,13 +36,13 @@
   --bayangan-tombol: 0 5px 0 #D84315;
 }
 
-/* 2. KARTUN 3D (Efek Timbul & Mengilap) */
+/* 2. KARTUN 3D */
 [data-tema="kartun-3d"] {
   --bg-utama: linear-gradient(135deg, #E0F7FA 0%, #E1BEE7 100%);
   --bg-kartu: linear-gradient(180deg, #FFFFFF 0%, #F3E5F5 100%);
   --bg-arena: #CE93D8;
   --teks-utama: #311B92;
-  --teks-sekunder: #5E35B1;
+  --teks-sekunder: #4527A0;
   --aksen-utama: #7E57C2;
   --aksen-kedua: #EC407A;
   --border-kartu: 2px solid #FFFFFF;
@@ -53,63 +52,63 @@
   --bayangan-tombol: 0 6px 0 #4527A0, inset 0 3px 0 rgba(255,255,255,0.5);
 }
 
-/* 3. RETRO 16-BIT (Gaya Arcade Klasik) */
+/* 3. RETRO 16-BIT */
 [data-tema="retro-16bit"] {
   --bg-utama: #1A1C2C;
   --bg-kartu: #29366F;
   --bg-arena: #3B5DC9;
   --teks-utama: #F4F4F4;
-  --teks-sekunder: #94B0C2;
+  --teks-sekunder: #CBD5E1;
   --aksen-utama: #FFCD75;
   --aksen-kedua: #38B764;
   --border-kartu: 4px solid #F4F4F4;
-  --radius-kartu: 4px;
-  --radius-tombol: 4px;
+  --radius-kartu: 6px;
+  --radius-tombol: 6px;
   --bayangan-kartu: 6px 6px 0 #000000;
   --bayangan-tombol: 4px 4px 0 #000000;
   --font-utama: 'Courier New', monospace;
 }
 
-/* 4. ROBLOX OBBY (Warna Balok Cerah) */
+/* 4. ROBLOX OBBY */
 [data-tema="roblox-obby"] {
   --bg-utama: #E8F5E9;
   --bg-kartu: #FFFFFF;
   --bg-arena: #81C784;
   --teks-utama: #1B1B1B;
-  --teks-sekunder: #424242;
+  --teks-sekunder: #333333;
   --aksen-utama: #E53935;
   --aksen-kedua: #1E88E5;
   --border-kartu: 4px solid #212121;
-  --radius-kartu: 10px;
-  --radius-tombol: 8px;
+  --radius-kartu: 12px;
+  --radius-tombol: 10px;
   --bayangan-kartu: 0 7px 0 #212121;
   --bayangan-tombol: 0 5px 0 #B71C1C;
 }
 
-/* 5. MINECRAFT VOXEL (Nuansa Blok Alam) */
+/* 5. MINECRAFT VOXEL */
 [data-tema="minecraft-voxel"] {
   --bg-utama: #8BC34A;
   --bg-kartu: #D7CCC8;
   --bg-arena: #A1887F;
   --teks-utama: #263238;
-  --teks-sekunder: #4E342E;
+  --teks-sekunder: #3E2723;
   --aksen-utama: #4CAF50;
-  --aksen-kedua: #00BCD4;
+  --aksen-kedua: #0097A7;
   --border-kartu: 4px solid #5D4037;
-  --radius-kartu: 2px;
-  --radius-tombol: 2px;
+  --radius-kartu: 4px;
+  --radius-tombol: 4px;
   --bayangan-kartu: 0 6px 0 #3E2723;
   --bayangan-tombol: 0 5px 0 #1B5E20;
   --font-utama: 'Courier New', monospace;
 }
 
-/* 6. LUAR ANGKASA (Mode Gelap Galaksi) */
+/* 6. LUAR ANGKASA */
 [data-tema="luar-angkasa"] {
   --bg-utama: #0B1026;
   --bg-kartu: #162144;
   --bg-arena: #1F2E5C;
   --teks-utama: #E0F7FA;
-  --teks-sekunder: #80DEEA;
+  --teks-sekunder: #B2EBF2;
   --aksen-utama: #00E5FF;
   --aksen-kedua: #D500F9;
   --border-kartu: 2px solid #00E5FF;
@@ -119,15 +118,15 @@
   --bayangan-tombol: 0 5px 0 #00838F;
 }
 
-/* 7. KAWAII PASTEL (Lembut & Manis) */
+/* 7. KAWAII PASTEL */
 [data-tema="kawaii-pastel"] {
   --bg-utama: #FCE4EC;
   --bg-kartu: #FFFFFF;
   --bg-arena: #F8BBD0;
   --teks-utama: #6A1B9A;
-  --teks-sekunder: #8E24AA;
-  --aksen-utama: #F06292;
-  --aksen-kedua: #4DD0E1;
+  --teks-sekunder: #7B1FA2;
+  --aksen-utama: #EC407A;
+  --aksen-kedua: #26C6DA;
   --border-kartu: 3px dashed #F48FB1;
   --radius-kartu: 28px;
   --radius-tombol: 24px;
@@ -135,7 +134,7 @@
   --bayangan-tombol: 0 5px 0 #C2185B;
 }
 
-/* 8. KOMIK HERO (Tegas Ala Buku Komik) */
+/* 8. KOMIK HERO */
 [data-tema="komik-hero"] {
   --bg-utama: #FFF176;
   --bg-kartu: #FFFFFF;
@@ -145,14 +144,14 @@
   --aksen-utama: #FF1744;
   --aksen-kedua: #2979FF;
   --border-kartu: 4px solid #000000;
-  --radius-kartu: 12px;
-  --radius-tombol: 10px;
+  --radius-kartu: 14px;
+  --radius-tombol: 12px;
   --bayangan-kartu: 7px 7px 0 #000000;
   --bayangan-tombol: 4px 4px 0 #000000;
 }
 
 /* =========================================================
-   ATURAN DASAR & ERGONOMI SENTUH ANAK
+   ATURAN DASAR & TIPOGRAFI BESAR RAMAH BACA ANAK
    ========================================================= */
 * {
   box-sizing: border-box;
@@ -160,9 +159,13 @@
   user-select: none;
 }
 
+html {
+  font-size: 17px;
+}
+
 body {
   margin: 0;
-  padding: 12px 24px; /* Zona aman tepi layar agar tidak tersentuh pangkal ibu jari */
+  padding: 10px 14px;
   background: var(--bg-utama);
   color: var(--teks-utama);
   font-family: var(--font-utama);
@@ -176,7 +179,7 @@ body {
   border: var(--border-kartu);
   border-radius: var(--radius-kartu);
   box-shadow: var(--bayangan-kartu);
-  padding: 16px;
+  padding: 14px;
 }
 
 .tombol-anak {
@@ -185,11 +188,11 @@ body {
   border: none;
   border-radius: var(--radius-tombol);
   box-shadow: var(--bayangan-tombol);
-  padding: 12px 20px;
-  font-size: 1.05rem;
-  font-weight: 800;
+  padding: 12px 18px;
+  font-size: 1.12rem;
+  font-weight: 900;
   cursor: pointer;
-  min-height: 50px; /* Ukuran nyaman untuk jari anak */
+  min-height: 52px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -198,40 +201,14 @@ body {
 }
 
 .tombol-anak:active {
-  transform: translateY(4px);
+  transform: translateY(3px);
   box-shadow: none;
 }
 
-/* Jeda Anti-Ketuk Beruntun (Input Cooldown) & Audio Gate Lock */
 .terkunci-sentuh {
   pointer-events: none !important;
   opacity: 0.65;
   filter: grayscale(20%);
-}
-
-/* Overlay Peringatan Putar Layar ke Mendatar (Landscape) */
-#overlay-landscape {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: #1E293B;
-  color: #FFFFFF;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 24px;
-}
-
-#overlay-landscape .ikon-putar {
-  font-size: 4rem;
-  animation: goyangPutar 1.5s infinite ease-in-out;
-}
-
-@keyframes goyangPutar {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-90deg); }
 }
 
 /* Overlay Batas Waktu Bermain (Screen-Time) */
@@ -252,7 +229,7 @@ body {
 /* Efek Perayaan & Goyangan Salah */
 @keyframes lompatSenang {
   0%, 100% { transform: scale(1); }
-  40% { transform: scale(1.15) translateY(-8px); }
+  40% { transform: scale(1.12) translateY(-6px); }
 }
 
 @keyframes goyangSalah {
@@ -266,8 +243,8 @@ body {
 
 .partikel-konfeti {
   position: fixed;
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   border-radius: 3px;
   pointer-events: none;
   z-index: 9990;
@@ -280,7 +257,7 @@ body {
 }
 
 /* =========================================================
-   KUNCI LAYAR PENUH TANPA SCROLL (100dvh) & SPLIT-SCREEN
+   KUNCI LAYAR PENUH TANPA SCROLL (100dvh) & PERBESARAN GAME
    ========================================================= */
 body.layar-game-penuh {
   height: 100vh;
@@ -294,14 +271,13 @@ body.layar-game-penuh {
 
 body.layar-game-penuh #papan-audio-gate {
   flex-shrink: 0;
-  padding: 4px 12px !important;
+  padding: 6px 14px !important;
   margin: 0 auto 4px !important;
-  font-size: 0.85rem !important;
+  font-size: 0.98rem !important;
   width: 100%;
-  max-width: 760px;
+  max-width: 820px;
 }
 
-/* Pada mode layar terbagi 2-4 pemain, papan instruksi mengambang di tengah saat bicara */
 body.mode-split-aktif #papan-audio-gate {
   display: none !important;
 }
@@ -313,10 +289,30 @@ body.mode-split-aktif:has(.terkunci-sentuh) #papan-audio-gate {
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 8500;
-  width: 88%;
-  max-width: 460px;
+  width: 90%;
+  max-width: 480px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
   pointer-events: none;
+}
+
+/* Perbesar elemen soal & tombol pada layar 1 pemain agar sangat jelas terbaca */
+.pemain-1 .header-zona { font-size: 0.95rem; }
+.pemain-1 .info-status-zona { font-size: 0.92rem; }
+.pemain-1 .keranjang-buah { font-size: clamp(2.1rem, 5vh, 3rem); gap: 8px; }
+.pemain-1 .ikon-benda, .pemain-1 .ikon-produk, .pemain-1 .ikon-hewan, .pemain-1 .ikon-alat, .pemain-1 .ikon-en {
+  font-size: clamp(2.8rem, 7vh, 4rem);
+}
+.pemain-1 .teks-kata, .pemain-1 .papan-hitungan { font-size: clamp(1.8rem, 4.5vh, 2.5rem); }
+.pemain-1 .slot-balok { font-size: clamp(1.5rem, 4vh, 2.1rem); padding: 6px 16px; }
+.pemain-1 .nama-hewan { font-size: 1.35rem; }
+.pemain-1 .tanya-hewan, .pemain-1 .petunjuk-tugas, .pemain-1 .arti-indo { font-size: 1.1rem; }
+.pemain-1 .btn-angka, .pemain-1 .btn-huruf, .pemain-1 .btn-jalur, .pemain-1 .btn-suku {
+  font-size: 1.55rem;
+  min-height: 54px;
+}
+.pemain-1 .btn-ipa, .pemain-1 .btn-ips, .pemain-1 .btn-en {
+  font-size: 1.15rem;
+  min-height: 50px;
 }
 
 .arena-split {
@@ -381,7 +377,6 @@ body.mode-split-aktif:has(.terkunci-sentuh) #papan-audio-gate {
 .zona-pemain[data-p="3"] { grid-area: p3; border-color: #66BB6A; }
 .zona-pemain[data-p="4"] { grid-area: p4; border-color: #AB47BC; transform: rotate(180deg); }
 
-/* Khusus mode 3 pemain, P3 berada di barisan atas sehingga ikut berputar 180° */
 .arena-split.pemain-3 .zona-pemain[data-p="3"] {
   transform: rotate(180deg);
 }
@@ -391,27 +386,23 @@ body.mode-split-aktif:has(.terkunci-sentuh) #papan-audio-gate {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.75rem;
+  font-size: 0.84rem;
   font-weight: 900;
   padding-bottom: 2px;
   border-bottom: 1px dashed rgba(128, 128, 128, 0.35);
 }
 
-.badge-p1 { background: #29B6F6; color: #FFF; padding: 1px 7px; border-radius: 7px; }
-.badge-p2 { background: #FF7043; color: #FFF; padding: 1px 7px; border-radius: 7px; }
-.badge-p3 { background: #66BB6A; color: #FFF; padding: 1px 7px; border-radius: 7px; }
-.badge-p4 { background: #AB47BC; color: #FFF; padding: 1px 7px; border-radius: 7px; }
-/* AKHIR TAMBAHAN SPLIT-SCREEN */
+.badge-p1 { background: #29B6F6; color: #FFF; padding: 2px 8px; border-radius: 7px; }
+.badge-p2 { background: #FF7043; color: #FFF; padding: 2px 8px; border-radius: 7px; }
+.badge-p3 { background: #66BB6A; color: #FFF; padding: 2px 8px; border-radius: 7px; }
+.badge-p4 { background: #AB47BC; color: #FFF; padding: 2px 8px; border-radius: 7px; }
 
-/* =========================================================
-   RESPONSIF POSISI TEGAK / VERTIKAL (PORTRAIT)
-   ========================================================= */
+/* Responsif Posisi Tegak / Vertikal (Portrait) */
 @media (orientation: portrait) {
   body.layar-game-penuh {
     padding: 8px 10px;
   }
 
-  /* Pada mode 3 & 4 pemain posisi tegak, susun 4 tombol jadi 2x2 agar tidak sempit */
   .pemain-3 .grid-pilihan,
   .pemain-4 .grid-pilihan,
   .pemain-3 .grid-suku,
@@ -426,8 +417,9 @@ body.mode-split-aktif:has(.terkunci-sentuh) #papan-audio-gate {
   .pemain-4 .btn-huruf,
   .pemain-3 .btn-suku,
   .pemain-4 .btn-suku {
-    min-height: 28px;
-    height: 30px;
-    font-size: 0.95rem;
+    min-height: 30px;
+    height: 32px;
+    font-size: 1rem;
   }
 }
+/* AKHIR FILE tema.css */
