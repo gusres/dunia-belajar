@@ -402,3 +402,32 @@ body.mode-split-aktif:has(.terkunci-sentuh) #papan-audio-gate {
 .badge-p3 { background: #66BB6A; color: #FFF; padding: 1px 7px; border-radius: 7px; }
 .badge-p4 { background: #AB47BC; color: #FFF; padding: 1px 7px; border-radius: 7px; }
 /* AKHIR TAMBAHAN SPLIT-SCREEN */
+
+/* =========================================================
+   RESPONSIF POSISI TEGAK / VERTIKAL (PORTRAIT)
+   ========================================================= */
+@media (orientation: portrait) {
+  body.layar-game-penuh {
+    padding: 8px 10px;
+  }
+
+  /* Pada mode 3 & 4 pemain posisi tegak, susun 4 tombol jadi 2x2 agar tidak sempit */
+  .pemain-3 .grid-pilihan,
+  .pemain-4 .grid-pilihan,
+  .pemain-3 .grid-suku,
+  .pemain-4 .grid-suku {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+  }
+
+  .pemain-3 .btn-angka,
+  .pemain-4 .btn-angka,
+  .pemain-3 .btn-huruf,
+  .pemain-4 .btn-huruf,
+  .pemain-3 .btn-suku,
+  .pemain-4 .btn-suku {
+    min-height: 28px;
+    height: 30px;
+    font-size: 0.95rem;
+  }
+}
