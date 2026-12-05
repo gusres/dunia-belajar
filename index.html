@@ -1,1 +1,408 @@
-<h1>Dunia Belajar</h1>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dunia Belajar Anak</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="core/tema.css">
+  <script src="core/katalog-game.js"></script>
+  <script src="core/ui-shell.js"></script>
+  <script src="core/audio-ai.js"></script>
+  <script type="module" src="core/profil-cloud.js"></script>
+  <script type="module" src="core/multiplayer.js"></script>
+  <style>
+    .wadah-utama { max-width: 820px; margin: 0 auto; padding-bottom: 40px; }
+    .header-profil { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .info-anak { display: flex; align-items: center; gap: 10px; }
+    .avatar-bulat { font-size: 2.2rem; background: var(--bg-arena); width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: var(--border-kartu); }
+    .lencana-bintang { background: #FFD54F; color: #3E2723; padding: 8px 14px; border-radius: 99px; font-weight: 900; font-size: 1.05rem; box-shadow: 0 3px 0 #FFA000; }
+    .nav-tab { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .tab-btn { background: var(--bg-kartu); color: var(--teks-utama); border: var(--border-kartu); border-radius: 14px; padding: 10px 6px; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
+    .tab-btn.aktif { background: var(--aksen-utama); color: #FFF; }
+    .grid-kartu { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .kartu-klik { cursor: pointer; transition: transform 0.12s; text-align: center; }
+    .kartu-klik:active { transform: scale(0.97); }
+    .ikon-besar { font-size: 2.6rem; margin-bottom: 6px; }
+    .input-anak { width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #CBD5E1; font-size: 1rem; margin-bottom: 10px; font-weight: 700; }
+    .modal-latar { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78); z-index: 9000; align-items: center; justify-content: center; padding: 16px; }
+    .modal-isi { max-width: 460px; width: 100%; max-height: 90vh; overflow-y: auto; }
+    .grid-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .badge-jenjang { display: inline-block; padding: 3px 9px; border-radius: 8px; font-size: 0.75rem; font-weight: 800; background: var(--aksen-kedua); color: #FFF; }
+  </style>
+</head>
+<body>
+<div class="wadah-utama">
+
+  <!-- LAYAR BUAT / PANGGIL PROFIL (Muncul jika belum ada profil) -->
+  <div id="layar-profil-awal" class="kartu-tema" style="display:none; max-width:460px; margin: 24px auto; text-align:center;">
+    <div style="font-size:3.2rem;">🚀</div>
+    <h2 style="margin:6px 0;">Selamat Datang di Dunia Belajar!</h2>
+    <p style="color:var(--teks-sekunder); font-size:0.9rem;">Buat profil baru untuk menyimpan bintang dan progres belajarmu.</p>
+
+    <input type="text" id="input-nama-baru" class="input-anak" placeholder="Ketik Nama Panggilan Anak...">
+    <select id="pilih-jenjang-baru" class="input-anak">
+      <option value="TK">🧸 TK / PAUD</option>
+      <option value="SD12">🎒 SD Kelas 1 – 2</option>
+      <option value="SD34">🚀 SD Kelas 3 – 4</option>
+      <option value="SD56">🏆 SD Kelas 5 – 6</option>
+    </select>
+    <button class="tombol-anak" style="width:100%;" onclick="prosesBuatProfil()">✨ Mulai Petualangan</button>
+
+    <hr style="margin:18px 0; border:none; border-top:1px dashed #CBD5E1;">
+    <p style="font-size:0.85rem; margin-bottom:8px;">Sudah punya <strong>Kode Pemain</strong> dari HP lain?</p>
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="input-kode-cloud" class="input-anak" style="margin:0; text-transform:uppercase;" placeholder="Contoh: RAKA-482">
+      <button class="tombol-anak" style="background:var(--aksen-kedua);" onclick="prosesMuatCloud()">Panggil</button>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA (Muncul setelah profil aktif) -->
+  <div id="aplikasi-utama" style="display:none;">
+    <div class="kartu-tema header-profil">
+      <div class="info-anak">
+        <div class="avatar-bulat" id="ui-avatar">🚀</div>
+        <div>
+          <div style="font-weight:900; font-size:1.1rem;" id="ui-nama">Nama Anak</div>
+          <div style="font-size:0.8rem; color:var(--teks-sekunder);">
+            <span class="badge-jenjang" id="ui-jenjang">TK</span> • Kode: <strong id="ui-kode">---</strong>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="lencana-bintang">⭐ <span id="ui-bintang">0</span></div>
+        <button class="tombol-anak" style="padding:8px 12px; min-height:40px; font-size:0.85rem; background:#64748B;" onclick="bukaGantiProfil()">👤</button>
+      </div>
+    </div>
+
+    <div class="nav-tab">
+      <button class="tab-btn aktif" id="tab-belajar" onclick="pindahTab('belajar')">🎮 Belajar</button>
+      <button class="tab-btn" id="tab-toko" onclick="pindahTab('toko')">🎨 Tema & Toko</button>
+      <button class="tab-btn" id="tab-rapor" onclick="pindahTab('rapor')">📊 Rapor Ortu</button>
+    </div>
+
+    <!-- TAB 1: PETA PELAJARAN & GAME -->
+    <div id="konten-belajar">
+      <div id="lapis-pelajaran">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0;">Pilih Mata Pelajaran</h3>
+          <button class="tombol-anak" style="padding:6px 12px; min-height:38px; font-size:0.82rem; background:var(--aksen-kedua);" onclick="bukaModalGabungMabar()">🔑 Gabung Kode Mabar</button>
+        </div>
+        <div class="grid-kartu" id="grid-pelajaran"></div>
+      </div>
+
+      <div id="lapis-game" style="display:none;">
+        <button class="tombol-anak" style="margin-bottom:12px; background:#64748B; padding:8px 14px; min-height:40px; font-size:0.88rem;" onclick="kembaliKePelajaran()">⬅️ Kembali ke Pelajaran</button>
+        <h3 id="judul-pelajaran-aktif" style="margin:0 0 10px;">Daftar Permainan</h3>
+        <div class="grid-kartu" id="grid-game"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: 8 TEMA & TOKO BINTANG -->
+    <div id="konten-toko" style="display:none;">
+      <div class="kartu-tema" style="margin-bottom:14px;">
+        <h3 style="margin:0 0 10px;">🌍 Pilih Tema Dunia (Gratis)</h3>
+        <div class="grid-kartu" id="grid-tema" style="grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));"></div>
+      </div>
+      <div class="kartu-tema">
+        <h3 style="margin:0 0 10px;">🎁 Toko Avatar & Stiker (Tukar Bintang)</h3>
+        <div class="grid-kartu" id="grid-toko" style="grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: RAPOR & PENGATURAN ORANG TUA -->
+    <div id="konten-rapor" style="display:none;">
+      <div class="kartu-tema" id="kunci-rapor" style="text-align:center;">
+        <h3>🔒 Area Orang Tua</h3>
+        <p style="font-size:0.88rem; color:var(--teks-sekunder);">Masukkan PIN Orang Tua (bawaan: <strong>1234</strong>)</p>
+        <input type="password" id="pin-rapor" inputmode="numeric" maxlength="4" class="input-anak" style="max-width:160px; text-align:center;" placeholder="1234">
+        <br><button class="tombol-anak" onclick="bukaRaporOrtu()">Buka Rapor</button>
+      </div>
+      <div class="kartu-tema" id="isi-rapor" style="display:none;">
+        <h3 style="margin:0 0 10px;">📈 Rapor Akurasi Belajar</h3>
+        <div id="tabel-rapor"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PILIH MODE BERMAIN -->
+<div id="modal-mode" class="modal-latar">
+  <div class="kartu-tema modal-isi" style="text-align:center;">
+    <div id="mode-ikon" style="font-size:3rem;">🍎</div>
+    <h3 id="mode-judul" style="margin:6px 0;">Judul Game</h3>
+    <p id="mode-desk" style="font-size:0.88rem; color:var(--teks-sekunder);">Deskripsi</p>
+
+    <div class="grid-mode">
+      <button class="tombol-anak" onclick="mulaiGame('solo')">🧑 Main Sendiri</button>
+      <button class="tombol-anak" style="background:#7E57C2;" onclick="mulaiGame('bot')">🤖 Lawan Bot</button>
+      <button class="tombol-anak" style="background:#00897B;" onclick="mulaiGame('offline-vs')">⚔️ Berdua 1 HP (VS)</button>
+      <button class="tombol-anak" style="background:#43A047;" onclick="mulaiGame('offline-coop')">🤝 Berdua Tim</button>
+      <button class="tombol-anak" style="background:#E53935; grid-column: span 2;" onclick="buatRuangMabar()">🌐 Buat Ruang Mabar Online</button>
+    </div>
+    <div id="info-ruang-online" style="display:none; margin-top:12px; padding:12px; background:var(--bg-arena); border-radius:12px;"></div>
+    <button class="tombol-anak" style="margin-top:12px; background:#64748B; width:100%;" onclick="tutupModal('modal-mode')">Batal</button>
+  </div>
+</div>
+
+<!-- MODAL GABUNG KODE MABAR -->
+<div id="modal-gabung" class="modal-latar">
+  <div class="kartu-tema modal-isi" style="text-align:center;">
+    <h3>🔑 Gabung Ruang Mabar</h3>
+    <p style="font-size:0.88rem;">Masukkan 4 angka kode ruang dari temanmu:</p>
+    <input type="number" id="input-kode-ruang" class="input-anak" style="text-align:center; font-size:1.4rem;" placeholder="1234">
+    <button class="tombol-anak" style="width:100%;" onclick="prosesGabungRuang()">🚀 Masuk ke Ruang</button>
+    <button class="tombol-anak" style="margin-top:8px; background:#64748B; width:100%;" onclick="tutupModal('modal-gabung')">Tutup</button>
+  </div>
+</div>
+
+<script>
+let gameDipilih = null;
+const DAFTAR_HADIAH = [
+  { id: "🦖", tipe: "avatar", nama: "Avatar Dino", harga: 15 },
+  { id: "🤖", tipe: "avatar", nama: "Avatar Robot", harga: 25 },
+  { id: "👑", tipe: "avatar", nama: "Avatar Mahkota", harga: 40 },
+  { id: "🌟", tipe: "stiker", nama: "Stiker Bintang Emas", harga: 10 },
+  { id: "🏆", tipe: "stiker", nama: "Stiker Piala Juara", harga: 20 },
+  { id: "🛸", tipe: "stiker", nama: "Stiker UFO", harga: 30 }
+];
+
+function inisialisasiBeranda() {
+  if (!window.SistemProfil) return;
+  const profil = window.SistemProfil.ambilProfilAktif();
+  if (!profil) {
+    document.getElementById("layar-profil-awal").style.display = "block";
+    document.getElementById("aplikasi-utama").style.display = "none";
+    return;
+  }
+
+  document.getElementById("layar-profil-awal").style.display = "none";
+  document.getElementById("aplikasi-utama").style.display = "block";
+  window.UIAnak.terapkanTema(profil.temaAktif);
+
+  document.getElementById("ui-avatar").textContent = profil.avatar || "🚀";
+  document.getElementById("ui-nama").textContent = profil.nama;
+  document.getElementById("ui-kode").textContent = profil.kodePemain;
+  document.getElementById("ui-bintang").textContent = profil.bintang;
+  const infoJenjang = window.DAFTAR_JENJANG[profil.jenjang];
+  document.getElementById("ui-jenjang").textContent = infoJenjang ? infoJenjang.nama : profil.jenjang;
+
+  renderPelajaran();
+  renderTemaDanToko(profil);
+}
+
+window.addEventListener("profil-siap", inisialisasiBeranda);
+window.addEventListener("DOMContentLoaded", () => setTimeout(inisialisasiBeranda, 150));
+
+async function prosesBuatProfil() {
+  const nama = document.getElementById("input-nama-baru").value.trim();
+  const jenjang = document.getElementById("pilih-jenjang-baru").value;
+  if (!nama) return alert("Ketik nama panggilan anak terlebih dahulu!");
+  await window.SistemProfil.buatProfilBaru(nama, jenjang);
+  inisialisasiBeranda();
+}
+
+async function prosesMuatCloud() {
+  const kode = document.getElementById("input-kode-cloud").value.trim();
+  if (!kode) return alert("Masukkan kode pemain!");
+  const res = await window.SistemProfil.muatDariCloud(kode);
+  if (!res.sukses) return alert(res.pesan);
+  inisialisasiBeranda();
+}
+
+function bukaGantiProfil() {
+  localStorage.removeItem("db_kode_profil_aktif_v1");
+  inisialisasiBeranda();
+}
+
+function pindahTab(nama) {
+  ["belajar", "toko", "rapor"].forEach(t => {
+    document.getElementById("konten-" + t).style.display = (t === nama) ? "block" : "none";
+    document.getElementById("tab-" + t).classList.toggle("aktif", t === nama);
+  });
+}
+
+function renderPelajaran() {
+  const wadah = document.getElementById("grid-pelajaran");
+  wadah.innerHTML = window.DAFTAR_PELAJARAN.map(p => {
+    const jumlah = window.HelperKatalog.ambilByPelajaran(p.id).length;
+    return `
+      <div class="kartu-tema kartu-klik" onclick="bukaPelajaran('${p.id}', '${p.nama}')">
+        <div class="ikon-besar">${p.ikon}</div>
+        <div style="font-weight:900; font-size:1.05rem;">${p.nama}</div>
+        <div style="font-size:0.8rem; color:var(--teks-sekunder); margin:4px 0 8px;">${p.deskripsi}</div>
+        <span class="badge-jenjang" style="background:${p.warna};">${jumlah} Game</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function bukaPelajaran(idPel, namaPel) {
+  document.getElementById("lapis-pelajaran").style.display = "none";
+  document.getElementById("lapis-game").style.display = "block";
+  document.getElementById("judul-pelajaran-aktif").textContent = "Pelajaran: " + namaPel;
+
+  const daftar = window.HelperKatalog.ambilByPelajaran(idPel);
+  const profil = window.SistemProfil.ambilProfilAktif();
+  document.getElementById("grid-game").innerHTML = daftar.map(g => {
+    const prog = profil?.progresGame?.[g.id];
+    const bintangGame = prog ? prog.bintang : 0;
+    return `
+      <div class="kartu-tema kartu-klik" onclick="pilihGame('${g.id}')">
+        <div class="ikon-besar">${g.ikon}</div>
+        <div style="font-weight:900; font-size:1.02rem;">${g.judul}</div>
+        <div style="font-size:0.78rem; color:var(--teks-sekunder); margin:4px 0 8px;">${g.deskripsi}</div>
+        <div style="font-size:0.8rem; font-weight:800;">Jenjang: ${g.jenjang.join(", ")} • ⭐ ${bintangGame}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function kembaliKePelajaran() {
+  document.getElementById("lapis-game").style.display = "none";
+  document.getElementById("lapis-pelajaran").style.display = "block";
+}
+
+function pilihGame(idGame) {
+  gameDipilih = window.HelperKatalog.cariGame(idGame);
+  if (!gameDipilih) return;
+  document.getElementById("mode-ikon").textContent = gameDipilih.ikon;
+  document.getElementById("mode-judul").textContent = gameDipilih.judul;
+  document.getElementById("mode-desk").textContent = gameDipilih.deskripsi;
+  document.getElementById("info-ruang-online").style.display = "none";
+  document.getElementById("modal-mode").style.display = "flex";
+}
+
+function tutupModal(id) {
+  document.getElementById(id).style.display = "none";
+  if (window.MesinMultiplayer) window.MesinMultiplayer.hentikanPantauan();
+}
+
+function mulaiGame(mode, kodeRuang = "") {
+  if (!gameDipilih) return;
+  const param = new URLSearchParams({ mode });
+  if (kodeRuang) param.set("ruang", kodeRuang);
+  window.location.href = `${gameDipilih.file}?${param.toString()}`;
+}
+
+async function buatRuangMabar() {
+  if (!gameDipilih || !window.MesinMultiplayer) return;
+  const box = document.getElementById("info-ruang-online");
+  box.style.display = "block";
+  box.innerHTML = "⏳ Membuat ruang mabar...";
+
+  const res = await window.MesinMultiplayer.buatRuangOnline(gameDipilih.id, "online-vs");
+  if (!res.sukses) {
+    box.innerHTML = "❌ " + res.pesan;
+    return;
+  }
+
+  box.innerHTML = `
+    <div style="font-size:0.85rem;">Bagikan Kode Ruang ini ke teman:</div>
+    <div style="font-size:2rem; font-weight:900; letter-spacing:4px; margin:4px 0;">${res.kode}</div>
+    <div style="font-size:0.8rem;">Menunggu teman bergabung...</div>
+  `;
+
+  window.MesinMultiplayer.pantauRuang(res.kode, (data) => {
+    if (data.status === "main" && data.pemain2) {
+      mulaiGame(data.tipeMode || "online-vs", res.kode);
+    }
+  });
+}
+
+function bukaModalGabungMabar() {
+  document.getElementById("modal-gabung").style.display = "flex";
+}
+
+async function prosesGabungRuang() {
+  const kode = document.getElementById("input-kode-ruang").value.trim();
+  if (!kode || !window.MesinMultiplayer) return;
+  const res = await window.MesinMultiplayer.gabungRuangOnline(kode);
+  if (!res.sukses) return alert(res.pesan);
+  const g = window.HelperKatalog.cariGame(res.gameId);
+  if (!g) return alert("Game tidak ditemukan di katalog.");
+  window.location.href = `${g.file}?mode=${res.tipeMode}&ruang=${res.kode}`;
+}
+
+function renderTemaDanToko(profil) {
+  document.getElementById("grid-tema").innerHTML = window.DAFTAR_TEMA.map(t => `
+    <div class="kartu-tema kartu-klik" style="padding:12px; border-width:${profil.temaAktif === t.id ? '4px' : '2px'};" onclick="gantiTema('${t.id}')">
+      <div style="font-size:2rem;">${t.ikon}</div>
+      <div style="font-weight:800; font-size:0.86rem; margin-top:4px;">${t.nama}</div>
+      ${profil.temaAktif === t.id ? '<div style="font-size:0.72rem; color:var(--aksen-utama); font-weight:900;">✓ Aktif</div>' : ''}
+    </div>
+  `).join("");
+
+  document.getElementById("grid-toko").innerHTML = DAFTAR_HADIAH.map(h => {
+    const sudahPunya = (profil.koleksiAvatar || []).includes(h.id) || (profil.koleksiStiker || []).includes(h.id);
+    return `
+      <div class="kartu-tema kartu-klik" style="padding:12px;" onclick="beliHadiah('${h.tipe}', '${h.id}', ${h.harga}, ${sudahPunya})">
+        <div style="font-size:2.2rem;">${h.id}</div>
+        <div style="font-weight:800; font-size:0.82rem;">${h.nama}</div>
+        <div style="margin-top:6px; font-size:0.8rem; font-weight:900; color:var(--aksen-utama);">
+          ${sudahPunya ? '✅ Dimiliki' : '⭐ ' + h.harga}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function gantiTema(idTema) {
+  window.UIAnak.terapkanTema(idTema);
+  await window.SistemProfil.ubahTema(idTema);
+  inisialisasiBeranda();
+}
+
+async function beliHadiah(tipe, id, harga, sudahPunya) {
+  if (sudahPunya) {
+    if (tipe === "avatar") {
+      const profil = window.SistemProfil.ambilProfilAktif();
+      profil.avatar = id;
+      const semua = window.SistemProfil.ambilSemuaLokal();
+      semua[profil.kodePemain] = profil;
+      window.SistemProfil.simpanSemuaLokal(semua);
+      inisialisasiBeranda();
+    }
+    return;
+  }
+  const berhasil = await window.SistemProfil.tukarHadiah(tipe, id, harga);
+  if (!berhasil) return alert("Bintang belum cukup! Ayo main game dulu untuk mengumpulkan bintang.");
+  window.UIAnak.rayakanBenar();
+  inisialisasiBeranda();
+}
+
+function bukaRaporOrtu() {
+  const profil = window.SistemProfil.ambilProfilAktif();
+  const pinInput = document.getElementById("pin-rapor").value;
+  if (pinInput !== (profil.pinOrangTua || "1234")) return alert("PIN salah!");
+
+  document.getElementById("kunci-rapor").style.display = "none";
+  document.getElementById("isi-rapor").style.display = "block";
+
+  const prog = profil.progresGame || {};
+  const daftarId = Object.keys(prog);
+  if (!daftarId.length) {
+    document.getElementById("tabel-rapor").innerHTML = "<p>Belum ada riwayat permainan yang tercatat.</p>";
+    return;
+  }
+
+  document.getElementById("tabel-rapor").innerHTML = daftarId.map(id => {
+    const g = window.HelperKatalog.cariGame(id);
+    const d = prog[id];
+    const total = (d.totalBenar + d.totalSalah) || 1;
+    const akurasi = Math.round((d.totalBenar / total) * 100);
+    return `
+      <div style="padding:10px; border-bottom:1px solid #CBD5E1; display:flex; justify-content:space-between;">
+        <strong>${g ? g.judul : id}</strong>
+        <span>Benar: ${d.totalBenar} | Salah: ${d.totalSalah} (<strong>${akurasi}%</strong>)</span>
+      </div>
+    `;
+  }).join("");
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js").catch(() => {});
+}
+</script>
+</body>
+</html>
