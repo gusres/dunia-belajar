@@ -373,7 +373,7 @@ window.KurikulumSoal = {
   },
 
   // =========================================================
-  // 3. GAME TEBAK HURUF & EJAAN BAKU
+  // 3. GAME TEBAK HURUF & EJAAN BAKU (SEMUA SOAL BERSUARA)
   // =========================================================
   soalHurufVokal(jenjang, level) {
     const kustom = this.ambilSoalKustomCocok("bindo-huruf-vokal", jenjang, level);
@@ -395,28 +395,28 @@ window.KurikulumSoal = {
       { ikon: "🐍", depan: "", belakang: "lar", huruf: "U", bunyi: "U seperti Ular", audio: "huruf_u", opsi: ["U", "O", "A", "E"] },
       { ikon: "🦅", depan: "", belakang: "lang", huruf: "E", bunyi: "E seperti Elang", audio: "huruf_e", opsi: ["E", "I", "A", "O"] },
       { ikon: "💊", depan: "", belakang: "bat", huruf: "O", bunyi: "O seperti Obat", audio: "huruf_o", opsi: ["O", "U", "A", "I"] },
-      { ikon: "⚽", depan: "", belakang: "ola", huruf: "B", bunyi: "B seperti Bola", audio: "", opsi: ["B", "P", "D", "K"] },
-      { ikon: "🐱", depan: "", belakang: "ucing", huruf: "K", bunyi: "K seperti Kucing", audio: "", opsi: ["K", "G", "C", "T"] },
-      { ikon: "🌞", depan: "", belakang: "atahari", huruf: "M", bunyi: "M seperti Matahari", audio: "", opsi: ["M", "N", "W", "B"] }
+      { ikon: "⚽", depan: "", belakang: "ola", huruf: "B", bunyi: "B seperti Bola", audio: "huruf_b", opsi: ["B", "P", "D", "K"] },
+      { ikon: "🐱", depan: "", belakang: "ucing", huruf: "K", bunyi: "K seperti Kucing", audio: "huruf_k", opsi: ["K", "G", "C", "T"] },
+      { ikon: "🌞", depan: "", belakang: "atahari", huruf: "M", bunyi: "M seperti Matahari", audio: "huruf_m", opsi: ["M", "N", "W", "B"] }
     ];
 
     const bankSD12 = [
-      { ikon: "🌸", depan: "BU", belakang: "A", huruf: "NG", bunyi: "Bunyi sengau NG (Bunga)", audio: "", opsi: ["NG", "NY", "N", "G"] },
-      { ikon: "🎵", depan: "ME", belakang: "ANYI", huruf: "NY", bunyi: "Bunyi NY (Menyanyi)", audio: "", opsi: ["NY", "NG", "N", "Y"] },
-      { ikon: "🐘", depan: "GA", belakang: "AH", huruf: "J", bunyi: "Huruf J pada Gajah", audio: "", opsi: ["J", "G", "C", "Y"] },
-      { ikon: "🦒", depan: "JE", belakang: "APAH", huruf: "R", bunyi: "Huruf R pada Jerapah", audio: "", opsi: ["R", "L", "N", "D"] },
-      { ikon: "🦋", depan: "KUPU-", belakang: "UPU", huruf: "K", bunyi: "Kata ulang Kupu-kupu", audio: "", opsi: ["K", "G", "T", "P"] },
-      { ikon: "🌈", depan: "PELA", belakang: "I", huruf: "NG", bunyi: "Bunyi NG pada Pelangi", audio: "", opsi: ["NG", "N", "NY", "G"] }
+      { ikon: "🌸", depan: "BU", belakang: "A", huruf: "NG", bunyi: "Bunyi sengau NG (Bunga)", audio: "huruf_ng_bunga", opsi: ["NG", "NY", "N", "G"] },
+      { ikon: "🎵", depan: "ME", belakang: "ANYI", huruf: "NY", bunyi: "Bunyi NY (Menyanyi)", audio: "huruf_ny_menyanyi", opsi: ["NY", "NG", "N", "Y"] },
+      { ikon: "🐘", depan: "GA", belakang: "AH", huruf: "J", bunyi: "Huruf J pada Gajah", audio: "huruf_j_gajah", opsi: ["J", "G", "C", "Y"] },
+      { ikon: "🦒", depan: "JE", belakang: "APAH", huruf: "R", bunyi: "Huruf R pada Jerapah", audio: "huruf_r_jerapah", opsi: ["R", "L", "N", "D"] },
+      { ikon: "🦋", depan: "KUPU-", belakang: "UPU", huruf: "K", bunyi: "Kata ulang Kupu-kupu", audio: "huruf_k_kupukupu", opsi: ["K", "G", "T", "P"] },
+      { ikon: "🌈", depan: "PELA", belakang: "I", huruf: "NG", bunyi: "Bunyi NG pada Pelangi", audio: "huruf_ng_pelangi", opsi: ["NG", "N", "NY", "G"] }
     ];
 
     const bankSD36 = [
-      { ikon: "🏥", depan: "APOTE", belakang: "", huruf: "K", bunyi: "Kata baku KBBI: APOTEK", audio: "", opsi: ["K", "G", "H", "T"] },
-      { ikon: "📝", depan: "NA", belakang: "IHAT", huruf: "S", bunyi: "Kata baku KBBI: NASIHAT", audio: "", opsi: ["S", "Z", "C", "T"] },
-      { ikon: "🪪", depan: "I", belakang: "IN", huruf: "Z", bunyi: "Kata baku KBBI: IZIN", audio: "", opsi: ["Z", "J", "S", "Y"] },
-      { ikon: "🏃", depan: "AKTI", belakang: "", huruf: "F", bunyi: "Kata baku KBBI: AKTIF", audio: "", opsi: ["F", "V", "P", "B"] },
-      { ikon: "🔬", depan: "PRAKTI", belakang: "", huruf: "K", bunyi: "Kata baku KBBI: PRAKTIK", audio: "", opsi: ["K", "G", "T", "H"] },
-      { ikon: "📅", depan: "JA", belakang: "WAL", huruf: "D", bunyi: "Kata baku KBBI: JADWAL", audio: "", opsi: ["D", "T", "G", "B"] },
-      { ikon: "⚡", depan: "ENER", belakang: "I", huruf: "G", bunyi: "Kata baku KBBI: ENERGI", audio: "", opsi: ["G", "J", "K", "Z"] }
+      { ikon: "🏥", depan: "APOTE", belakang: "", huruf: "K", bunyi: "Kata baku KBBI: APOTEK", audio: "ejaan_apotek", opsi: ["K", "G", "H", "T"] },
+      { ikon: "📝", depan: "NA", belakang: "IHAT", huruf: "S", bunyi: "Kata baku KBBI: NASIHAT", audio: "ejaan_nasihat", opsi: ["S", "Z", "C", "T"] },
+      { ikon: "🪪", depan: "I", belakang: "IN", huruf: "Z", bunyi: "Kata baku KBBI: IZIN", audio: "ejaan_izin", opsi: ["Z", "J", "S", "Y"] },
+      { ikon: "🏃", depan: "AKTI", belakang: "", huruf: "F", bunyi: "Kata baku KBBI: AKTIF", audio: "ejaan_aktif", opsi: ["F", "V", "P", "B"] },
+      { ikon: "🔬", depan: "PRAKTI", belakang: "", huruf: "K", bunyi: "Kata baku KBBI: PRAKTIK", audio: "ejaan_praktik", opsi: ["K", "G", "T", "H"] },
+      { ikon: "📅", depan: "JA", belakang: "WAL", huruf: "D", bunyi: "Kata baku KBBI: JADWAL", audio: "ejaan_jadwal", opsi: ["D", "T", "G", "B"] },
+      { ikon: "⚡", depan: "ENER", belakang: "I", huruf: "G", bunyi: "Kata baku KBBI: ENERGI", audio: "ejaan_energi", opsi: ["G", "J", "K", "Z"] }
     ];
 
     let kolam = bankDasar;
@@ -433,7 +433,7 @@ window.KurikulumSoal = {
   },
 
   // =========================================================
-  // 4. GAME PABRIK SUKU KATA
+  // 4. GAME PABRIK SUKU KATA (SEMUA KATA BERSUARA)
   // =========================================================
   soalSukuKata(jenjang, level) {
     const kustom = this.ambilSoalKustomCocok("bindo-suku-kata", jenjang, level);
@@ -456,27 +456,27 @@ window.KurikulumSoal = {
       { ikon: "⚽", awal: "bo", benar: "la", kataUtuh: "BOLA", audioKata: "kata_bola", opsi: ["la", "ti", "sa", "da"] },
       { ikon: "👀", awal: "ma", benar: "ta", kataUtuh: "MATA", audioKata: "kata_mata", opsi: ["ta", "la", "ku", "pi"] },
       { ikon: "🍞", awal: "ro", benar: "ti", kataUtuh: "ROTI", audioKata: "kata_roti", opsi: ["ti", "ju", "sa", "da"] },
-      { ikon: "🎩", awal: "to", benar: "pi", kataUtuh: "TOPI", audioKata: "", opsi: ["pi", "ku", "la", "ta"] },
-      { ikon: "🐄", awal: "sa", benar: "pi", kataUtuh: "SAPI", audioKata: "", opsi: ["pi", "da", "ju", "ti"] },
-      { ikon: "🐴", awal: "ku", benar: "da", kataUtuh: "KUDA", audioKata: "", opsi: ["da", "la", "pi", "ku"] }
+      { ikon: "🎩", awal: "to", benar: "pi", kataUtuh: "TOPI", audioKata: "kata_topi", opsi: ["pi", "ku", "la", "ta"] },
+      { ikon: "🐄", awal: "sa", benar: "pi", kataUtuh: "SAPI", audioKata: "kata_sapi", opsi: ["pi", "da", "ju", "ti"] },
+      { ikon: "🐴", awal: "ku", benar: "da", kataUtuh: "KUDA", audioKata: "kata_kuda", opsi: ["da", "la", "pi", "ku"] }
     ];
 
     const bankSD12 = [
-      { ikon: "🚲", awal: "se - pe", benar: "da", kataUtuh: "SEPEDA", audioKata: "", opsi: ["da", "ta", "la", "ka"] },
-      { ikon: "🐇", awal: "ke - lin", benar: "ci", kataUtuh: "KELINCI", audioKata: "", opsi: ["ci", "si", "ti", "pi"] },
-      { ikon: "🌈", awal: "pe - la", benar: "ngi", kataUtuh: "PELANGI", audioKata: "", opsi: ["ngi", "ni", "nyi", "gi"] },
-      { ikon: "🍌", awal: "pi", benar: "sang", kataUtuh: "PISANG", audioKata: "", opsi: ["sang", "san", "kang", "lang"] },
-      { ikon: "🎈", awal: "ba", benar: "lon", kataUtuh: "BALON", audioKata: "", opsi: ["lon", "lan", "ron", "ton"] },
-      { ikon: "🦗", awal: "be - la", benar: "lang", kataUtuh: "BELALANG", audioKata: "", opsi: ["lang", "lan", "kang", "sang"] }
+      { ikon: "🚲", awal: "se - pe", benar: "da", kataUtuh: "SEPEDA", audioKata: "kata_sepeda", opsi: ["da", "ta", "la", "ka"] },
+      { ikon: "🐇", awal: "ke - lin", benar: "ci", kataUtuh: "KELINCI", audioKata: "kata_kelinci", opsi: ["ci", "si", "ti", "pi"] },
+      { ikon: "🌈", awal: "pe - la", benar: "ngi", kataUtuh: "PELANGI", audioKata: "kata_pelangi", opsi: ["ngi", "ni", "nyi", "gi"] },
+      { ikon: "🍌", awal: "pi", benar: "sang", kataUtuh: "PISANG", audioKata: "kata_pisang", opsi: ["sang", "san", "kang", "lang"] },
+      { ikon: "🎈", awal: "ba", benar: "lon", kataUtuh: "BALON", audioKata: "kata_balon", opsi: ["lon", "lan", "ron", "ton"] },
+      { ikon: "🦗", awal: "be - la", benar: "lang", kataUtuh: "BELALANG", audioKata: "kata_belalang", opsi: ["lang", "lan", "kang", "sang"] }
     ];
 
     const bankSD36 = [
-      { ikon: "🌻", awal: "fo - to - sin - te", benar: "sis", kataUtuh: "FOTOSINTESIS", audioKata: "", opsi: ["sis", "tis", "mis", "lis"] },
-      { ikon: "🌿", awal: "e - ko - sis", benar: "tem", kataUtuh: "EKOSISTEM", audioKata: "", opsi: ["tem", "tam", "tim", "ten"] },
-      { ikon: "🚌", awal: "trans - por - ta", benar: "si", kataUtuh: "TRANSPORTASI", audioKata: "", opsi: ["si", "ti", "di", "ni"] },
-      { ikon: "📖", awal: "per - pus - ta - ka", benar: "an", kataUtuh: "PERPUSTAKAAN", audioKata: "", opsi: ["an", "kan", "man", "san"] },
-      { ikon: "🏛️", awal: "ke - ber - sih", benar: "an", kataUtuh: "KEBERSIHAN", audioKata: "", opsi: ["an", "kan", "tan", "pan"] },
-      { ikon: "🌍", awal: "ling - ku", benar: "ngan", kataUtuh: "LINGKUNGAN", audioKata: "", opsi: ["ngan", "nan", "nyan", "gan"] }
+      { ikon: "🌻", awal: "fo - to - sin - te", benar: "sis", kataUtuh: "FOTOSINTESIS", audioKata: "kata_fotosintesis", opsi: ["sis", "tis", "mis", "lis"] },
+      { ikon: "🌿", awal: "e - ko - sis", benar: "tem", kataUtuh: "EKOSISTEM", audioKata: "kata_ekosistem", opsi: ["tem", "tam", "tim", "ten"] },
+      { ikon: "🚌", awal: "trans - por - ta", benar: "si", kataUtuh: "TRANSPORTASI", audioKata: "kata_transportasi", opsi: ["si", "ti", "di", "ni"] },
+      { ikon: "📖", awal: "per - pus - ta - ka", benar: "an", kataUtuh: "PERPUSTAKAAN", audioKata: "kata_perpustakaan", opsi: ["an", "kan", "man", "san"] },
+      { ikon: "🏛️", awal: "ke - ber - sih", benar: "an", kataUtuh: "KEBERSIHAN", audioKata: "kata_kebersihan", opsi: ["an", "kan", "tan", "pan"] },
+      { ikon: "🌍", awal: "ling - ku", benar: "ngan", kataUtuh: "LINGKUNGAN", audioKata: "kata_lingkungan", opsi: ["ngan", "nan", "nyan", "gan"] }
     ];
 
     let kolam = bankDasar;
@@ -491,7 +491,7 @@ window.KurikulumSoal = {
   },
 
   // =========================================================
-  // 5. GAME IPA (SAINS ADAPTIF)
+  // 5. GAME IPA (SAINS ADAPTIF + AUDIO SOAL)
   // =========================================================
   soalIPA(jenjang, level) {
     const kustom = this.ambilSoalKustomCocok("ipa-habitat-hewan", jenjang, level);
@@ -500,40 +500,41 @@ window.KurikulumSoal = {
         ikon: kustom.ikon || "🔬",
         judul: kustom.judul,
         tanya: kustom.tanya || "Pilih jawaban yang tepat:",
+        audio: "",
         benar: kustom.benar,
         opsi: this.acak(kustom.opsi)
       };
     }
 
     const bankAnak = [
-      { ikon: "🐟", judul: "Ikan Badut", tanya: "Tempat hidupnya di...", benar: "🌊 Laut", opsi: ["🌊 Laut", "🏜️ Gurun", "🌲 Hutan", "❄️ Kutub"] },
-      { ikon: "🐫", judul: "Unta", tanya: "Tempat hidupnya di...", benar: "🏜️ Gurun Pasir", opsi: ["🏜️ Gurun Pasir", "🌊 Laut", "❄️ Kutub Es", "🌿 Rawa"] },
-      { ikon: "🐧", judul: "Penguin", tanya: "Tempat hidupnya di...", benar: "❄️ Kutub Dingin", opsi: ["❄️ Kutub Dingin", "🏜️ Gurun", "🌴 Pantai", "🌋 Gunung"] },
-      { ikon: "🐒", judul: "Monyet", tanya: "Makanan kesukaannya...", benar: "🍌 Pisang & Buah", opsi: ["🍌 Pisang & Buah", "🥩 Daging", "🪨 Batu", "🐟 Ikan Laut"] },
-      { ikon: "🐇", judul: "Kelinci", tanya: "Makanan kesukaannya...", benar: "🥕 Wortel & Sayur", opsi: ["🥕 Wortel & Sayur", "🦴 Tulang", "🐟 Ikan", "🐝 Madu"] },
-      { ikon: "👁️", judul: "Panca Indera: Mata", tanya: "Kegunaannya untuk...", benar: "👀 Melihat", opsi: ["👀 Melihat", "👂 Mendengar", "👃 Mencium", "👅 Mengecap"] }
+      { ikon: "🐟", judul: "Ikan Badut", tanya: "Tempat hidupnya di...", audio: "ipa_ikan_badut", benar: "🌊 Laut", opsi: ["🌊 Laut", "🏜️ Gurun", "🌲 Hutan", "❄️ Kutub"] },
+      { ikon: "🐫", judul: "Unta", tanya: "Tempat hidupnya di...", audio: "ipa_unta", benar: "🏜️ Gurun Pasir", opsi: ["🏜️ Gurun Pasir", "🌊 Laut", "❄️ Kutub Es", "🌿 Rawa"] },
+      { ikon: "🐧", judul: "Penguin", tanya: "Tempat hidupnya di...", audio: "ipa_penguin", benar: "❄️ Kutub Dingin", opsi: ["❄️ Kutub Dingin", "🏜️ Gurun", "🌴 Pantai", "🌋 Gunung"] },
+      { ikon: "🐒", judul: "Monyet", tanya: "Makanan kesukaannya...", audio: "ipa_monyet", benar: "🍌 Pisang & Buah", opsi: ["🍌 Pisang & Buah", "🥩 Daging", "🪨 Batu", "🐟 Ikan Laut"] },
+      { ikon: "🐇", judul: "Kelinci", tanya: "Makanan kesukaannya...", audio: "ipa_kelinci", benar: "🥕 Wortel & Sayur", opsi: ["🥕 Wortel & Sayur", "🦴 Tulang", "🐟 Ikan", "🐝 Madu"] },
+      { ikon: "👁️", judul: "Panca Indera: Mata", tanya: "Kegunaannya untuk...", audio: "ipa_mata", benar: "👀 Melihat", opsi: ["👀 Melihat", "👂 Mendengar", "👃 Mencium", "👅 Mengecap"] }
     ];
 
     const bankSD12 = [
-      { ikon: "🌱", judul: "Akar Tumbuhan", tanya: "Fungsi utama akar adalah...", benar: "💧 Menyerap Air", opsi: ["💧 Menyerap Air", "🌸 Membuat Biji", "☀️ Menangkap Cahaya", "🍎 Menyimpan Buah"] },
-      { ikon: "🦁", judul: "Singa & Harimau", tanya: "Hewan pemakan daging disebut...", benar: "🥩 Karnivora", opsi: ["🥩 Karnivora", "🌿 Herbivora", "🍽️ Omnivora", "🦠 Pengurai"] },
-      { ikon: "🐄", judul: "Sapi & Kambing", tanya: "Hewan pemakan tumbuhan disebut...", benar: "🌿 Herbivora", opsi: ["🌿 Herbivora", "🥩 Karnivora", "🍽️ Omnivora", "🌱 Produsen"] },
-      { ikon: "🧊", judul: "Es Batu Dipanaskan", tanya: "Perubahan wujud padat menjadi...", benar: "💧 Cair (Mencair)", opsi: ["💧 Cair (Mencair)", "💨 Gas", "🪨 Batu", "❄️ Salju"] },
-      { ikon: "🐸", judul: "Katak", tanya: "Hidup di air dan darat disebut...", benar: "💧 Amfibi", opsi: ["💧 Amfibi", "🦅 Unggas", "🐟 Pisces", "🦎 Reptil"] }
+      { ikon: "🌱", judul: "Akar Tumbuhan", tanya: "Fungsi utama akar adalah...", audio: "ipa_akar", benar: "💧 Menyerap Air", opsi: ["💧 Menyerap Air", "🌸 Membuat Biji", "☀️ Menangkap Cahaya", "🍎 Menyimpan Buah"] },
+      { ikon: "🦁", judul: "Singa & Harimau", tanya: "Hewan pemakan daging disebut...", audio: "ipa_karnivora", benar: "🥩 Karnivora", opsi: ["🥩 Karnivora", "🌿 Herbivora", "🍽️ Omnivora", "🦠 Pengurai"] },
+      { ikon: "🐄", judul: "Sapi & Kambing", tanya: "Hewan pemakan tumbuhan disebut...", audio: "ipa_herbivora", benar: "🌿 Herbivora", opsi: ["🌿 Herbivora", "🥩 Karnivora", "🍽️ Omnivora", "🌱 Produsen"] },
+      { ikon: "🧊", judul: "Es Batu Dipanaskan", tanya: "Perubahan wujud padat menjadi...", audio: "ipa_mencair", benar: "💧 Cair (Mencair)", opsi: ["💧 Cair (Mencair)", "💨 Gas", "🪨 Batu", "❄️ Salju"] },
+      { ikon: "🐸", judul: "Katak", tanya: "Hidup di air dan darat disebut...", audio: "ipa_amfibi", benar: "💧 Amfibi", opsi: ["💧 Amfibi", "🦅 Unggas", "🐟 Pisces", "🦎 Reptil"] }
     ];
 
     const bankSD34 = [
-      { ikon: "🌻", judul: "Tumbuhan Hijau", tanya: "Memasak makanan dibantu cahaya disebut...", benar: "☀️ Fotosintesis", opsi: ["☀️ Fotosintesis", "🌬️ Respirasi", "💧 Evaporasi", "🦋 Metamorfosis"] },
-      { ikon: "🦋", judul: "Kupu-Kupu", tanya: "Urutan metamorfosis setelah ulat adalah...", benar: "🫘 Kepompong (Pupa)", opsi: ["🫘 Kepompong (Pupa)", "🥚 Telur", "🐛 Larva", "🪰 Nimfa"] },
-      { ikon: "🍎", judul: "Buah Jatuh ke Tanah", tanya: "Gaya yang menarik benda ke pusat bumi...", benar: "🌍 Gaya Gravitasi", opsi: ["🌍 Gaya Gravitasi", "🧲 Gaya Magnet", "⚡ Gaya Listrik", "🛞 Gaya Gesek"] },
-      { ikon: "🐝", judul: "Lebah & Bunga", tanya: "Hubungan saling menguntungkan disebut...", benar: "🤝 Mutualisme", opsi: ["🤝 Mutualisme", "🦟 Parasitisme", "🌿 Komensalisme", "⚔️ Kompetisi"] }
+      { ikon: "🌻", judul: "Tumbuhan Hijau", tanya: "Memasak makanan dibantu cahaya disebut...", audio: "ipa_fotosintesis", benar: "☀️ Fotosintesis", opsi: ["☀️ Fotosintesis", "🌬️ Respirasi", "💧 Evaporasi", "🦋 Metamorfosis"] },
+      { ikon: "🦋", judul: "Kupu-Kupu", tanya: "Urutan metamorfosis setelah ulat adalah...", audio: "ipa_metamorfosis", benar: "🫘 Kepompong (Pupa)", opsi: ["🫘 Kepompong (Pupa)", "🥚 Telur", "🐛 Larva", "🪰 Nimfa"] },
+      { ikon: "🍎", judul: "Buah Jatuh ke Tanah", tanya: "Gaya yang menarik benda ke pusat bumi...", audio: "ipa_gravitasi", benar: "🌍 Gaya Gravitasi", opsi: ["🌍 Gaya Gravitasi", "🧲 Gaya Magnet", "⚡ Gaya Listrik", "🛞 Gaya Gesek"] },
+      { ikon: "🐝", judul: "Lebah & Bunga", tanya: "Hubungan saling menguntungkan disebut...", audio: "ipa_mutualisme", benar: "🤝 Mutualisme", opsi: ["🤝 Mutualisme", "🦟 Parasitisme", "🌿 Komensalisme", "⚔️ Kompetisi"] }
     ];
 
     const bankSD56 = [
-      { ikon: "🫁", judul: "Paru-Paru Manusia", tanya: "Tempat pertukaran oksigen terjadi di...", benar: "🫧 Alveolus", opsi: ["🫧 Alveolus", "🍽️ Lambung", "🧠 Cerebrum", "🫀 Bilik Kiri"] },
-      { ikon: "🪐", judul: "Tata Surya", tanya: "Planet terbesar di tata surya adalah...", benar: "🟠 Jupiter", opsi: ["🟠 Jupiter", "🔴 Mars", "🔵 Neptunus", "🟡 Venus"] },
-      { ikon: "💡", judul: "Rangkaian Listrik", tanya: "Lampu rumah dipasang secara...", benar: "🔌 Paralel", opsi: ["🔌 Paralel", "🔗 Seri", "🔋 Terbuka", "🧲 Induksi"] },
-      { ikon: "🌵", judul: "Kaktus di Gurun", tanya: "Daun berbentuk duri berfungsi untuk...", benar: "💧 Kurangi Penguapan", opsi: ["💧 Kurangi Penguapan", "🌬️ Menangkap Angin", "❄️ Mendinginkan Akar", "🐝 Mengundang Lebah"] }
+      { ikon: "🫁", judul: "Paru-Paru Manusia", tanya: "Tempat pertukaran oksigen terjadi di...", audio: "ipa_alveolus", benar: "🫧 Alveolus", opsi: ["🫧 Alveolus", "🍽️ Lambung", "🧠 Cerebrum", "🫀 Bilik Kiri"] },
+      { ikon: "🪐", judul: "Tata Surya", tanya: "Planet terbesar di tata surya adalah...", audio: "ipa_jupiter", benar: "🟠 Jupiter", opsi: ["🟠 Jupiter", "🔴 Mars", "🔵 Neptunus", "🟡 Venus"] },
+      { ikon: "💡", judul: "Rangkaian Listrik", tanya: "Lampu rumah dipasang secara...", audio: "ipa_paralel", benar: "🔌 Paralel", opsi: ["🔌 Paralel", "🔗 Seri", "🔋 Terbuka", "🧲 Induksi"] },
+      { ikon: "🌵", judul: "Kaktus di Gurun", tanya: "Daun berbentuk duri berfungsi untuk...", audio: "ipa_kaktus", benar: "💧 Kurangi Penguapan", opsi: ["💧 Kurangi Penguapan", "🌬️ Menangkap Angin", "❄️ Mendinginkan Akar", "🐝 Mengundang Lebah"] }
     ];
 
     let kolam = bankAnak;
@@ -546,7 +547,7 @@ window.KurikulumSoal = {
   },
 
   // =========================================================
-  // 6. GAME IPS & SOSIAL ADAPTIF
+  // 6. GAME IPS & SOSIAL ADAPTIF (+ AUDIO SOAL)
   // =========================================================
   soalIPS(jenjang, level) {
     const kustom = this.ambilSoalKustomCocok("ips-profesi-alat", jenjang, level);
@@ -555,38 +556,39 @@ window.KurikulumSoal = {
         ikon: kustom.ikon || "🌍",
         judul: kustom.judul,
         tanya: kustom.tanya || "Pilih jawaban yang tepat:",
+        audio: "",
         benar: kustom.benar,
         opsi: this.acak(kustom.opsi)
       };
     }
 
     const bankAnak = [
-      { ikon: "🩺 🏥", judul: "Mengobati Orang Sakit", tanya: "Siapakah profesi ini?", benar: "👩‍⚕️ Dokter", opsi: ["👩‍⚕️ Dokter", "👨‍🚒 Pemadam", "👨‍🍳 Koki", "👨‍✈️ Pilot"] },
-      { ikon: "🚒 🧯", judul: "Memadamkan Api Kebakaran", tanya: "Siapakah profesi ini?", benar: "👨‍🚒 Pemadam", opsi: ["👨‍🚒 Pemadam", "👮 Polisi", "👩‍🏫 Guru", "👨‍🌾 Petani"] },
-      { ikon: "📚 ✏️", judul: "Mengajar Siswa di Sekolah", tanya: "Siapakah profesi ini?", benar: "👩‍🏫 Guru", opsi: ["👩‍🏫 Guru", "👨‍🚀 Astronot", "👩‍⚕️ Dokter", "⚓ Nelayan"] },
-      { ikon: "🌾 🚜", judul: "Menanam Padi di Sawah", tanya: "Siapakah profesi ini?", benar: "👨‍🌾 Petani", opsi: ["👨‍🌾 Petani", "👨‍✈️ Pilot", "👨‍🍳 Koki", "👮 Polisi"] },
-      { ikon: "✈️ 🛫", judul: "Mengemudikan Pesawat Terbang", tanya: "Siapakah profesi ini?", benar: "👨‍✈️ Pilot", opsi: ["👨‍✈️ Pilot", "⚓ Nelayan", "👨‍🚒 Pemadam", "👩‍🏫 Guru"] }
+      { ikon: "🩺 🏥", judul: "Mengobati Orang Sakit", tanya: "Siapakah profesi ini?", audio: "ips_dokter", benar: "👩‍⚕️ Dokter", opsi: ["👩‍⚕️ Dokter", "👨‍🚒 Pemadam", "👨‍🍳 Koki", "👨‍✈️ Pilot"] },
+      { ikon: "🚒 🧯", judul: "Memadamkan Api Kebakaran", tanya: "Siapakah profesi ini?", audio: "ips_pemadam", benar: "👨‍🚒 Pemadam", opsi: ["👨‍🚒 Pemadam", "👮 Polisi", "👩‍🏫 Guru", "👨‍🌾 Petani"] },
+      { ikon: "📚 ✏️", judul: "Mengajar Siswa di Sekolah", tanya: "Siapakah profesi ini?", audio: "ips_guru", benar: "👩‍🏫 Guru", opsi: ["👩‍🏫 Guru", "👨‍🚀 Astronot", "👩‍⚕️ Dokter", "⚓ Nelayan"] },
+      { ikon: "🌾 🚜", judul: "Menanam Padi di Sawah", tanya: "Siapakah profesi ini?", audio: "ips_petani", benar: "👨‍🌾 Petani", opsi: ["👨‍🌾 Petani", "👨‍✈️ Pilot", "👨‍🍳 Koki", "👮 Polisi"] },
+      { ikon: "✈️ 🛫", judul: "Mengemudikan Pesawat Terbang", tanya: "Siapakah profesi ini?", audio: "ips_pilot", benar: "👨‍✈️ Pilot", opsi: ["👨‍✈️ Pilot", "⚓ Nelayan", "👨‍🚒 Pemadam", "👩‍🏫 Guru"] }
     ];
 
     const bankSD12 = [
-      { ikon: "⭐", judul: "Lambang Bintang Emas", tanya: "Simbol Pancasila sila ke berapa?", benar: "1️⃣ Sila Pertama", opsi: ["1️⃣ Sila Pertama", "2️⃣ Sila Kedua", "3️⃣ Sila Ketiga", "4️⃣ Sila Keempat"] },
-      { ikon: "🌳", judul: "Lambang Pohon Beringin", tanya: "Simbol Pancasila sila ke berapa?", benar: "3️⃣ Sila Ketiga", opsi: ["3️⃣ Sila Ketiga", "1️⃣ Sila Pertama", "2️⃣ Sila Kedua", "5️⃣ Sila Kelima"] },
-      { ikon: "🧭", judul: "Matahari Terbit", tanya: "Matahari terbit di sebelah...", benar: "➡️ Timur", opsi: ["➡️ Timur", "⬅️ Barat", "⬆️ Utara", "⬇️ Selatan"] },
-      { ikon: "⛵ 🐟", judul: "Pekerjaan di Pesisir Pantai", tanya: "Penduduk pantai banyak bekerja sebagai...", benar: "⚓ Nelayan", opsi: ["⚓ Nelayan", "⛏️ Penambang", "🌲 Penebang Kayu", "🏔️ Pemandu Gunung"] }
+      { ikon: "⭐", judul: "Lambang Bintang Emas", tanya: "Simbol Pancasila sila ke berapa?", audio: "ips_sila1", benar: "1️⃣ Sila Pertama", opsi: ["1️⃣ Sila Pertama", "2️⃣ Sila Kedua", "3️⃣ Sila Ketiga", "4️⃣ Sila Keempat"] },
+      { ikon: "🌳", judul: "Lambang Pohon Beringin", tanya: "Simbol Pancasila sila ke berapa?", audio: "ips_sila3", benar: "3️⃣ Sila Ketiga", opsi: ["3️⃣ Sila Ketiga", "1️⃣ Sila Pertama", "2️⃣ Sila Kedua", "5️⃣ Sila Kelima"] },
+      { ikon: "🧭", judul: "Matahari Terbit", tanya: "Matahari terbit di sebelah...", audio: "ips_timur", benar: "➡️ Timur", opsi: ["➡️ Timur", "⬅️ Barat", "⬆️ Utara", "⬇️ Selatan"] },
+      { ikon: "⛵ 🐟", judul: "Pekerjaan di Pesisir Pantai", tanya: "Penduduk pantai banyak bekerja sebagai...", audio: "ips_nelayan", benar: "⚓ Nelayan", opsi: ["⚓ Nelayan", "⛏️ Penambang", "🌲 Penebang Kayu", "🏔️ Pemandu Gunung"] }
     ];
 
     const bankSD34 = [
-      { ikon: "🎶", judul: "Alat Musik Angklung", tanya: "Berasal dari provinsi...", benar: "🏛️ Jawa Barat", opsi: ["🏛️ Jawa Barat", "🏝️ Bali", "🌋 Sumatera Barat", "🌊 Sulawesi Selatan"] },
-      { ikon: "🏭", judul: "Kegiatan Membuat Barang", tanya: "Dalam ekonomi disebut kegiatan...", benar: "⚙️ Produksi", opsi: ["⚙️ Produksi", "🚚 Distribusi", "🛒 Konsumsi", "💰 Investasi"] },
-      { ikon: "🚚", judul: "Menyalurkan Barang ke Toko", tanya: "Dalam ekonomi disebut kegiatan...", benar: "📦 Distribusi", opsi: ["📦 Distribusi", "⚙️ Produksi", "🛒 Konsumsi", "🏦 Tabungan"] },
-      { ikon: "☀️ 💨", judul: "Sinar Matahari & Angin", tanya: "Termasuk sumber daya alam...", benar: "♻️ Dapat Diperbarui", opsi: ["♻️ Dapat Diperbarui", "⛽ Tidak Diperbarui", "🪨 Barang Tambang", "🏭 Buatan Pabrik"] }
+      { ikon: "🎶", judul: "Alat Musik Angklung", tanya: "Berasal dari provinsi...", audio: "ips_angklung", benar: "🏛️ Jawa Barat", opsi: ["🏛️ Jawa Barat", "🏝️ Bali", "🌋 Sumatera Barat", "🌊 Sulawesi Selatan"] },
+      { ikon: "🏭", judul: "Kegiatan Membuat Barang", tanya: "Dalam ekonomi disebut kegiatan...", audio: "ips_produksi", benar: "⚙️ Produksi", opsi: ["⚙️ Produksi", "🚚 Distribusi", "🛒 Konsumsi", "💰 Investasi"] },
+      { ikon: "🚚", judul: "Menyalurkan Barang ke Toko", tanya: "Dalam ekonomi disebut kegiatan...", audio: "ips_distribusi", benar: "📦 Distribusi", opsi: ["📦 Distribusi", "⚙️ Produksi", "🛒 Konsumsi", "🏦 Tabungan"] },
+      { ikon: "☀️ 💨", judul: "Sinar Matahari & Angin", tanya: "Termasuk sumber daya alam...", audio: "ips_sda_terbarukan", benar: "♻️ Dapat Diperbarui", opsi: ["♻️ Dapat Diperbarui", "⛽ Tidak Diperbarui", "🪨 Barang Tambang", "🏭 Buatan Pabrik"] }
     ];
 
     const bankSD56 = [
-      { ikon: "🇮🇩", judul: "Proklamasi Kemerdekaan RI", tanya: "Dibacakan pada tanggal...", benar: "📅 17 Agustus 1945", opsi: ["📅 17 Agustus 1945", "📅 28 Oktober 1928", "📅 1 Juni 1945", "📅 10 November 1945"] },
-      { ikon: "🌏", judul: "Letak Geografis Indonesia", tanya: "Terletak di antara Samudra Hindia dan...", benar: "🌊 Samudra Pasifik", opsi: ["🌊 Samudra Pasifik", "🧊 Samudra Arktik", "⛵ Samudra Atlantik", "🏜️ Laut Merah"] },
-      { ikon: "🤝", judul: "Kerja Sama Negara Asia Tenggara", tanya: "Organisasi regionalnya bernama...", benar: "🌐 ASEAN", opsi: ["🌐 ASEAN", "🇪🇺 Uni Eropa", "🇺🇳 PBB", "🏅 OPEC"] },
-      { ikon: "🇸🇬", judul: "Negara Tetangga Berikon Merlion", tanya: "Nama negara tersebut adalah...", benar: "🦁 Singapura", opsi: ["🦁 Singapura", "🐘 Thailand", "🌺 Malaysia", "🌋 Filipina"] }
+      { ikon: "🇮🇩", judul: "Proklamasi Kemerdekaan RI", tanya: "Dibacakan pada tanggal...", audio: "ips_proklamasi", benar: "📅 17 Agustus 1945", opsi: ["📅 17 Agustus 1945", "📅 28 Oktober 1928", "📅 1 Juni 1945", "📅 10 November 1945"] },
+      { ikon: "🌏", judul: "Letak Geografis Indonesia", tanya: "Terletak di antara Samudra Hindia dan...", audio: "ips_geografis", benar: "🌊 Samudra Pasifik", opsi: ["🌊 Samudra Pasifik", "🧊 Samudra Arktik", "⛵ Samudra Atlantik", "🏜️ Laut Merah"] },
+      { ikon: "🤝", judul: "Kerja Sama Negara Asia Tenggara", tanya: "Organisasi regionalnya bernama...", audio: "ips_asean", benar: "🌐 ASEAN", opsi: ["🌐 ASEAN", "🇪🇺 Uni Eropa", "🇺🇳 PBB", "🏅 OPEC"] },
+      { ikon: "🇸🇬", judul: "Negara Tetangga Berikon Merlion", tanya: "Nama negara tersebut adalah...", audio: "ips_singapura", benar: "🦁 Singapura", opsi: ["🦁 Singapura", "🐘 Thailand", "🌺 Malaysia", "🌋 Filipina"] }
     ];
 
     let kolam = bankAnak;
@@ -599,7 +601,7 @@ window.KurikulumSoal = {
   },
 
   // =========================================================
-  // 7. GAME BAHASA INGGRIS ADAPTIF
+  // 7. GAME BAHASA INGGRIS ADAPTIF (+ AUDIO PELAFALAN)
   // =========================================================
   soalEnglish(jenjang, level) {
     const kustom = this.ambilSoalKustomCocok("bing-kosakata-gambar", jenjang, level);
@@ -608,42 +610,43 @@ window.KurikulumSoal = {
         ikon: kustom.ikon || "🇬🇧",
         judul: kustom.judul,
         tanya: kustom.tanya || "Choose the correct answer:",
+        audio: "",
         benar: kustom.benar.toUpperCase(),
         opsi: this.acak(kustom.opsi.map(x => x.toUpperCase()))
       };
     }
 
     const bankAnak = [
-      { ikon: "🍎", judul: "Apel", tanya: "Pilih bahasa Inggrisnya:", benar: "APPLE", opsi: ["APPLE", "BANANA", "ORANGE", "GRAPE"] },
-      { ikon: "🐱", judul: "Kucing", tanya: "Pilih bahasa Inggrisnya:", benar: "CAT", opsi: ["CAT", "DOG", "BIRD", "FISH"] },
-      { ikon: "🐶", judul: "Anjing", tanya: "Pilih bahasa Inggrisnya:", benar: "DOG", opsi: ["DOG", "CAT", "RABBIT", "TIGER"] },
-      { ikon: "☀️", judul: "Matahari", tanya: "Pilih bahasa Inggrisnya:", benar: "SUN", opsi: ["SUN", "MOON", "STAR", "CLOUD"] },
-      { ikon: "📖", judul: "Buku", tanya: "Pilih bahasa Inggrisnya:", benar: "BOOK", opsi: ["BOOK", "PENCIL", "BAG", "TABLE"] },
-      { ikon: "🚗", judul: "Mobil", tanya: "Pilih bahasa Inggrisnya:", benar: "CAR", opsi: ["CAR", "BUS", "TRAIN", "SHIP"] }
+      { ikon: "🍎", judul: "Apel", tanya: "Pilih bahasa Inggrisnya:", audio: "en_apple", benar: "APPLE", opsi: ["APPLE", "BANANA", "ORANGE", "GRAPE"] },
+      { ikon: "🐱", judul: "Kucing", tanya: "Pilih bahasa Inggrisnya:", audio: "en_cat", benar: "CAT", opsi: ["CAT", "DOG", "BIRD", "FISH"] },
+      { ikon: "🐶", judul: "Anjing", tanya: "Pilih bahasa Inggrisnya:", audio: "en_dog", benar: "DOG", opsi: ["DOG", "CAT", "RABBIT", "TIGER"] },
+      { ikon: "☀️", judul: "Matahari", tanya: "Pilih bahasa Inggrisnya:", audio: "en_sun", benar: "SUN", opsi: ["SUN", "MOON", "STAR", "CLOUD"] },
+      { ikon: "📖", judul: "Buku", tanya: "Pilih bahasa Inggrisnya:", audio: "en_book", benar: "BOOK", opsi: ["BOOK", "PENCIL", "BAG", "TABLE"] },
+      { ikon: "🚗", judul: "Mobil", tanya: "Pilih bahasa Inggrisnya:", audio: "en_car", benar: "CAR", opsi: ["CAR", "BUS", "TRAIN", "SHIP"] }
     ];
 
     const bankSD12 = [
-      { ikon: "🐘", judul: level === "mudah" ? "Gajah" : "Big Gray Animal", tanya: "What animal is this?", benar: "ELEPHANT", opsi: ["ELEPHANT", "MONKEY", "LION", "ZEBRA"] },
-      { ikon: "🌈", judul: level === "mudah" ? "Pelangi" : "Colors in the Sky", tanya: "What is this?", benar: "RAINBOW", opsi: ["RAINBOW", "RAIN", "WIND", "SNOW"] },
-      { ikon: "🏫", judul: level === "mudah" ? "Sekolah" : "Place to Study", tanya: "Choose the right word:", benar: "SCHOOL", opsi: ["SCHOOL", "HOSPITAL", "MARKET", "GARDEN"] },
-      { ikon: "💧", judul: level === "mudah" ? "Air" : "We Drink It", tanya: "Choose the right word:", benar: "WATER", opsi: ["WATER", "FIRE", "MILK", "BREAD"] },
-      { ikon: "✏️", judul: level === "mudah" ? "Pensil" : "Tool for Writing", tanya: "Choose the right word:", benar: "PENCIL", opsi: ["PENCIL", "ERASER", "RULER", "CHAIR"] }
+      { ikon: "🐘", judul: level === "mudah" ? "Gajah" : "Big Gray Animal", tanya: "What animal is this?", audio: "en_elephant", benar: "ELEPHANT", opsi: ["ELEPHANT", "MONKEY", "LION", "ZEBRA"] },
+      { ikon: "🌈", judul: level === "mudah" ? "Pelangi" : "Colors in the Sky", tanya: "What is this?", audio: "en_rainbow", benar: "RAINBOW", opsi: ["RAINBOW", "RAIN", "WIND", "SNOW"] },
+      { ikon: "🏫", judul: level === "mudah" ? "Sekolah" : "Place to Study", tanya: "Choose the right word:", audio: "en_school", benar: "SCHOOL", opsi: ["SCHOOL", "HOSPITAL", "MARKET", "GARDEN"] },
+      { ikon: "💧", judul: level === "mudah" ? "Air" : "We Drink It", tanya: "Choose the right word:", audio: "en_water", benar: "WATER", opsi: ["WATER", "FIRE", "MILK", "BREAD"] },
+      { ikon: "✏️", judul: level === "mudah" ? "Pensil" : "Tool for Writing", tanya: "Choose the right word:", audio: "en_pencil", benar: "PENCIL", opsi: ["PENCIL", "ERASER", "RULER", "CHAIR"] }
     ];
 
     const bankSD34 = [
-      { ikon: "🐘🐭", judul: "Opposite of BIG", tanya: "Lawan kata dari BIG adalah...", benar: "SMALL", opsi: ["SMALL", "TALL", "LONG", "FAST"] },
-      { ikon: "🔥❄️", judul: "Opposite of HOT", tanya: "Lawan kata dari HOT adalah...", benar: "COLD", opsi: ["COLD", "WARM", "DRY", "WET"] },
-      { ikon: "📅", judul: "Day After Sunday", tanya: "Hari setelah Minggu adalah...", benar: "MONDAY", opsi: ["MONDAY", "FRIDAY", "SATURDAY", "TUESDAY"] },
-      { ikon: "👩‍⚕️", judul: "Works in a Hospital", tanya: "Profesi di rumah sakit:", benar: "DOCTOR", opsi: ["DOCTOR", "TEACHER", "FARMER", "PILOT"] },
-      { ikon: "🌅", judul: "Greeting at 07:00 AM", tanya: "Sapaan di pagi hari:", benar: "GOOD MORNING", opsi: ["GOOD MORNING", "GOOD NIGHT", "GOODBYE", "THANK YOU"] }
+      { ikon: "🐘🐭", judul: "Opposite of BIG", tanya: "Lawan kata dari BIG adalah...", audio: "en_small", benar: "SMALL", opsi: ["SMALL", "TALL", "LONG", "FAST"] },
+      { ikon: "🔥❄️", judul: "Opposite of HOT", tanya: "Lawan kata dari HOT adalah...", audio: "en_cold", benar: "COLD", opsi: ["COLD", "WARM", "DRY", "WET"] },
+      { ikon: "📅", judul: "Day After Sunday", tanya: "Hari setelah Minggu adalah...", audio: "en_monday", benar: "MONDAY", opsi: ["MONDAY", "FRIDAY", "SATURDAY", "TUESDAY"] },
+      { ikon: "👩‍⚕️", judul: "Works in a Hospital", tanya: "Profesi di rumah sakit:", audio: "en_doctor", benar: "DOCTOR", opsi: ["DOCTOR", "TEACHER", "FARMER", "PILOT"] },
+      { ikon: "🌅", judul: "Greeting at 07:00 AM", tanya: "Sapaan di pagi hari:", audio: "en_good_morning", benar: "GOOD MORNING", opsi: ["GOOD MORNING", "GOOD NIGHT", "GOODBYE", "THANK YOU"] }
     ];
 
     const bankSD56 = [
-      { ikon: "🏫", judul: "She ___ to school every day.", tanya: "Lengkapi kalimat Simple Present:", benar: "GOES", opsi: ["GOES", "GO", "GOING", "GONE"] },
-      { ikon: "⚽", judul: "They ___ playing football now.", tanya: "Lengkapi kalimat Present Continuous:", benar: "ARE", opsi: ["ARE", "IS", "AM", "WAS"] },
-      { ikon: "🌍", judul: "Synonym of SMART", tanya: "Persamaan kata dari SMART:", benar: "CLEVER", opsi: ["CLEVER", "LAZY", "SLOW", "WEAK"] },
-      { ikon: "🏔️", judul: "Highest Landform", tanya: "Bentuk daratan tertinggi:", benar: "MOUNTAIN", opsi: ["MOUNTAIN", "VALLEY", "OCEAN", "ISLAND"] },
-      { ikon: "🕒", judul: "Yesterday, I ___ a new book.", tanya: "Bentuk lampau (Past Tense) dari BUY:", benar: "BOUGHT", opsi: ["BOUGHT", "BUY", "BUYS", "BUYING"] }
+      { ikon: "🏫", judul: "She ___ to school every day.", tanya: "Lengkapi kalimat Simple Present:", audio: "en_goes", benar: "GOES", opsi: ["GOES", "GO", "GOING", "GONE"] },
+      { ikon: "⚽", judul: "They ___ playing football now.", tanya: "Lengkapi kalimat Present Continuous:", audio: "en_are", benar: "ARE", opsi: ["ARE", "IS", "AM", "WAS"] },
+      { ikon: "🌍", judul: "Synonym of SMART", tanya: "Persamaan kata dari SMART:", audio: "en_clever", benar: "CLEVER", opsi: ["CLEVER", "LAZY", "SLOW", "WEAK"] },
+      { ikon: "🏔️", judul: "Highest Landform", tanya: "Bentuk daratan tertinggi:", audio: "en_mountain", benar: "MOUNTAIN", opsi: ["MOUNTAIN", "VALLEY", "OCEAN", "ISLAND"] },
+      { ikon: "🕒", judul: "Yesterday, I ___ a new book.", tanya: "Bentuk lampau (Past Tense) dari BUY:", audio: "en_bought", benar: "BOUGHT", opsi: ["BOUGHT", "BUY", "BUYS", "BUYING"] }
     ];
 
     let kolam = bankAnak;
