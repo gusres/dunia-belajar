@@ -280,32 +280,78 @@ body {
 }
 
 /* =========================================================
-   LAYAR TERBAGI (SPLIT-SCREEN) 2 - 4 PEMAIN BERSAMAAN
+   LAYAR TERBAGI (SPLIT-SCREEN) SALING BERHADAPAN (TABLETOP)
    ========================================================= */
 body.mode-split-aktif {
-  padding: 6px 14px;
+  padding: 6px 12px;
   overflow: hidden;
+}
+
+/* Papan instruksi Audio Gate melayang di tengah meja saat bicara, lalu hilang otomatis */
+body.mode-split-aktif #papan-audio-gate {
+  display: none;
+}
+
+body.mode-split-aktif:has(.terkunci-sentuh) #papan-audio-gate {
+  display: flex;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 8500;
+  width: 88%;
+  max-width: 460px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
 }
 
 .arena-split {
   display: grid;
   gap: 8px;
   width: 100%;
-  height: calc(100vh - 58px);
-  min-height: 260px;
+  height: calc(100vh - 52px);
+  min-height: 250px;
   touch-action: manipulation;
 }
 
-.arena-split.pemain-1 { grid-template-columns: 1fr; }
-.arena-split.pemain-2 { grid-template-columns: 1fr 1fr; }
-.arena-split.pemain-3 { grid-template-columns: repeat(3, 1fr); }
-.arena-split.pemain-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+/* 1 Pemain: Layar penuh normal */
+.arena-split.pemain-1 {
+  grid-template-columns: 1fr;
+  grid-template-areas: "p1";
+}
+
+/* 2 Pemain: Atas & Bawah saling berhadapan (180 derajat) */
+.arena-split.pemain-2 {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    "p2"
+    "p1";
+}
+
+/* 3 Pemain: P2 di atas (terbalik 180°), P1 & P3 berdampingan di bawah */
+.arena-split.pemain-3 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    "p2 p2"
+    "p1 p3";
+}
+
+/* 4 Pemain: P2 & P4 di atas (terbalik 180°), P1 & P3 di bawah */
+.arena-split.pemain-4 {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    "p2 p4"
+    "p1 p3";
+}
 
 .zona-pemain {
   background: var(--bg-kartu);
   border: var(--border-kartu);
   border-radius: 16px;
-  padding: 8px;
+  padding: 6px 10px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -314,18 +360,18 @@ body.mode-split-aktif {
   touch-action: manipulation;
 }
 
-.zona-pemain[data-p="1"] { border-color: #29B6F6; }
-.zona-pemain[data-p="2"] { border-color: #FF7043; }
-.zona-pemain[data-p="3"] { border-color: #66BB6A; }
-.zona-pemain[data-p="4"] { border-color: #AB47BC; }
+.zona-pemain[data-p="1"] { grid-area: p1; border-color: #29B6F6; }
+.zona-pemain[data-p="2"] { grid-area: p2; border-color: #FF7043; transform: rotate(180deg); }
+.zona-pemain[data-p="3"] { grid-area: p3; border-color: #66BB6A; }
+.zona-pemain[data-p="4"] { grid-area: p4; border-color: #AB47BC; transform: rotate(180deg); }
 
 .header-zona {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 900;
-  padding-bottom: 4px;
+  padding-bottom: 3px;
   border-bottom: 1px dashed rgba(128, 128, 128, 0.35);
 }
 
