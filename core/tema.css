@@ -1,0 +1,280 @@
+/* =========================================================
+   8 TEMA DUNIA DINAMIS & ERGONOMI LAYAR SENTUH ANAK
+   Dioptimalkan ringan untuk HP RAM kecil & posisi mendatar
+   ========================================================= */
+
+:root {
+  --bg-utama: #E3F2FD;
+  --bg-kartu: #FFFFFF;
+  --bg-arena: #BBDEFB;
+  --teks-utama: #1E293B;
+  --teks-sekunder: #475569;
+  --aksen-utama: #FF7043;
+  --aksen-kedua: #29B6F6;
+  --warna-benar: #4CAF50;
+  --warna-salah: #EF5350;
+  --border-kartu: 3px solid #90CAF9;
+  --radius-kartu: 20px;
+  --radius-tombol: 16px;
+  --bayangan-kartu: 0 6px 0 #90CAF9;
+  --bayangan-tombol: 0 5px 0 #D84315;
+  --font-utama: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* 1. KARTUN 2D (Default Cerah) */
+[data-tema="kartun-2d"] {
+  --bg-utama: #FFF8E1;
+  --bg-kartu: #FFFFFF;
+  --bg-arena: #FFE082;
+  --teks-utama: #3E2723;
+  --teks-sekunder: #6D4C41;
+  --aksen-utama: #FF7043;
+  --aksen-kedua: #26C6DA;
+  --border-kartu: 3px solid #FFB74D;
+  --radius-kartu: 22px;
+  --radius-tombol: 18px;
+  --bayangan-kartu: 0 6px 0 #FFB74D;
+  --bayangan-tombol: 0 5px 0 #D84315;
+}
+
+/* 2. KARTUN 3D (Efek Timbul & Mengilap) */
+[data-tema="kartun-3d"] {
+  --bg-utama: linear-gradient(135deg, #E0F7FA 0%, #E1BEE7 100%);
+  --bg-kartu: linear-gradient(180deg, #FFFFFF 0%, #F3E5F5 100%);
+  --bg-arena: #CE93D8;
+  --teks-utama: #311B92;
+  --teks-sekunder: #5E35B1;
+  --aksen-utama: #7E57C2;
+  --aksen-kedua: #EC407A;
+  --border-kartu: 2px solid #FFFFFF;
+  --radius-kartu: 26px;
+  --radius-tombol: 22px;
+  --bayangan-kartu: 0 10px 18px rgba(49, 27, 146, 0.18), inset 0 3px 0 #FFFFFF;
+  --bayangan-tombol: 0 6px 0 #4527A0, inset 0 3px 0 rgba(255,255,255,0.5);
+}
+
+/* 3. RETRO 16-BIT (Gaya Arcade Klasik) */
+[data-tema="retro-16bit"] {
+  --bg-utama: #1A1C2C;
+  --bg-kartu: #29366F;
+  --bg-arena: #3B5DC9;
+  --teks-utama: #F4F4F4;
+  --teks-sekunder: #94B0C2;
+  --aksen-utama: #FFCD75;
+  --aksen-kedua: #38B764;
+  --border-kartu: 4px solid #F4F4F4;
+  --radius-kartu: 4px;
+  --radius-tombol: 4px;
+  --bayangan-kartu: 6px 6px 0 #000000;
+  --bayangan-tombol: 4px 4px 0 #000000;
+  --font-utama: 'Courier New', monospace;
+}
+
+/* 4. ROBLOX OBBY (Warna Balok Cerah) */
+[data-tema="roblox-obby"] {
+  --bg-utama: #E8F5E9;
+  --bg-kartu: #FFFFFF;
+  --bg-arena: #81C784;
+  --teks-utama: #1B1B1B;
+  --teks-sekunder: #424242;
+  --aksen-utama: #E53935;
+  --aksen-kedua: #1E88E5;
+  --border-kartu: 4px solid #212121;
+  --radius-kartu: 10px;
+  --radius-tombol: 8px;
+  --bayangan-kartu: 0 7px 0 #212121;
+  --bayangan-tombol: 0 5px 0 #B71C1C;
+}
+
+/* 5. MINECRAFT VOXEL (Nuansa Blok Alam) */
+[data-tema="minecraft-voxel"] {
+  --bg-utama: #8BC34A;
+  --bg-kartu: #D7CCC8;
+  --bg-arena: #A1887F;
+  --teks-utama: #263238;
+  --teks-sekunder: #4E342E;
+  --aksen-utama: #4CAF50;
+  --aksen-kedua: #00BCD4;
+  --border-kartu: 4px solid #5D4037;
+  --radius-kartu: 2px;
+  --radius-tombol: 2px;
+  --bayangan-kartu: 0 6px 0 #3E2723;
+  --bayangan-tombol: 0 5px 0 #1B5E20;
+  --font-utama: 'Courier New', monospace;
+}
+
+/* 6. LUAR ANGKASA (Mode Gelap Galaksi) */
+[data-tema="luar-angkasa"] {
+  --bg-utama: #0B1026;
+  --bg-kartu: #162144;
+  --bg-arena: #1F2E5C;
+  --teks-utama: #E0F7FA;
+  --teks-sekunder: #80DEEA;
+  --aksen-utama: #00E5FF;
+  --aksen-kedua: #D500F9;
+  --border-kartu: 2px solid #00E5FF;
+  --radius-kartu: 20px;
+  --radius-tombol: 16px;
+  --bayangan-kartu: 0 0 15px rgba(0, 229, 255, 0.25);
+  --bayangan-tombol: 0 5px 0 #00838F;
+}
+
+/* 7. KAWAII PASTEL (Lembut & Manis) */
+[data-tema="kawaii-pastel"] {
+  --bg-utama: #FCE4EC;
+  --bg-kartu: #FFFFFF;
+  --bg-arena: #F8BBD0;
+  --teks-utama: #6A1B9A;
+  --teks-sekunder: #8E24AA;
+  --aksen-utama: #F06292;
+  --aksen-kedua: #4DD0E1;
+  --border-kartu: 3px dashed #F48FB1;
+  --radius-kartu: 28px;
+  --radius-tombol: 24px;
+  --bayangan-kartu: 0 6px 0 #F8BBD0;
+  --bayangan-tombol: 0 5px 0 #C2185B;
+}
+
+/* 8. KOMIK HERO (Tegas Ala Buku Komik) */
+[data-tema="komik-hero"] {
+  --bg-utama: #FFF176;
+  --bg-kartu: #FFFFFF;
+  --bg-arena: #4FC3F7;
+  --teks-utama: #000000;
+  --teks-sekunder: #212121;
+  --aksen-utama: #FF1744;
+  --aksen-kedua: #2979FF;
+  --border-kartu: 4px solid #000000;
+  --radius-kartu: 12px;
+  --radius-tombol: 10px;
+  --bayangan-kartu: 7px 7px 0 #000000;
+  --bayangan-tombol: 4px 4px 0 #000000;
+}
+
+/* =========================================================
+   ATURAN DASAR & ERGONOMI SENTUH ANAK
+   ========================================================= */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+body {
+  margin: 0;
+  padding: 12px 24px; /* Zona aman tepi layar agar tidak tersentuh pangkal ibu jari */
+  background: var(--bg-utama);
+  color: var(--teks-utama);
+  font-family: var(--font-utama);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.25s ease;
+}
+
+.kartu-tema {
+  background: var(--bg-kartu);
+  border: var(--border-kartu);
+  border-radius: var(--radius-kartu);
+  box-shadow: var(--bayangan-kartu);
+  padding: 16px;
+}
+
+.tombol-anak {
+  background: var(--aksen-utama);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-tombol);
+  box-shadow: var(--bayangan-tombol);
+  padding: 12px 20px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 50px; /* Ukuran nyaman untuk jari anak */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.1s ease;
+}
+
+.tombol-anak:active {
+  transform: translateY(4px);
+  box-shadow: none;
+}
+
+/* Jeda Anti-Ketuk Beruntun (Input Cooldown) & Audio Gate Lock */
+.terkunci-sentuh {
+  pointer-events: none !important;
+  opacity: 0.65;
+  filter: grayscale(20%);
+}
+
+/* Overlay Peringatan Putar Layar ke Mendatar (Landscape) */
+#overlay-landscape {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #1E293B;
+  color: #FFFFFF;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+#overlay-landscape .ikon-putar {
+  font-size: 4rem;
+  animation: goyangPutar 1.5s infinite ease-in-out;
+}
+
+@keyframes goyangPutar {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-90deg); }
+}
+
+/* Overlay Batas Waktu Bermain (Screen-Time) */
+#overlay-screentime {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(15, 23, 42, 0.94);
+  color: #FFFFFF;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+/* Efek Perayaan & Goyangan Salah */
+@keyframes lompatSenang {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.15) translateY(-8px); }
+}
+
+@keyframes goyangSalah {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+.animasi-benar { animation: lompatSenang 0.45s ease; }
+.animasi-salah { animation: goyangSalah 0.35s ease; }
+
+.partikel-konfeti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 9990;
+  animation: jatuhKonfeti 1s ease-out forwards;
+}
+
+@keyframes jatuhKonfeti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(360deg); }
+}
