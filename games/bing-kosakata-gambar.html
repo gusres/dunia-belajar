@@ -14,18 +14,21 @@
   <style>
     .bar-atas { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
     .kartu-bing { background: var(--bg-arena); border-radius: 12px; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 8px; text-align: center; }
-    .ikon-en { font-size: 2.5rem; line-height: 1; }
-    .judul-en { font-size: 1.12rem; font-weight: 900; }
-    .arti-indo { font-size: 0.9rem; font-weight: 700; color: var(--teks-sekunder); }
+    .ikon-en { font-size: 2.4rem; line-height: 1; }
+    .judul-en { font-size: 1.1rem; font-weight: 900; }
+    .arti-indo { font-size: 0.88rem; font-weight: 700; color: var(--teks-sekunder); }
+    .btn-suara-mini { background: var(--aksen-kedua); color: #FFF; border: none; border-radius: 99px; padding: 4px 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
     .grid-pilihan { flex-shrink: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .btn-en { font-size: 1.02rem; min-height: 44px; padding: 4px 6px; width: 100%; letter-spacing: 0.5px; touch-action: manipulation; }
-    .pemain-2 .ikon-en { font-size: 1.75rem; }
-    .pemain-2 .judul-en { font-size: 0.94rem; }
-    .pemain-2 .arti-indo { font-size: 0.76rem; }
+    .pemain-2 .ikon-en { font-size: 1.7rem; }
+    .pemain-2 .judul-en { font-size: 0.92rem; }
+    .pemain-2 .arti-indo { font-size: 0.74rem; }
+    .pemain-2 .btn-suara-mini { padding: 2px 8px; font-size: 0.72rem; }
     .pemain-2 .btn-en { font-size: 0.86rem; min-height: 30px; height: 32px; padding: 2px 4px; border-radius: 9px; box-shadow: 0 2px 0 #D84315; }
-    .pemain-3 .ikon-en, .pemain-4 .ikon-en { font-size: 1.4rem; }
-    .pemain-3 .judul-en, .pemain-4 .judul-en { font-size: 0.82rem; }
-    .pemain-3 .arti-indo, .pemain-4 .arti-indo { font-size: 0.68rem; }
+    .pemain-3 .ikon-en, .pemain-4 .ikon-en { font-size: 1.35rem; }
+    .pemain-3 .judul-en, .pemain-4 .judul-en { font-size: 0.8rem; }
+    .pemain-3 .arti-indo, .pemain-4 .arti-indo { font-size: 0.66rem; }
+    .pemain-3 .btn-suara-mini, .pemain-4 .btn-suara-mini { padding: 2px 7px; font-size: 0.66rem; }
     .pemain-3 .btn-en, .pemain-4 .btn-en { font-size: 0.78rem; min-height: 28px; height: 30px; padding: 1px 3px; border-radius: 8px; box-shadow: 0 2px 0 #D84315; }
     .info-status-zona { flex-shrink: 0; text-align: center; font-size: 0.78rem; font-weight: 800; color: var(--aksen-utama); line-height: 1.2; }
   </style>
@@ -75,6 +78,13 @@ function inisialisasiGame() {
   }
 }
 
+function putarSoalEnglish(p) {
+  const st = statePemain[p];
+  if (st && st.itemSoal && st.itemSoal.audio && window.AudioAI) {
+    window.AudioAI.putar(st.itemSoal.audio);
+  }
+}
+
 function buatSoalUntukPemain(p) {
   const st = statePemain[p];
   const wadah = document.getElementById(`isi-zona-${p}`);
@@ -97,11 +107,13 @@ function buatSoalUntukPemain(p) {
       <div class="ikon-en">${item.ikon}</div>
       <div class="judul-en">${item.judul}</div>
       <div class="arti-indo">${item.tanya}</div>
+      ${item.audio ? `<button type="button" class="btn-suara-mini" onpointerdown="event.preventDefault(); putarSoalEnglish(${p})">🔊 Listen</button>` : ""}
     </div>
     <div class="grid-pilihan">
       ${item.opsi.map(kata => `<button class="tombol-anak btn-en" id="btn-${p}-${idxOrSlug(kata)}" data-jawab="${kata}" onpointerdown="event.preventDefault(); tanganiSentuh(${p}, this)">${kata}</button>`).join("")}
     </div>
   `;
+  if (infoMode.jumlahPemain === 1 && st.soalKe > 1 && item.audio) putarSoalEnglish(p);
 }
 
 function idxOrSlug(teks) {
@@ -165,7 +177,10 @@ async function cekSemuaSelesai() {
 
 window.addEventListener("DOMContentLoaded", async () => {
   inisialisasiGame();
-  if (window.AudioAI) await window.AudioAI.audioGate("ins_bing_kosakata", "Lihat gambarnya, lalu pilih kata bahasa Inggris yang benar!", "wadah-arena");
+  if (window.AudioAI) {
+    await window.AudioAI.audioGate("ins_bing_kosakata", "Lihat gambarnya, lalu pilih kata bahasa Inggris yang benar!", "wadah-arena");
+    if (infoMode.jumlahPemain === 1) setTimeout(() => putarSoalEnglish(1), 2400);
+  }
 });
 </script>
 </body>
