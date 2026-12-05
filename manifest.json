@@ -2,7 +2,7 @@
   "name": "Dunia Belajar Anak",
   "short_name": "DuniaBelajar",
   "description": "Platform Game Edukasi Interaktif TK dan SD",
-  "start_url": "./index.html",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#FFF8E1",
   "theme_color": "#FF7043",
