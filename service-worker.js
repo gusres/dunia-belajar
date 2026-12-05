@@ -44,15 +44,17 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-self.addEventListener("fetch", (event) => {
   const url = event.request.url;
   if (
+    event.request.method !== "GET" ||
     url.includes("firestore.googleapis.com") ||
-    url.includes("firebaseio.com") ||
-    event.request.method !== "GET"
+    url.includes("generativelanguage.googleapis.com") ||
+    url.includes("api.github.com") ||
+    url.includes("audio-generator")
   ) {
     return;
   }
+
 
   // Bersihkan akhiran .html agar tidak terkena redirect blank di Cloudflare Pages
   if (event.request.mode === "navigate" && /\.html(\?|$)/.test(url)) {
