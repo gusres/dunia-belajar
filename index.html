@@ -550,5 +550,11 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("service-worker.js").catch(() => {});
 }
 </script>
+  <!-- 1. Muat mesin audio 111 suara terlebih dahulu -->
+  <script src="core/audio-ai.js?v=111"></script>
+
+  <!-- 2. Baru muat skrip menu utama / modul game Anda di bawahnya -->
+  <script src="app.js?v=111"></script>
+</body>
 </body>
 </html>
