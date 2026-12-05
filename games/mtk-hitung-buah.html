@@ -11,186 +11,225 @@
   <script type="module" src="../core/profil-cloud.js"></script>
   <script type="module" src="../core/multiplayer.js"></script>
   <style>
-    .arena-game { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-    .bar-atas { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .papan-skor-mabar { display: none; justify-content: space-around; background: var(--bg-arena); padding: 8px; border-radius: 12px; font-weight: 900; font-size: 0.92rem; }
-    .keranjang-buah { background: var(--bg-kartu); border: var(--border-kartu); border-radius: var(--radius-kartu); min-height: 135px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 14px; font-size: 2.6rem; }
-    .grid-pilihan { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    .btn-angka { font-size: 1.7rem; min-height: 68px; width: 100%; }
-    .petunjuk-teks { text-align: center; font-weight: 800; color: var(--aksen-utama); min-height: 22px; font-size: 0.95rem; }
+    .bar-atas { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .keranjang-buah {
+      background: var(--bg-arena);
+      border-radius: 12px;
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      align-content: center;
+      gap: 6px;
+      padding: 6px;
+      font-size: 1.9rem;
+      min-height: 68px;
+    }
+    .grid-pilihan { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .btn-angka { font-size: 1.35rem; min-height: 46px; padding: 6px; width: 100%; touch-action: manipulation; }
+
+    /* Penyesuaian ukuran otomatis saat 3 atau 4 pemain dalam 1 layar */
+    .pemain-3 .keranjang-buah, .pemain-4 .keranjang-buah { font-size: 1.35rem; gap: 4px; min-height: 48px; padding: 4px; }
+    .pemain-4 .grid-pilihan { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .pemain-4 .btn-angka { font-size: 1.1rem; min-height: 36px; padding: 2px; border-radius: 10px; box-shadow: 0 3px 0 #D84315; }
+    .info-status-zona { text-align: center; font-size: 0.76rem; font-weight: 800; color: var(--aksen-utama); min-height: 16px; }
   </style>
 </head>
 <body>
-<div class="arena-game">
   <div class="bar-atas">
-    <button class="tombol-anak" style="background:#64748B; padding:8px 14px; min-height:42px; font-size:0.88rem;" onclick="window.location.href='../'">🏠 Beranda</button>
-    <div style="font-weight:900; font-size:1rem;">Soal <span id="nomor-soal">1</span> / 5</div>
-    <div style="font-weight:900; font-size:1rem;">Potensi: <span id="potensi-bintang">⭐⭐⭐</span></div>
+    <button class="tombol-anak" style="background:#64748B; padding:6px 12px; min-height:36px; font-size:0.82rem;" onclick="window.location.href='../'">🏠 Beranda</button>
+    <div id="judul-mode-atas" style="font-weight:900; font-size:0.9rem;">🍎 Hitung Buah Segar</div>
+    <div id="info-kanan-atas" style="font-weight:900; font-size:0.88rem;">Target: 5 Soal</div>
   </div>
 
-  <div id="papan-mabar" class="papan-skor-mabar">
-    <span id="skor-p1">Pemain 1: 0</span>
-    <span id="info-giliran" style="color:var(--aksen-utama);">Giliran P1</span>
-    <span id="skor-p2">Pemain 2: 0</span>
-  </div>
+  <!-- Wadah dinamis: otomatis terbagi 1, 2, 3, atau 4 kotak sesuai jumlah pemain -->
+  <div id="wadah-arena"></div>
 
-  <div id="keranjang" class="keranjang-buah"></div>
-  <div id="petunjuk" class="petunjuk-teks"></div>
-
-  <div id="wadah-jawaban" class="grid-pilihan"></div>
-</div>
-
-<!-- LAYAR SELESAI STAGE -->
-<div id="layar-menang" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.88); z-index:9500; align-items:center; justify-content:center; padding:16px;">
-  <div class="kartu-tema" style="max-width:420px; width:100%; text-align:center;">
-    <div id="bintang-akhir" style="font-size:3rem;">⭐⭐⭐</div>
-    <h2 style="margin:8px 0;">Hebat! Selesai!</h2>
-    <p id="ringkasan-hasil" style="font-size:0.95rem;"></p>
-    <div style="display:flex; gap:10px; justify-content:center; margin-top:14px;">
-      <button class="tombol-anak" style="background:#64748B;" onclick="window.location.href='../'">🏠 Beranda</button>
-      <button class="tombol-anak" onclick="location.reload()">🔄 Main Lagi</button>
+  <!-- LAYAR SELESAI & PODIUM JUARA -->
+  <div id="layar-menang" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.88); z-index:9500; align-items:center; justify-content:center; padding:16px;">
+    <div class="kartu-tema" style="max-width:440px; width:100%; text-align:center;">
+      <div id="bintang-akhir" style="font-size:2.6rem;">⭐⭐⭐</div>
+      <h2 style="margin:6px 0;">Permainan Selesai!</h2>
+      <div id="ringkasan-hasil" style="font-size:0.92rem; margin:10px 0;"></div>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:12px;">
+        <button class="tombol-anak" style="background:#64748B;" onclick="window.location.href='../'">🏠 Beranda</button>
+        <button class="tombol-anak" onclick="location.reload()">🔄 Main Lagi</button>
+      </div>
     </div>
   </div>
-</div>
 
 <script>
-const params = new URLSearchParams(window.location.search);
-const modeMain = params.get("mode") || "solo";
-const kodeRuang = params.get("ruang") || "";
-
 const BUAH_LIST = ["🍎", "🍌", "🍊", "🍓", "🍇", "🍉", "🍍"];
-let soalKe = 1;
-let jawabanBenar = 0;
-let salahDiSoalIni = 0;
-let totalBenar = 0, totalSalah = 0;
-let bintangDidapat = 3;
-let skorP1 = 0, skorP2 = 0, giliran = 1;
+const TARGET_SOAL = 5;
+let infoMode = { mode: "solo", jumlahPemain: 1, tipeTim: "vs", ruang: "" };
+const statePemain = {};
 
-function siapkanMode() {
-  const papan = document.getElementById("papan-mabar");
-  if (modeMain !== "solo") {
-    papan.style.display = "flex";
-    if (modeMain === "bot") {
-      document.getElementById("skor-p2").textContent = "🤖 Bot: 0";
-      document.getElementById("info-giliran").textContent = "Adu Cepat!";
-      if (window.MesinMultiplayer) {
-        window.MesinMultiplayer.jalankanBotLawan(6, (skorBot) => {
-          skorP2 = skorBot;
-          document.getElementById("skor-p2").textContent = "🤖 Bot: " + skorP2;
-        });
-      }
-    } else if (modeMain.startsWith("online") && kodeRuang && window.MesinMultiplayer) {
-      window.MesinMultiplayer.kodeRuangAktif = kodeRuang;
-      window.MesinMultiplayer.pantauRuang(kodeRuang, (data) => {
-        if (data.pemain1) document.getElementById("skor-p1").textContent = `${data.pemain1.nama}: ${data.pemain1.skor}`;
-        if (data.pemain2) document.getElementById("skor-p2").textContent = `${data.pemain2.nama}: ${data.pemain2.skor}`;
-      });
-    }
+function inisialisasiGame() {
+  infoMode = window.MesinMultiplayer
+    ? window.MesinMultiplayer.ambilInfoMode()
+    : { mode: "solo", jumlahPemain: 1, tipeTim: "vs", ruang: "" };
+
+  const profil = window.SistemProfil ? window.SistemProfil.ambilProfilAktif() : null;
+  const namaP1 = profil ? profil.nama : "Pemain 1";
+
+  if (infoMode.mode === "split") {
+    document.getElementById("judul-mode-atas").textContent =
+      `👥 ${infoMode.jumlahPemain} Pemain (${infoMode.tipeTim === "coop" ? "Tim" : "VS"})`;
+  } else if (infoMode.mode === "bot") {
+    document.getElementById("judul-mode-atas").textContent = "🤖 Adu Cepat vs Bot";
+  }
+
+  window.MesinMultiplayer.buatArenaSplit("wadah-arena", infoMode.jumlahPemain, namaP1);
+
+  for (let p = 1; p <= infoMode.jumlahPemain; p++) {
+    statePemain[p] = {
+      id: p,
+      nama: p === 1 ? namaP1 : `Pemain ${p}`,
+      soalKe: 1,
+      jawabanBenar: 0,
+      skor: 0,
+      salahDiSoalIni: 0,
+      totalBenar: 0,
+      totalSalah: 0,
+      selesai: false,
+      terkunci: false
+    };
+    buatSoalUntukPemain(p);
+  }
+
+  if (infoMode.mode === "bot") {
+    document.getElementById("info-kanan-atas").textContent = "🤖 Bot: 0";
+    window.MesinMultiplayer.jalankanBotLawan(6, (skorBot) => {
+      document.getElementById("info-kanan-atas").textContent = "🤖 Bot: " + skorBot;
+    });
   }
 }
 
-function buatSoalBaru() {
-  salahDiSoalIni = 0;
-  document.getElementById("nomor-soal").textContent = soalKe;
-  document.getElementById("petunjuk").textContent = "";
+function buatSoalUntukPemain(p) {
+  const st = statePemain[p];
+  const wadahZona = document.getElementById(`isi-zona-${p}`);
+  if (!wadahZona) return;
 
+  if (st.soalKe > TARGET_SOAL) {
+    st.selesai = true;
+    wadahZona.innerHTML = `
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+        <div style="font-size:2.4rem;">🏁</div>
+        <div style="font-weight:900; color:var(--warna-benar);">Selesai!</div>
+        <div style="font-size:0.8rem; color:var(--teks-sekunder);">Menunggu teman...</div>
+      </div>
+    `;
+    cekSemuaSelesai();
+    return;
+  }
+
+  st.salahDiSoalIni = 0;
   const profil = window.SistemProfil ? window.SistemProfil.ambilProfilAktif() : null;
   const jenjang = profil ? profil.jenjang : "TK";
-  const maksBuah = (jenjang === "TK") ? 10 : 15;
+  const maksBuah = (jenjang === "TK") ? 9 : 14;
 
-  jawabanBenar = Math.floor(1 + Math.random() * maksBuah);
+  st.jawabanBenar = Math.floor(1 + Math.random() * maksBuah);
   const buah = BUAH_LIST[Math.floor(Math.random() * BUAH_LIST.length)];
 
-  const keranjang = document.getElementById("keranjang");
-  keranjang.innerHTML = Array(jawabanBenar).fill(`<span>${buah}</span>`).join("");
-
-  // Buat 4 pilihan angka acak
-  const opsi = new Set([jawabanBenar]);
+  const opsi = new Set([st.jawabanBenar]);
   while (opsi.size < 4) {
-    const acak = Math.max(1, jawabanBenar + Math.floor(Math.random() * 7) - 3);
+    const acak = Math.max(1, st.jawabanBenar + Math.floor(Math.random() * 7) - 3);
     opsi.add(acak);
   }
   const daftarOpsi = Array.from(opsi).sort(() => Math.random() - 0.5);
 
-  const wadah = document.getElementById("wadah-jawaban");
-  wadah.innerHTML = daftarOpsi.map(angka => `
-    <button class="tombol-anak btn-angka" id="btn-opsi-${angka}" onclick="cekJawaban(${angka}, this)">${angka}</button>
-  `).join("");
+  wadahZona.innerHTML = `
+    <div class="info-status-zona" id="status-p-${p}">Soal ${st.soalKe}/${TARGET_SOAL}</div>
+    <div class="keranjang-buah" id="keranjang-p-${p}">
+      ${Array(st.jawabanBenar).fill(`<span>${buah}</span>`).join("")}
+    </div>
+    <div class="grid-pilihan" id="opsi-p-${p}">
+      ${daftarOpsi.map(angka => `
+        <button class="tombol-anak btn-angka" id="btn-${p}-${angka}"
+          onpointerdown="event.preventDefault(); tanganiSentuh(${p}, ${angka}, this)">
+          ${angka}
+        </button>
+      `).join("")}
+    </div>
+  `;
 }
 
-async function cekJawaban(pilihan, tombolEl) {
-  const wadah = document.getElementById("wadah-jawaban");
-  window.UIAnak.aktifkanCooldown(wadah, 650);
+function tanganiSentuh(p, pilihan, tombolEl) {
+  const st = statePemain[p];
+  if (!st || st.selesai || st.terkunci || tombolEl.disabled) return;
 
-  if (pilihan === jawabanBenar) {
-    totalBenar++;
-    window.UIAnak.rayakanBenar(document.getElementById("keranjang"));
+  // Cooldown mandiri hanya untuk pemain p (tidak mengunci pemain lain!)
+  st.terkunci = true;
+  setTimeout(() => { st.terkunci = false; }, 450);
+
+  const keranjangEl = document.getElementById(`keranjang-p-${p}`);
+  const statusEl = document.getElementById(`status-p-${p}`);
+
+  if (pilihan === st.jawabanBenar) {
+    st.totalBenar++;
+    const poinTambah = st.salahDiSoalIni === 0 ? 10 : (st.salahDiSoalIni === 1 ? 7 : 5);
+    st.skor += poinTambah;
+    document.getElementById(`skor-p-${p}`).textContent = st.skor;
+
+    window.UIAnak.rayakanBenar(keranjangEl);
     if (window.AudioAI) window.AudioAI.pujianAcak();
 
-    if (modeMain === "offline-vs" || modeMain === "offline-coop") {
-      if (giliran === 1) skorP1 += 10; else skorP2 += 10;
-      giliran = (giliran === 1) ? 2 : 1;
-      document.getElementById("skor-p1").textContent = "P1: " + skorP1;
-      document.getElementById("skor-p2").textContent = "P2: " + skorP2;
-      document.getElementById("info-giliran").textContent = "Giliran P" + giliran;
-    } else if (modeMain === "bot") {
-      skorP1 += 10;
-      document.getElementById("skor-p1").textContent = "Kamu: " + skorP1;
-    } else if (modeMain.startsWith("online") && window.MesinMultiplayer) {
-      skorP1 += 10;
-      window.MesinMultiplayer.kirimProgresOnline(skorP1, modeMain === "online-coop" ? 10 : 0);
+    if (infoMode.mode === "online" && window.MesinMultiplayer) {
+      window.MesinMultiplayer.kirimProgresOnline(st.skor, infoMode.tipeTim === "coop" ? poinTambah : 0);
     }
 
-    setTimeout(() => {
-      if (soalKe >= 5) {
-        selesaikanStage();
-      } else {
-        soalKe++;
-        buatSoalBaru();
-      }
-    }, 850);
+    st.soalKe++;
+    setTimeout(() => buatSoalUntukPemain(p), 550);
   } else {
-    // Aturan Anti-Brute-Force (Salah 1x = Petunjuk, Salah 2x = Dibantu)
-    totalSalah++;
-    salahDiSoalIni++;
-    window.UIAnak.efekSalah(document.getElementById("keranjang"));
-    tombolEl.style.opacity = "0.35";
+    st.totalSalah++;
+    st.salahDiSoalIni++;
+    window.UIAnak.efekSalah(keranjangEl);
+    tombolEl.style.opacity = "0.3";
     tombolEl.disabled = true;
 
-    if (salahDiSoalIni === 1) {
-      bintangDidapat = Math.min(bintangDidapat, 2);
-      document.getElementById("potensi-bintang").textContent = "⭐⭐";
-      document.getElementById("petunjuk").textContent = "💡 Belum tepat, coba hitung buahnya satu per satu ya!";
+    if (st.salahDiSoalIni === 1) {
+      statusEl.textContent = "💡 Coba hitung lagi pelan-pelan!";
       if (window.AudioAI) window.AudioAI.koreksiAcak();
     } else {
-      bintangDidapat = 1;
-      document.getElementById("potensi-bintang").textContent = "⭐";
-      document.getElementById("petunjuk").textContent = `✨ Jumlah buahnya ada ${jawabanBenar}. Ketuk angka ${jawabanBenar}!`;
-      const btnBenar = document.getElementById("btn-opsi-" + jawabanBenar);
+      statusEl.textContent = `✨ Jawabannya ${st.jawabanBenar}! Ketuk ${st.jawabanBenar}`;
+      const btnBenar = document.getElementById(`btn-${p}-${st.jawabanBenar}`);
       if (btnBenar) btnBenar.style.background = "#4CAF50";
-      if (window.AudioAI) window.AudioAI.putar("bantuan_1");
     }
   }
 }
 
-async function selesaikanStage() {
+async function cekSemuaSelesai() {
+  const daftar = Object.values(statePemain);
+  if (!daftar.every(s => s.selesai)) return;
+
   if (window.MesinMultiplayer) window.MesinMultiplayer.hentikanBot();
   if (window.AudioAI) window.AudioAI.putar("selesai_stage");
 
+  const p1 = statePemain[1];
+  const bintang = p1.totalSalah === 0 ? 3 : (p1.totalSalah <= 2 ? 2 : 1);
+
   if (window.SistemProfil) {
-    await window.SistemProfil.simpanProgresGame("mtk-hitung-buah", "mudah", 2, bintangDidapat, totalBenar, totalSalah);
+    await window.SistemProfil.simpanProgresGame("mtk-hitung-buah", "mudah", 2, bintang, p1.totalBenar, p1.totalSalah);
   }
 
-  document.getElementById("bintang-akhir").textContent = "⭐".repeat(bintangDidapat);
-  document.getElementById("ringkasan-hasil").textContent = `Kamu mendapatkan +${bintangDidapat} Bintang! (Benar: ${totalBenar}, Salah: ${totalSalah})`;
+  document.getElementById("bintang-akhir").textContent = "⭐".repeat(bintang);
+  if (infoMode.jumlahPemain > 1) {
+    document.getElementById("ringkasan-hasil").innerHTML =
+      window.MesinMultiplayer.buatRingkasanPodium(daftar, infoMode.tipeTim) +
+      `<div style="margin-top:8px; font-weight:800;">Profil utama mendapat +${bintang} Bintang!</div>`;
+  } else {
+    document.getElementById("ringkasan-hasil").textContent =
+      `Kamu mendapatkan +${bintang} Bintang! (Benar: ${p1.totalBenar}, Salah: ${p1.totalSalah})`;
+  }
+
   document.getElementById("layar-menang").style.display = "flex";
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
-  siapkanMode();
-  buatSoalBaru();
+  inisialisasiGame();
   if (window.AudioAI) {
-    await window.AudioAI.audioGate("ins_mtk_hitung_buah", "Hitung jumlah buah di layar, lalu ketuk angka yang tepat!", "wadah-jawaban");
+    await window.AudioAI.audioGate("ins_mtk_hitung_buah", "Hitung jumlah buah di layar, lalu ketuk angka yang tepat!", "wadah-arena");
   }
 });
 </script>
