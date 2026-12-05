@@ -11,39 +11,40 @@
   <script type="module" src="../core/profil-cloud.js"></script>
   <script type="module" src="../core/multiplayer.js"></script>
   <style>
-    .bar-atas { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .bar-atas { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
     .keranjang-buah {
       background: var(--bg-arena);
-      border-radius: 12px;
+      border-radius: 10px;
       flex: 1;
+      min-height: 0;
+      overflow: hidden;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
       align-content: center;
       gap: 6px;
-      padding: 6px;
-      font-size: 1.9rem;
-      min-height: 64px;
+      padding: 4px;
+      font-size: 1.85rem;
     }
-    .grid-pilihan { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .btn-angka { font-size: 1.35rem; min-height: 46px; padding: 6px; width: 100%; touch-action: manipulation; }
+    .grid-pilihan { flex-shrink: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .btn-angka { font-size: 1.3rem; min-height: 44px; padding: 4px; width: 100%; touch-action: manipulation; }
 
-    /* Penyesuaian proporsi layar terbagi atas-bawah (2, 3, & 4 pemain) */
-    .pemain-2 .keranjang-buah { font-size: 1.45rem; gap: 5px; min-height: 40px; padding: 4px; }
-    .pemain-2 .btn-angka { font-size: 1.2rem; min-height: 36px; padding: 4px; border-radius: 10px; box-shadow: 0 3px 0 #D84315; }
+    /* Penyesuaian proporsi layar terbagi 2, 3, & 4 pemain agar muat 1 layar penuh */
+    .pemain-2 .keranjang-buah { font-size: 1.35rem; gap: 4px; padding: 2px; }
+    .pemain-2 .btn-angka { font-size: 1.1rem; min-height: 32px; height: 34px; padding: 2px; border-radius: 9px; box-shadow: 0 2px 0 #D84315; }
 
-    .pemain-3 .keranjang-buah, .pemain-4 .keranjang-buah { font-size: 1.25rem; gap: 4px; min-height: 38px; padding: 4px; }
-    .pemain-3 .btn-angka, .pemain-4 .btn-angka { font-size: 1.1rem; min-height: 34px; padding: 2px; border-radius: 10px; box-shadow: 0 3px 0 #D84315; }
+    .pemain-3 .keranjang-buah, .pemain-4 .keranjang-buah { font-size: 1.15rem; gap: 3px; padding: 2px; }
+    .pemain-3 .btn-angka, .pemain-4 .btn-angka { font-size: 1rem; min-height: 30px; height: 32px; padding: 1px; border-radius: 8px; box-shadow: 0 2px 0 #D84315; }
 
-    .info-status-zona { text-align: center; font-size: 0.74rem; font-weight: 800; color: var(--aksen-utama); min-height: 15px; }
+    .info-status-zona { flex-shrink: 0; text-align: center; font-size: 0.72rem; font-weight: 800; color: var(--aksen-utama); line-height: 1.2; }
   </style>
 </head>
-<body>
+<body class="layar-game-penuh">
   <div class="bar-atas">
-    <button class="tombol-anak" style="background:#64748B; padding:6px 12px; min-height:36px; font-size:0.82rem;" onclick="window.location.href='../'">🏠 Beranda</button>
-    <div id="judul-mode-atas" style="font-weight:900; font-size:0.9rem;">🍎 Hitung Buah Segar</div>
-    <div id="info-kanan-atas" style="font-weight:900; font-size:0.88rem;">Target: 5 Soal</div>
+    <button class="tombol-anak" style="background:#64748B; padding:4px 10px; min-height:32px; font-size:0.8rem;" onclick="window.location.href='../'">🏠 Beranda</button>
+    <div id="judul-mode-atas" style="font-weight:900; font-size:0.86rem;">🍎 Hitung Buah Segar</div>
+    <div id="info-kanan-atas" style="font-weight:900; font-size:0.84rem;">Target: 5 Soal</div>
   </div>
 
   <!-- Wadah dinamis: otomatis terbagi 1, 2, 3, atau 4 kotak sesuai jumlah pemain -->
@@ -52,10 +53,10 @@
   <!-- LAYAR SELESAI & PODIUM JUARA -->
   <div id="layar-menang" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.88); z-index:9500; align-items:center; justify-content:center; padding:16px;">
     <div class="kartu-tema" style="max-width:440px; width:100%; text-align:center;">
-      <div id="bintang-akhir" style="font-size:2.6rem;">⭐⭐⭐</div>
+      <div id="bintang-akhir" style="font-size:2.4rem;">⭐⭐⭐</div>
       <h2 style="margin:6px 0;">Permainan Selesai!</h2>
-      <div id="ringkasan-hasil" style="font-size:0.92rem; margin:10px 0;"></div>
-      <div style="display:flex; gap:10px; justify-content:center; margin-top:12px;">
+      <div id="ringkasan-hasil" style="font-size:0.9rem; margin:8px 0;"></div>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
         <button class="tombol-anak" style="background:#64748B;" onclick="window.location.href='../'">🏠 Beranda</button>
         <button class="tombol-anak" onclick="location.reload()">🔄 Main Lagi</button>
       </div>
@@ -118,9 +119,9 @@ function buatSoalUntukPemain(p) {
     st.selesai = true;
     wadahZona.innerHTML = `
       <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
-        <div style="font-size:2.4rem;">🏁</div>
-        <div style="font-weight:900; color:var(--warna-benar);">Selesai!</div>
-        <div style="font-size:0.8rem; color:var(--teks-sekunder);">Menunggu teman...</div>
+        <div style="font-size:2rem;">🏁</div>
+        <div style="font-weight:900; color:var(--warna-benar); font-size:0.9rem;">Selesai!</div>
+        <div style="font-size:0.75rem; color:var(--teks-sekunder);">Menunggu teman...</div>
       </div>
     `;
     cekSemuaSelesai();
@@ -162,7 +163,6 @@ function tanganiSentuh(p, pilihan, tombolEl) {
   const st = statePemain[p];
   if (!st || st.selesai || st.terkunci || tombolEl.disabled) return;
 
-  // Cooldown mandiri hanya untuk pemain p (tidak mengunci pemain lain!)
   st.terkunci = true;
   setTimeout(() => { st.terkunci = false; }, 450);
 
