@@ -546,8 +546,18 @@ function bukaRaporOrtu() {
   }).join("");
 }
 
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("service-worker.js").catch(() => {});
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("./service-worker.js?v=111")
+        .then((reg) => {
+          reg.update();
+        })
+        .catch((err) => console.warn("SW gagal didaftarkan:", err));
+    });
+  }
+</script>
 }
 </script>
   <!-- 1. Muat mesin audio 111 suara terlebih dahulu -->
