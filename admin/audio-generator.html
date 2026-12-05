@@ -12,7 +12,6 @@
       --muted: #64748B;
       --border: #E2E8F0;
       --primary: #2563EB;
-      --primary-hover: #1D4ED8;
       --success: #16A34A;
       --warning: #D97706;
       --danger: #DC2626;
@@ -32,7 +31,6 @@
 
     .container { max-width: 980px; margin: 0 auto 40px; }
 
-    /* Header */
     .topbar {
       background: var(--card);
       border: 1px solid var(--border);
@@ -48,7 +46,6 @@
     .topbar h1 { margin: 0; font-size: 1.18rem; font-weight: 800; }
     .topbar p { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
 
-    /* Grid Konfigurasi */
     .grid-config {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -107,7 +104,6 @@
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .row-3 { display: grid; grid-template-columns: 1fr 1fr 0.8fr; gap: 8px; }
 
-    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -122,7 +118,6 @@
       background: var(--primary);
       color: #FFF;
       white-space: nowrap;
-      transition: opacity 0.15s;
     }
     .btn:hover { opacity: 0.92; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -133,7 +128,6 @@
     .btn-danger { background: var(--danger); }
     .btn-dark { background: #1E293B; }
 
-    /* Chip Multi API Key */
     .key-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
     .chip {
       font-size: 0.74rem;
@@ -149,7 +143,6 @@
     .chip.limit { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
     .chip.error { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
 
-    /* Toolbar Aksi Massal */
     .toolbar {
       background: var(--card);
       border: 1px solid var(--border);
@@ -182,7 +175,6 @@
       font-weight: 600;
     }
 
-    /* Filter Tabs */
     .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .filter-btn {
       padding: 6px 12px;
@@ -196,7 +188,6 @@
     }
     .filter-btn.aktif { background: var(--text); color: #FFF; border-color: var(--text); }
 
-    /* Daftar Suara Rapi */
     .list-suara { display: flex; flex-direction: column; gap: 8px; }
     .item-row {
       background: var(--card);
@@ -204,7 +195,7 @@
       border-radius: 12px;
       padding: 11px 14px;
       display: grid;
-      grid-template-columns: 210px 1fr auto;
+      grid-template-columns: 225px 1fr auto;
       gap: 10px;
       align-items: center;
     }
@@ -243,19 +234,15 @@
 <body>
 <div class="container">
 
-  <!-- TOPBAR -->
   <div class="topbar">
     <div>
-      <h1>🎙️ Audio Generator (Gemini TTS &rarr; GitHub)</h1>
-      <p>Generate 29 aset suara game, unggah otomatis ke folder <code>audio/</code> GitHub, atau unduh ZIP.</p>
+      <h1>🎙️ Audio Generator (111 Suara Lengkap &rarr; GitHub)</h1>
+      <p>Seluruh suara sistem, instruksi game, dan soal PAUD–SD6 siap generate &amp; upload ke folder <code>audio/</code>.</p>
     </div>
     <button type="button" class="btn btn-outline" onclick="window.location.href='./'">&larr; Kembali ke Beranda</button>
   </div>
 
-  <!-- KONFIGURASI API & GITHUB -->
   <div class="grid-config">
-
-    <!-- KOLOM KIRI: MULTI GEMINI API KEY -->
     <div class="card">
       <div class="card-title">
         <span>🔑 Gemini API Keys (<span id="count-keys">0</span>)</span>
@@ -306,7 +293,6 @@
       </div>
     </div>
 
-    <!-- KOLOM KANAN: GITHUB REPOSITORY & UPLOAD -->
     <div class="card">
       <div class="card-title">
         <span>🐙 Koneksi GitHub (Auto-Commit)</span>
@@ -335,12 +321,11 @@
       <input type="text" id="prompt-gaya" value="Ucapkan dengan nada ceria, ramah anak-anak Indonesia, artikulasi jelas, dan tempo sedang:" oninput="simpanKonfig()">
 
       <div style="margin-top:12px; padding:10px; background:#F8FAFC; border:1px solid var(--border); border-radius:10px; font-size:0.8rem; color:var(--muted);">
-        💡 Klik <strong>Cek Folder audio/</strong> untuk melihat file suara mana saja yang sudah ada di GitHub dan mana yang baru dari penambahan game.
+        💡 Ketuk <strong>Cek Folder audio/</strong> lalu pilih filter <strong>Belum Ada di GitHub</strong> untuk hanya membuat 82 suara yang masih kurang.
       </div>
     </div>
   </div>
 
-  <!-- TOOLBAR AKSI MASSAL -->
   <div class="toolbar">
     <div class="toolbar-actions">
       <button type="button" class="btn" id="btn-gen-kurang" onclick="prosesMassal(false, false)">⚡ Generate yang Belum Ada</button>
@@ -357,10 +342,9 @@
 
     <div class="status-line">
       <span id="status-teks">Siap digunakan.</span>
-      <span id="ringkasan-jumlah">0 / 29 Tersedia</span>
+      <span id="ringkasan-jumlah">0 / 111 Tersedia</span>
     </div>
 
-    <!-- Tambah ID Kustom -->
     <details style="margin-top:10px; border-top:1px solid var(--border); padding-top:8px;">
       <summary style="cursor:pointer; font-weight:700; font-size:0.82rem; color:var(--primary);">➕ Tambah ID Suara Game Baru</summary>
       <div style="display:grid; grid-template-columns: 180px 1fr auto; gap:8px; margin-top:8px;">
@@ -371,20 +355,17 @@
     </details>
   </div>
 
-  <!-- FILTER KATEGORI -->
   <div class="filter-bar" id="filter-bar"></div>
-
-  <!-- DAFTAR SUARA -->
   <div class="list-suara" id="list-suara"></div>
 
 </div>
 
 <script>
 // =========================================================
-// DAFTAR LENGKAP 29 SUARA DARI SEMUA 7 GAME + SISTEM
+// DAFTAR LENGKAP 111 SUARA DARI SELURUH 7 GAME (PAUD - SD 6)
 // =========================================================
 const DAFTAR_SUARA_INTI = [
-  // Sistem & Feedback (6)
+  // 1. SISTEM & UMPAN BALIK (6)
   { id: "pujian_1", kategori: "Sistem", label: "Pujian Benar 1", teks: "Hebat sekali! Jawabanmu benar!" },
   { id: "pujian_2", kategori: "Sistem", label: "Pujian Benar 2", teks: "Pintar! Kamu luar biasa!" },
   { id: "pujian_3", kategori: "Sistem", label: "Pujian Benar 3", teks: "Mantap! Terus semangat ya!" },
@@ -392,7 +373,7 @@ const DAFTAR_SUARA_INTI = [
   { id: "koreksi_2", kategori: "Sistem", label: "Koreksi Salah 2", teks: "Hampir benar! Ayo coba sekali lagi!" },
   { id: "selesai_stage", kategori: "Sistem", label: "Selesai Stage", teks: "Selamat! Kamu sudah menyelesaikan permainan ini dengan hebat!" },
 
-  // Instruksi Pembuka 7 Game (7)
+  // 2. INSTRUKSI PEMBUKA 7 GAME (7)
   { id: "ins_mtk_hitung_buah", kategori: "Instruksi Game", label: "Game 1: Hitung Buah", teks: "Hitung jumlah buahnya, lalu sentuh angka yang benar!" },
   { id: "ins_mtk_balap_hitung", kategori: "Instruksi Game", label: "Game 2: Balap Hitung", teks: "Geser karakter ke jalur jawaban berhitung yang benar!" },
   { id: "ins_bindo_huruf_vokal", kategori: "Instruksi Game", label: "Game 3: Tebak Huruf", teks: "Dengarkan bunyi hurufnya, lalu pilih balok huruf yang benar!" },
@@ -401,32 +382,120 @@ const DAFTAR_SUARA_INTI = [
   { id: "ins_ips_profesi", kategori: "Instruksi Game", label: "Game 6: IPS Profesi", teks: "Lihat petunjuk alat atau tugasnya, lalu pilih profesi yang sesuai!" },
   { id: "ins_bing_kosakata", kategori: "Instruksi Game", label: "Game 7: English Match", teks: "Lihat gambarnya, lalu pilih kata bahasa Inggris yang benar!" },
 
-  // Huruf & Vokal (8)
-  { id: "huruf_a", kategori: "Huruf & Vokal", label: "Huruf A", teks: "A... A seperti Apel." },
-  { id: "huruf_i", kategori: "Huruf & Vokal", label: "Huruf I", teks: "I... I seperti Ikan." },
-  { id: "huruf_u", kategori: "Huruf & Vokal", label: "Huruf U", teks: "U... U seperti Ular." },
-  { id: "huruf_e", kategori: "Huruf & Vokal", label: "Huruf E", teks: "E... E seperti Elang." },
-  { id: "huruf_o", kategori: "Huruf & Vokal", label: "Huruf O", teks: "O... O seperti Obat." },
-  { id: "huruf_b", kategori: "Huruf & Vokal", label: "Huruf B", teks: "B... B seperti Bola." },
-  { id: "huruf_k", kategori: "Huruf & Vokal", label: "Huruf K", teks: "K... K seperti Kucing." },
-  { id: "huruf_m", kategori: "Huruf & Vokal", label: "Huruf M", teks: "M... M seperti Matahari." },
+  // 3. GAME HURUF & EJAAN BAKU (21)
+  { id: "huruf_a", kategori: "Huruf & Ejaan", label: "PAUD/TK: Huruf A", teks: "A... A seperti Apel." },
+  { id: "huruf_i", kategori: "Huruf & Ejaan", label: "PAUD/TK: Huruf I", teks: "I... I seperti Ikan." },
+  { id: "huruf_u", kategori: "Huruf & Ejaan", label: "PAUD/TK: Huruf U", teks: "U... U seperti Ular." },
+  { id: "huruf_e", kategori: "Huruf & Ejaan", label: "PAUD/TK: Huruf E", teks: "E... E seperti Elang." },
+  { id: "huruf_o", kategori: "Huruf & Ejaan", label: "PAUD/TK: Huruf O", teks: "O... O seperti Obat." },
+  { id: "huruf_b", kategori: "Huruf & Ejaan", label: "TK/SD1: Huruf B", teks: "B... B seperti Bola." },
+  { id: "huruf_k", kategori: "Huruf & Ejaan", label: "TK/SD1: Huruf K", teks: "K... K seperti Kucing." },
+  { id: "huruf_m", kategori: "Huruf & Ejaan", label: "TK/SD1: Huruf M", teks: "M... M seperti Matahari." },
+  { id: "huruf_ng_bunga", kategori: "Huruf & Ejaan", label: "SD1-2: Bunyi NG (Bunga)", teks: "Bunyi sengau N G pada kata Bunga." },
+  { id: "huruf_ny_menyanyi", kategori: "Huruf & Ejaan", label: "SD1-2: Bunyi NY (Menyanyi)", teks: "Bunyi N Y pada kata Menyanyi." },
+  { id: "huruf_j_gajah", kategori: "Huruf & Ejaan", label: "SD1-2: Huruf J (Gajah)", teks: "Huruf J pada kata Gajah." },
+  { id: "huruf_r_jerapah", kategori: "Huruf & Ejaan", label: "SD1-2: Huruf R (Jerapah)", teks: "Huruf R pada kata Jerapah." },
+  { id: "huruf_k_kupukupu", kategori: "Huruf & Ejaan", label: "SD1-2: Kupu-kupu", teks: "Huruf K pada kata ulang Kupu-kupu." },
+  { id: "huruf_ng_pelangi", kategori: "Huruf & Ejaan", label: "SD1-2: Bunyi NG (Pelangi)", teks: "Bunyi N G pada kata Pelangi." },
+  { id: "ejaan_apotek", kategori: "Huruf & Ejaan", label: "SD3-6: Baku APOTEK", teks: "Lengkapi kata baku: A P O T E ... Apotek." },
+  { id: "ejaan_nasihat", kategori: "Huruf & Ejaan", label: "SD3-6: Baku NASIHAT", teks: "Lengkapi kata baku: N A ... I H A T. Nasihat." },
+  { id: "ejaan_izin", kategori: "Huruf & Ejaan", label: "SD3-6: Baku IZIN", teks: "Lengkapi kata baku: I ... I N. Izin." },
+  { id: "ejaan_aktif", kategori: "Huruf & Ejaan", label: "SD3-6: Baku AKTIF", teks: "Lengkapi kata baku: A K T I ... Aktif." },
+  { id: "ejaan_praktik", kategori: "Huruf & Ejaan", label: "SD3-6: Baku PRAKTIK", teks: "Lengkapi kata baku: P R A K T I ... Praktik." },
+  { id: "ejaan_jadwal", kategori: "Huruf & Ejaan", label: "SD3-6: Baku JADWAL", teks: "Lengkapi kata baku: J A ... W A L. Jadwal." },
+  { id: "ejaan_energi", kategori: "Huruf & Ejaan", label: "SD3-6: Baku ENERGI", teks: "Lengkapi kata baku: E N E R ... I. Energi." },
 
-  // Pabrik Suku Kata (8)
-  { id: "kata_baju", kategori: "Suku Kata", label: "Kata BAJU", teks: "Ba... ju... Baju!" },
-  { id: "kata_buku", kategori: "Suku Kata", label: "Kata BUKU", teks: "Bu... ku... Buku!" },
-  { id: "kata_bola", kategori: "Suku Kata", label: "Kata BOLA", teks: "Bo... la... Bola!" },
-  { id: "kata_mata", kategori: "Suku Kata", label: "Kata MATA", teks: "Ma... ta... Mata!" },
-  { id: "kata_roti", kategori: "Suku Kata", label: "Kata ROTI", teks: "Ro... ti... Roti!" },
-  { id: "kata_topi", kategori: "Suku Kata", label: "Kata TOPI", teks: "To... pi... Topi!" },
-  { id: "kata_sapi", kategori: "Suku Kata", label: "Kata SAPI", teks: "Sa... pi... Sapi!" },
-  { id: "kata_kuda", kategori: "Suku Kata", label: "Kata KUDA", teks: "Ku... da... Kuda!" }
+  // 4. GAME PABRIK SUKU KATA (20)
+  { id: "kata_baju", kategori: "Suku Kata", label: "PAUD/TK: BAJU", teks: "Ba... ju... Baju!" },
+  { id: "kata_buku", kategori: "Suku Kata", label: "PAUD/TK: BUKU", teks: "Bu... ku... Buku!" },
+  { id: "kata_bola", kategori: "Suku Kata", label: "PAUD/TK: BOLA", teks: "Bo... la... Bola!" },
+  { id: "kata_mata", kategori: "Suku Kata", label: "PAUD/TK: MATA", teks: "Ma... ta... Mata!" },
+  { id: "kata_roti", kategori: "Suku Kata", label: "PAUD/TK: ROTI", teks: "Ro... ti... Roti!" },
+  { id: "kata_topi", kategori: "Suku Kata", label: "TK/SD1: TOPI", teks: "To... pi... Topi!" },
+  { id: "kata_sapi", kategori: "Suku Kata", label: "TK/SD1: SAPI", teks: "Sa... pi... Sapi!" },
+  { id: "kata_kuda", kategori: "Suku Kata", label: "TK/SD1: KUDA", teks: "Ku... da... Kuda!" },
+  { id: "kata_sepeda", kategori: "Suku Kata", label: "SD1-2: SEPEDA", teks: "Se... pe... da... Sepeda!" },
+  { id: "kata_kelinci", kategori: "Suku Kata", label: "SD1-2: KELINCI", teks: "Ke... lin... ci... Kelinci!" },
+  { id: "kata_pelangi", kategori: "Suku Kata", label: "SD1-2: PELANGI", teks: "Pe... la... ngi... Pelangi!" },
+  { id: "kata_pisang", kategori: "Suku Kata", label: "SD1-2: PISANG", teks: "Pi... sang... Pisang!" },
+  { id: "kata_balon", kategori: "Suku Kata", label: "SD1-2: BALON", teks: "Ba... lon... Balon!" },
+  { id: "kata_belalang", kategori: "Suku Kata", label: "SD1-2: BELALANG", teks: "Be... la... lang... Belalang!" },
+  { id: "kata_fotosintesis", kategori: "Suku Kata", label: "SD3-6: FOTOSINTESIS", teks: "Fo... to... sin... te... sis... Fotosintesis!" },
+  { id: "kata_ekosistem", kategori: "Suku Kata", label: "SD3-6: EKOSISTEM", teks: "E... ko... sis... tem... Ekosistem!" },
+  { id: "kata_transportasi", kategori: "Suku Kata", label: "SD3-6: TRANSPORTASI", teks: "Trans... por... ta... si... Transportasi!" },
+  { id: "kata_perpustakaan", kategori: "Suku Kata", label: "SD3-6: PERPUSTAKAAN", teks: "Per... pus... ta... ka... an... Perpustakaan!" },
+  { id: "kata_kebersihan", kategori: "Suku Kata", label: "SD3-6: KEBERSIHAN", teks: "Ke... ber... sih... an... Kebersihan!" },
+  { id: "kata_lingkungan", kategori: "Suku Kata", label: "SD3-6: LINGKUNGAN", teks: "Ling... ku... ngan... Lingkungan!" },
+
+  // 5. GAME SAINS IPA (19)
+  { id: "ipa_ikan_badut", kategori: "Sains IPA", label: "PAUD/TK: Ikan Badut", teks: "Ikan Badut. Di manakah tempat hidupnya?" },
+  { id: "ipa_unta", kategori: "Sains IPA", label: "PAUD/TK: Unta", teks: "Unta. Di manakah tempat hidupnya?" },
+  { id: "ipa_penguin", kategori: "Sains IPA", label: "PAUD/TK: Penguin", teks: "Penguin. Di manakah tempat hidupnya?" },
+  { id: "ipa_monyet", kategori: "Sains IPA", label: "PAUD/TK: Monyet", teks: "Monyet. Apakah makanan kesukaannya?" },
+  { id: "ipa_kelinci", kategori: "Sains IPA", label: "PAUD/TK: Kelinci", teks: "Kelinci. Apakah makanan kesukaannya?" },
+  { id: "ipa_mata", kategori: "Sains IPA", label: "PAUD/TK: Panca Indera Mata", teks: "Panca indera mata. Apakah kegunaannya?" },
+  { id: "ipa_akar", kategori: "Sains IPA", label: "SD1-2: Akar Tumbuhan", teks: "Akar tumbuhan. Apakah fungsi utama akar?" },
+  { id: "ipa_karnivora", kategori: "Sains IPA", label: "SD1-2: Karnivora", teks: "Singa dan harimau. Hewan pemakan daging disebut apa?" },
+  { id: "ipa_herbivora", kategori: "Sains IPA", label: "SD1-2: Herbivora", teks: "Sapi dan kambing. Hewan pemakan tumbuhan disebut apa?" },
+  { id: "ipa_mencair", kategori: "Sains IPA", label: "SD1-2: Es Batu Dipanaskan", teks: "Es batu dipanaskan. Perubahan wujud padat menjadi apa?" },
+  { id: "ipa_amfibi", kategori: "Sains IPA", label: "SD1-2: Katak (Amfibi)", teks: "Katak. Hewan yang hidup di air dan darat disebut apa?" },
+  { id: "ipa_fotosintesis", kategori: "Sains IPA", label: "SD3-4: Fotosintesis", teks: "Tumbuhan hijau memasak makanan dibantu cahaya matahari disebut apa?" },
+  { id: "ipa_metamorfosis", kategori: "Sains IPA", label: "SD3-4: Metamorfosis", teks: "Kupu-kupu. Urutan metamorfosis setelah ulat adalah apa?" },
+  { id: "ipa_gravitasi", kategori: "Sains IPA", label: "SD3-4: Gaya Gravitasi", teks: "Buah jatuh ke tanah. Gaya yang menarik benda ke pusat bumi disebut apa?" },
+  { id: "ipa_mutualisme", kategori: "Sains IPA", label: "SD3-4: Mutualisme", teks: "Lebah dan bunga. Hubungan saling menguntungkan disebut apa?" },
+  { id: "ipa_alveolus", kategori: "Sains IPA", label: "SD5-6: Alveolus", teks: "Paru-paru manusia. Tempat pertukaran oksigen terjadi di mana?" },
+  { id: "ipa_jupiter", kategori: "Sains IPA", label: "SD5-6: Planet Jupiter", teks: "Tata surya. Planet terbesar di tata surya adalah?" },
+  { id: "ipa_paralel", kategori: "Sains IPA", label: "SD5-6: Rangkaian Paralel", teks: "Rangkaian listrik. Lampu di rumah dipasang secara apa?" },
+  { id: "ipa_kaktus", kategori: "Sains IPA", label: "SD5-6: Adaptasi Kaktus", teks: "Kaktus di gurun. Daun berbentuk duri berfungsi untuk apa?" },
+
+  // 6. GAME IPS & PROFESI (17)
+  { id: "ips_dokter", kategori: "IPS & Sosial", label: "PAUD/TK: Dokter", teks: "Mengobati orang sakit. Siapakah profesi ini?" },
+  { id: "ips_pemadam", kategori: "IPS & Sosial", label: "PAUD/TK: Pemadam", teks: "Memadamkan api kebakaran. Siapakah profesi ini?" },
+  { id: "ips_guru", kategori: "IPS & Sosial", label: "PAUD/TK: Guru", teks: "Mengajar siswa di sekolah. Siapakah profesi ini?" },
+  { id: "ips_petani", kategori: "IPS & Sosial", label: "PAUD/TK: Petani", teks: "Menanam padi di sawah. Siapakah profesi ini?" },
+  { id: "ips_pilot", kategori: "IPS & Sosial", label: "PAUD/TK: Pilot", teks: "Mengemudikan pesawat terbang. Siapakah profesi ini?" },
+  { id: "ips_sila1", kategori: "IPS & Sosial", label: "SD1-2: Bintang Emas", teks: "Lambang bintang emas. Simbol Pancasila sila ke berapa?" },
+  { id: "ips_sila3", kategori: "IPS & Sosial", label: "SD1-2: Pohon Beringin", teks: "Lambang pohon beringin. Simbol Pancasila sila ke berapa?" },
+  { id: "ips_timur", kategori: "IPS & Sosial", label: "SD1-2: Arah Matahari Terbit", teks: "Matahari terbit di sebelah mana?" },
+  { id: "ips_nelayan", kategori: "IPS & Sosial", label: "SD1-2: Pekerjaan Pantai", teks: "Pekerjaan di pesisir pantai. Penduduk pantai banyak bekerja sebagai apa?" },
+  { id: "ips_angklung", kategori: "IPS & Sosial", label: "SD3-4: Alat Musik Angklung", teks: "Alat musik angklung berasal dari provinsi mana?" },
+  { id: "ips_produksi", kategori: "IPS & Sosial", label: "SD3-4: Kegiatan Produksi", teks: "Kegiatan membuat barang dalam ekonomi disebut kegiatan apa?" },
+  { id: "ips_distribusi", kategori: "IPS & Sosial", label: "SD3-4: Kegiatan Distribusi", teks: "Menyalurkan barang ke toko dalam ekonomi disebut kegiatan apa?" },
+  { id: "ips_sda_terbarukan", kategori: "IPS & Sosial", label: "SD3-4: SDA Terbarukan", teks: "Sinar matahari dan angin termasuk sumber daya alam apa?" },
+  { id: "ips_proklamasi", kategori: "IPS & Sosial", label: "SD5-6: Proklamasi RI", teks: "Proklamasi kemerdekaan Republik Indonesia dibacakan pada tanggal berapa?" },
+  { id: "ips_geografis", kategori: "IPS & Sosial", label: "SD5-6: Letak Geografis", teks: "Letak geografis Indonesia terletak di antara Samudra Hindia dan samudra apa?" },
+  { id: "ips_asean", kategori: "IPS & Sosial", label: "SD5-6: Organisasi ASEAN", teks: "Kerja sama negara Asia Tenggara. Organisasi regionalnya bernama apa?" },
+  { id: "ips_singapura", kategori: "IPS & Sosial", label: "SD5-6: Ikon Merlion", teks: "Negara tetangga berikon Merlion. Nama negara tersebut adalah?" },
+
+  // 7. GAME BAHASA INGGRIS (21)
+  { id: "en_apple", kategori: "Bahasa Inggris", label: "PAUD/TK: Apel (Apple)", teks: "Apel. Pilih bahasa Inggrisnya!" },
+  { id: "en_cat", kategori: "Bahasa Inggris", label: "PAUD/TK: Kucing (Cat)", teks: "Kucing. Pilih bahasa Inggrisnya!" },
+  { id: "en_dog", kategori: "Bahasa Inggris", label: "PAUD/TK: Anjing (Dog)", teks: "Anjing. Pilih bahasa Inggrisnya!" },
+  { id: "en_sun", kategori: "Bahasa Inggris", label: "PAUD/TK: Matahari (Sun)", teks: "Matahari. Pilih bahasa Inggrisnya!" },
+  { id: "en_book", kategori: "Bahasa Inggris", label: "PAUD/TK: Buku (Book)", teks: "Buku. Pilih bahasa Inggrisnya!" },
+  { id: "en_car", kategori: "Bahasa Inggris", label: "PAUD/TK: Mobil (Car)", teks: "Mobil. Pilih bahasa Inggrisnya!" },
+  { id: "en_elephant", kategori: "Bahasa Inggris", label: "SD1-2: Elephant", teks: "What animal is this? Gajah." },
+  { id: "en_rainbow", kategori: "Bahasa Inggris", label: "SD1-2: Rainbow", teks: "What is this? Pelangi." },
+  { id: "en_school", kategori: "Bahasa Inggris", label: "SD1-2: School", teks: "Choose the right word. Sekolah." },
+  { id: "en_water", kategori: "Bahasa Inggris", label: "SD1-2: Water", teks: "Choose the right word. Air." },
+  { id: "en_pencil", kategori: "Bahasa Inggris", label: "SD1-2: Pencil", teks: "Choose the right word. Pensil." },
+  { id: "en_small", kategori: "Bahasa Inggris", label: "SD3-4: Opposite of Big", teks: "Opposite of big. Lawan kata dari big adalah?" },
+  { id: "en_cold", kategori: "Bahasa Inggris", label: "SD3-4: Opposite of Hot", teks: "Opposite of hot. Lawan kata dari hot adalah?" },
+  { id: "en_monday", kategori: "Bahasa Inggris", label: "SD3-4: Day After Sunday", teks: "Day after Sunday. Hari setelah Minggu adalah?" },
+  { id: "en_doctor", kategori: "Bahasa Inggris", label: "SD3-4: Hospital Profession", teks: "Works in a hospital. Profesi di rumah sakit?" },
+  { id: "en_good_morning", kategori: "Bahasa Inggris", label: "SD3-4: Morning Greeting", teks: "Greeting at seven A M. Sapaan di pagi hari?" },
+  { id: "en_goes", kategori: "Bahasa Inggris", label: "SD5-6: Simple Present (Goes)", teks: "She blank to school every day. Lengkapi kalimat Simple Present!" },
+  { id: "en_are", kategori: "Bahasa Inggris", label: "SD5-6: Present Continuous (Are)", teks: "They blank playing football now. Lengkapi kalimat Present Continuous!" },
+  { id: "en_clever", kategori: "Bahasa Inggris", label: "SD5-6: Synonym of Smart", teks: "Synonym of smart. Persamaan kata dari smart adalah?" },
+  { id: "en_mountain", kategori: "Bahasa Inggris", label: "SD5-6: Highest Landform", teks: "Highest landform. Bentuk daratan tertinggi adalah?" },
+  { id: "en_bought", kategori: "Bahasa Inggris", label: "SD5-6: Past Tense (Bought)", teks: "Yesterday, I blank a new book. Bentuk lampau dari buy adalah?" }
 ];
 
 let daftarItem = [];
-let keyPool = []; // { key, status: 'siap'|'aktif'|'limit'|'error', cooldown: 0, count: 0 }
+let keyPool = [];
 let rotasiIdx = 0;
-let audioLokal = {}; // id -> { bytes: Uint8Array, status: 'siap'|'proses'|'error', msg: '' }
-let githubShaMap = {}; // id -> sha string dari GitHub
+let audioLokal = {};
+let githubShaMap = {};
 let filterKategori = "Semua";
 let sedangJalan = false;
 let stopMassal = false;
@@ -441,9 +510,6 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// =========================================================
-// KONFIGURASI & MULTI GEMINI API KEY
-// =========================================================
 function muatKonfig() {
   document.getElementById("input-keys").value = localStorage.getItem("db_gemini_api_keys_v1") || "";
   document.getElementById("gh-token").value = localStorage.getItem("db_github_token_v1") || "";
@@ -542,9 +608,6 @@ async function ujiSemuaKey() {
   setStatus(`Tes selesai: ${valid} dari ${keyPool.length} key aktif.`);
 }
 
-// =========================================================
-// GITHUB REST API (CEK FOLDER & UPLOAD LANGSUNG)
-// =========================================================
 async function cekFileDiGithub() {
   const token = document.getElementById("gh-token").value.trim();
   const owner = document.getElementById("gh-owner").value.trim() || "gusres";
@@ -560,7 +623,7 @@ async function cekFileDiGithub() {
     if (res.status === 404) {
       githubShaMap = {};
       renderList();
-      setStatus("Folder audio/ belum ada di GitHub (akan otomatis dibuat saat upload pertama).");
+      setStatus("Folder audio/ belum ada di GitHub (otomatis dibuat saat upload pertama).");
       return;
     }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -570,8 +633,7 @@ async function cekFileDiGithub() {
     if (Array.isArray(files)) {
       files.forEach(f => {
         if (f.name && f.name.endsWith(".wav")) {
-          const id = f.name.replace(/\.wav$/, "");
-          githubShaMap[id] = f.sha;
+          githubShaMap[f.name.replace(/\.wav$/, "")] = f.sha;
         }
       });
     }
@@ -661,9 +723,6 @@ async function uploadSemuaLokalKeGithub() {
   setStatus(`✅ Selesai mengunggah ${siapUpload.length} file suara ke GitHub!`);
 }
 
-// =========================================================
-// DAFTAR ITEM SUARA & RENDER UI
-// =========================================================
 function muatDaftarItem() {
   let kustom = [];
   let teksEdit = {};
@@ -785,9 +844,6 @@ function setStatus(teks) {
   document.getElementById("status-teks").textContent = teks;
 }
 
-// =========================================================
-// GENERATOR GEMINI TTS + ROTASI BANYAK API KEY
-// =========================================================
 async function generateSatu(id) {
   if (!keyPool.length) {
     alert("Masukkan minimal 1 Gemini API Key di kotak atas!");
@@ -891,7 +947,7 @@ async function prosesMassal(timpaSemua, autoUpload) {
     : daftarItem.filter(x => !githubShaMap[x.id] && audioLokal[x.id]?.status !== "siap");
 
   if (!target.length) {
-    alert("Semua 29 file suara sudah tersedia! Gunakan 'Generate Ulang Semua' jika ingin menimpa ulang.");
+    alert("Semua 111 file suara sudah tersedia! Gunakan 'Generate Ulang Semua' jika ingin menimpa ulang.");
     return;
   }
 
@@ -956,9 +1012,6 @@ function simpanBlob(blob, nama) {
   setTimeout(() => URL.revokeObjectURL(url), 1200);
 }
 
-// =========================================================
-// KONVERTER WAV & ZIP MURNI TANPA LIBRARY LUAR
-// =========================================================
 function base64KeUint8(b64) {
   const bin = atob(b64);
   const arr = new Uint8Array(bin.length);
