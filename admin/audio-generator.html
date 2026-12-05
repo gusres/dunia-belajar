@@ -3,757 +3,1073 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pabrik Suara AI - Dunia Belajar</title>
-  <link rel="stylesheet" href="core/tema.css">
+  <title>Audio Generator - Dunia Belajar</title>
   <style>
-    body { padding: 12px 14px; }
-    .wadah { max-width: 960px; margin: 0 auto; padding-bottom: 40px; }
-    .header-pabrik { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-    .grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; margin-bottom: 12px; }
-    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    .label-kecil { display: block; font-weight: 900; font-size: 0.9rem; margin: 8px 0 4px; }
-    .input-box, .select-box, .textarea-box {
-      width: 100%; padding: 10px 12px; border-radius: 12px;
-      border: 2px solid #CBD5E1; font-size: 0.96rem; font-weight: 700;
-      background: #FFF; color: #1E293B; font-family: inherit;
+    :root {
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --success: #16A34A;
+      --warning: #D97706;
+      --danger: #DC2626;
+      --radius: 14px;
     }
-    .textarea-box { min-height: 92px; font-family: monospace; font-size: 0.86rem; resize: vertical; }
 
-    /* Status Chip Banyak API Key */
-    .wadah-chip-key { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .chip-key {
-      padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 900;
-      border: 2px solid #CBD5E1; background: #F8FAFC; color: #334155;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
     }
-    .chip-key.siap { border-color: #4CAF50; background: #E8F5E9; color: #1B5E20; }
-    .chip-key.aktif { border-color: #0288D1; background: #E1F5FE; color: #01579B; }
-    .chip-key.limit { border-color: #FFA000; background: #FFF8E1; color: #E65100; }
-    .chip-key.error { border-color: #E53935; background: #FFEBEE; color: #B71C1C; }
 
-    /* Bilah Aksi Massal & Progress */
-    .bar-aksi-massal { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-    .progress-luar { width: 100%; height: 14px; background: #CBD5E1; border-radius: 99px; overflow: hidden; margin: 8px 0; }
-    .progress-dalam { height: 100%; width: 0%; background: #4CAF50; transition: width 0.25s ease; }
+    .container { max-width: 980px; margin: 0 auto 40px; }
 
-    /* Filter Kategori */
-    .bar-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .btn-filter {
-      padding: 7px 12px; border-radius: 99px; border: 2px solid #CBD5E1;
-      background: var(--bg-kartu); color: var(--teks-utama); font-weight: 900;
-      font-size: 0.84rem; cursor: pointer;
+    /* Header */
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .btn-filter.aktif { background: var(--aksen-utama); border-color: var(--aksen-utama); color: #FFF; }
+    .topbar h1 { margin: 0; font-size: 1.18rem; font-weight: 800; }
+    .topbar p { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
 
-    /* Kartu Item Suara */
-    .item-suara {
-      background: var(--bg-kartu); border: 2px solid #CBD5E1; border-radius: 14px;
-      padding: 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px;
+    /* Grid Konfigurasi */
+    .grid-config {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
     }
-    .item-suara.sudah { border-color: #4CAF50; }
-    .baris-atas-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
-    .badge-file { font-family: monospace; background: #1E293B; color: #38BDF8; padding: 3px 9px; border-radius: 7px; font-size: 0.84rem; font-weight: 900; }
-    .badge-kat { background: var(--aksen-kedua); color: #FFF; padding: 3px 9px; border-radius: 7px; font-size: 0.78rem; font-weight: 900; }
-    .baris-bawah-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
-    .btn-mini { padding: 7px 12px; min-height: 38px; font-size: 0.86rem; border-radius: 10px; }
+    @media (max-width: 740px) { .grid-config { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 10px 0 4px;
+    }
+    label:first-of-type { margin-top: 0; }
+
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #F8FAFC;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 0.8fr; gap: 8px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--primary);
+      color: #FFF;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-outline { background: #FFF; color: var(--text); border-color: #CBD5E1; }
+    .btn-success { background: var(--success); }
+    .btn-warning { background: var(--warning); }
+    .btn-danger { background: var(--danger); }
+    .btn-dark { background: #1E293B; }
+
+    /* Chip Multi API Key */
+    .key-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .chip {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      color: #334155;
+    }
+    .chip.siap { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
+    .chip.aktif { background: #DBEAFE; border-color: #93C5FD; color: #1E40AF; }
+    .chip.limit { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
+    .chip.error { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
+
+    /* Toolbar Aksi Massal */
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--success);
+      transition: width 0.25s ease;
+    }
+    .status-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Filter Tabs */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid #CBD5E1;
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-btn.aktif { background: var(--text); color: #FFF; border-color: var(--text); }
+
+    /* Daftar Suara Rapi */
+    .list-suara { display: flex; flex-direction: column; gap: 8px; }
+    .item-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: grid;
+      grid-template-columns: 210px 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    @media (max-width: 780px) {
+      .item-row { grid-template-columns: 1fr; gap: 8px; }
+    }
+    .item-row.ada-gh { border-left: 4px solid var(--success); }
+    .item-row.siap-lokal { border-left: 4px solid var(--primary); }
+
+    .meta-file { display: flex; flex-direction: column; gap: 3px; }
+    .file-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .file-label { font-size: 0.8rem; font-weight: 700; color: var(--text); }
+    .badge-status {
+      display: inline-block;
+      width: fit-content;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #F1F5F9;
+      color: var(--muted);
+    }
+    .badge-status.gh { background: #DCFCE7; color: #166534; }
+    .badge-status.lokal { background: #DBEAFE; color: #1E40AF; }
+    .badge-status.err { background: #FEE2E2; color: #991B1B; }
+
+    .item-actions { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+    @media (max-width: 780px) { .item-actions { justify-content: flex-start; } }
   </style>
 </head>
 <body>
-<div class="wadah">
+<div class="container">
 
-  <!-- HEADER -->
-  <div class="kartu-tema header-pabrik">
+  <!-- TOPBAR -->
+  <div class="topbar">
     <div>
-      <div style="font-weight:900; font-size:1.28rem;">🎙️ Pabrik Suara Gemini TTS</div>
-      <div style="font-size:0.88rem; color:var(--teks-sekunder);">Generator 29 suara game otomatis dengan rotasi banyak Gemini API Key</div>
+      <h1>🎙️ Audio Generator (Gemini TTS &rarr; GitHub)</h1>
+      <p>Generate 29 aset suara game, unggah otomatis ke folder <code>audio/</code> GitHub, atau unduh ZIP.</p>
     </div>
-    <button class="tombol-anak btn-mini" style="background:#64748B;" onclick="window.location.href='./'">🏠 Kembali ke Beranda</button>
+    <button type="button" class="btn btn-outline" onclick="window.location.href='./'">&larr; Kembali ke Beranda</button>
   </div>
 
-  <!-- KONFIGURASI MULTI API KEY & SUARA -->
-  <div class="grid-2">
-    <!-- KIRI: PENGELOLA BANYAK GEMINI API KEY -->
-    <div class="kartu-tema">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <h3 style="margin:0; font-size:1.08rem;">🔑 Daftar Gemini API Key (<span id="jumlah-key">0</span>)</h3>
-        <button type="button" class="tombol-anak btn-mini" style="background:#0288D1;" onclick="ujiSemuaKey()">🧪 Tes Semua Key</button>
-      </div>
-      <p style="font-size:0.84rem; color:var(--teks-sekunder); margin:4px 0 6px;">
-        Tempelkan banyak API Key (1 baris = 1 key, atau pisahkan dengan koma). Sistem otomatis berpindah key jika terkena limit kuota.
-      </p>
-      <textarea id="input-api-keys" class="textarea-box" placeholder="AIzaSyA...&#10;AIzaSyB...&#10;AIzaSyC..." oninput="simpanDanParseKeys()"></textarea>
+  <!-- KONFIGURASI API & GITHUB -->
+  <div class="grid-config">
 
-      <div class="grid-2" style="margin-bottom:0; gap:8px;">
+    <!-- KOLOM KIRI: MULTI GEMINI API KEY -->
+    <div class="card">
+      <div class="card-title">
+        <span>🔑 Gemini API Keys (<span id="count-keys">0</span>)</span>
+        <button type="button" class="btn btn-sm btn-outline" onclick="ujiSemuaKey()">🧪 Tes Key</button>
+      </div>
+
+      <label for="input-keys">Daftar Gemini API Key (1 baris = 1 key, otomatis rotasi saat limit)</label>
+      <textarea id="input-keys" placeholder="AIzaSyA...&#10;AIzaSyB...&#10;AIzaSyC..." oninput="simpanKeys()"></textarea>
+      <div class="key-chips" id="wadah-chips"></div>
+
+      <div class="row-2" style="margin-top:10px;">
         <div>
-          <label class="label-kecil" for="mode-rotasi">Mode Pemakaian Key</label>
-          <select id="mode-rotasi" class="select-box" onchange="simpanPengaturan()">
-            <option value="round-robin">🔄 Rotasi Bergilir + Anti-Limit</option>
-            <option value="failover">➡️ Urut dari Key #1 (Failover)</option>
+          <label for="pilih-voice">Karakter Suara (Voice)</label>
+          <select id="pilih-voice" onchange="simpanKonfig()">
+            <option value="Aoede">Aoede (Ceria &amp; Ramah Anak)</option>
+            <option value="Kore">Kore (Lembut &amp; Jelas)</option>
+            <option value="Leda">Leda (Hangat &amp; Bercerita)</option>
+            <option value="Puck">Puck (Energik &amp; Lucu)</option>
+            <option value="Fenrir">Fenrir (Bersemangat)</option>
+            <option value="Zephyr">Zephyr (Tenang &amp; Sabar)</option>
           </select>
         </div>
         <div>
-          <label class="label-kecil" for="jeda-detik">Jeda Antar Suara</label>
-          <select id="jeda-detik" class="select-box" onchange="simpanPengaturan()">
+          <label for="pilih-model">Model Gemini TTS</label>
+          <select id="pilih-model" onchange="simpanKonfig()">
+            <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts</option>
+            <option value="gemini-2.5-pro-preview-tts">gemini-2.5-pro-preview-tts</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label for="mode-rotasi">Mode Rotasi Key</label>
+          <select id="mode-rotasi" onchange="simpanKonfig()">
+            <option value="round-robin">Bergilir + Auto-Switch 429</option>
+            <option value="failover">Urut dari Key #1</option>
+          </select>
+        </div>
+        <div>
+          <label for="jeda-ms">Jeda Antar Request</label>
+          <select id="jeda-ms" onchange="simpanKonfig()">
             <option value="600">0.6 detik (Banyak Key)</option>
             <option value="1500" selected>1.5 detik (Standar)</option>
             <option value="3000">3.0 detik (1–2 Key)</option>
-            <option value="5000">5.0 detik (Sangat Aman)</option>
           </select>
         </div>
       </div>
-
-      <div class="wadah-chip-key" id="wadah-chip-key"></div>
     </div>
 
-    <!-- KANAN: PENGATURAN KARAKTER SUARA GEMINI -->
-    <div class="kartu-tema">
-      <h3 style="margin:0 0 6px; font-size:1.08rem;">🎭 Karakter &amp; Gaya Suara</h3>
+    <!-- KOLOM KANAN: GITHUB REPOSITORY & UPLOAD -->
+    <div class="card">
+      <div class="card-title">
+        <span>🐙 Koneksi GitHub (Auto-Commit)</span>
+        <button type="button" class="btn btn-sm btn-outline" onclick="cekFileDiGithub()">🔍 Cek Folder audio/</button>
+      </div>
 
-      <label class="label-kecil" for="pilih-model">Model Gemini TTS</label>
-      <select id="pilih-model" class="select-box" onchange="simpanPengaturan()">
-        <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts (Cepat &amp; Ringan)</option>
-        <option value="gemini-2.5-pro-preview-tts">gemini-2.5-pro-preview-tts (Ekspresi Maksimal)</option>
-      </select>
+      <label for="gh-token">GitHub Personal Access Token (izin: Contents Read &amp; Write)</label>
+      <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxx atau github_pat_xxxx" oninput="simpanKonfig()">
 
-      <label class="label-kecil" for="pilih-voice">Karakter Pembicara (Voice)</label>
-      <select id="pilih-voice" class="select-box" onchange="simpanPengaturan()">
-        <option value="Aoede">Aoede — Ceria &amp; Ramah Anak (Perempuan)</option>
-        <option value="Kore">Kore — Lembut &amp; Jelas (Perempuan)</option>
-        <option value="Leda">Leda — Hangat &amp; Bercerita (Perempuan)</option>
-        <option value="Puck">Puck — Energik &amp; Lucu (Laki-laki)</option>
-        <option value="Fenrir">Fenrir — Bersemangat (Laki-laki)</option>
-        <option value="Zephyr">Zephyr — Tenang &amp; Sabar</option>
-      </select>
+      <div class="row-3">
+        <div>
+          <label for="gh-owner">Owner / Username</label>
+          <input type="text" id="gh-owner" value="gusres" oninput="simpanKonfig()">
+        </div>
+        <div>
+          <label for="gh-repo">Nama Repositori</label>
+          <input type="text" id="gh-repo" value="dunia-belajar" oninput="simpanKonfig()">
+        </div>
+        <div>
+          <label for="gh-branch">Branch</label>
+          <input type="text" id="gh-branch" value="main" oninput="simpanKonfig()">
+        </div>
+      </div>
 
-      <label class="label-kecil" for="gaya-bicara">Arahan Gaya Bicara (Prompt Tone)</label>
-      <input type="text" id="gaya-bicara" class="input-box" value="Ucapkan dengan nada ceria, ramah anak-anak Indonesia, artikulasi sangat jelas, dan tempo sedang:" onchange="simpanPengaturan()">
+      <label for="prompt-gaya">Instruksi Gaya Bicara AI</label>
+      <input type="text" id="prompt-gaya" value="Ucapkan dengan nada ceria, ramah anak-anak Indonesia, artikulasi jelas, dan tempo sedang:" oninput="simpanKonfig()">
+
+      <div style="margin-top:12px; padding:10px; background:#F8FAFC; border:1px solid var(--border); border-radius:10px; font-size:0.8rem; color:var(--muted);">
+        💡 Klik <strong>Cek Folder audio/</strong> untuk melihat file suara mana saja yang sudah ada di GitHub dan mana yang baru dari penambahan game.
+      </div>
     </div>
   </div>
 
-  <!-- PANEL AKSI MASSAL & UNDUH ZIP -->
-  <div class="kartu-tema" style="margin-bottom:12px;">
-    <div class="bar-aksi-massal">
-      <button type="button" class="tombol-anak btn-mini" id="btn-buat-semua" onclick="mulaiBuatMassal(false)">🚀 Buat Semua yang Belum Ada</button>
-      <button type="button" class="tombol-anak btn-mini" style="background:#7E57C2;" id="btn-ulang-semua" onclick="mulaiBuatMassal(true)">🔄 Buat Ulang Semua (29)</button>
-      <button type="button" class="tombol-anak btn-mini" style="background:#E53935; display:none;" id="btn-stop-massal" onclick="hentikanMassal()">⏹️ Hentikan</button>
-      <button type="button" class="tombol-anak btn-mini" style="background:#00897B;" onclick="unduhSemuaZip()">📦 Unduh Semua (.ZIP)</button>
+  <!-- TOOLBAR AKSI MASSAL -->
+  <div class="toolbar">
+    <div class="toolbar-actions">
+      <button type="button" class="btn" id="btn-gen-kurang" onclick="prosesMassal(false, false)">⚡ Generate yang Belum Ada</button>
+      <button type="button" class="btn btn-success" id="btn-gen-upload" onclick="prosesMassal(false, true)">🚀 Generate &amp; Upload ke GitHub</button>
+      <button type="button" class="btn btn-warning" id="btn-gen-ulang" onclick="prosesMassal(true, false)">🔄 Generate Ulang Semua</button>
+      <button type="button" class="btn btn-danger" id="btn-stop" style="display:none;" onclick="stopMassal = true">⏹️ Stop</button>
+      <button type="button" class="btn btn-dark" onclick="uploadSemuaLokalKeGithub()">☁️ Upload Hasil ke GitHub</button>
+      <button type="button" class="btn btn-outline" onclick="unduhSemuaZip()">📦 Unduh ZIP</button>
     </div>
 
-    <div style="display:flex; justify-content:space-between; font-size:0.88rem; font-weight:900;">
-      <span id="status-massal">Siap membuat suara. Simpan hasil ZIP lalu ekstrak ke folder <code>audio/</code> di GitHub.</span>
-      <span id="hitung-selesai">0 / 29 Siap</span>
-    </div>
-    <div class="progress-luar">
-      <div class="progress-dalam" id="bar-progress"></div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill"></div>
     </div>
 
-    <!-- TAMBAH ID SUARA BARU -->
-    <details style="margin-top:8px;">
-      <summary style="font-weight:900; font-size:0.9rem; cursor:pointer; color:var(--aksen-utama);">➕ Tambah ID Suara Game Baru (Kustom)</summary>
-      <div style="display:grid; grid-template-columns: 1fr 2fr auto; gap:8px; margin-top:8px;">
-        <input type="text" id="baru-id" class="input-box" placeholder="ID file (misal: kata_gajah)">
-        <input type="text" id="baru-teks" class="input-box" placeholder="Teks yang diucapkan AI...">
-        <button type="button" class="tombol-anak btn-mini" onclick="tambahItemSuaraKustom()">Tambah</button>
+    <div class="status-line">
+      <span id="status-teks">Siap digunakan.</span>
+      <span id="ringkasan-jumlah">0 / 29 Tersedia</span>
+    </div>
+
+    <!-- Tambah ID Kustom -->
+    <details style="margin-top:10px; border-top:1px solid var(--border); padding-top:8px;">
+      <summary style="cursor:pointer; font-weight:700; font-size:0.82rem; color:var(--primary);">➕ Tambah ID Suara Game Baru</summary>
+      <div style="display:grid; grid-template-columns: 180px 1fr auto; gap:8px; margin-top:8px;">
+        <input type="text" id="kustom-id" placeholder="id_file (contoh: kata_gajah)">
+        <input type="text" id="kustom-teks" placeholder="Teks yang akan diucapkan AI...">
+        <button type="button" class="btn btn-sm" onclick="tambahSuaraKustom()">Tambah</button>
       </div>
     </details>
   </div>
 
   <!-- FILTER KATEGORI -->
-  <div class="bar-filter" id="bar-filter"></div>
+  <div class="filter-bar" id="filter-bar"></div>
 
-  <!-- DAFTAR SELURUH ASET SUARA -->
-  <div id="daftar-suara"></div>
+  <!-- DAFTAR SUARA -->
+  <div class="list-suara" id="list-suara"></div>
 
 </div>
 
 <script>
 // =========================================================
-// DAFTAR LENGKAP 29 SUARA DARI SELURUH 7 GAME + SISTEM
+// DAFTAR LENGKAP 29 SUARA DARI SEMUA 7 GAME + SISTEM
 // =========================================================
-const BANK_SUARA_BAWAAN = [
-  // 1. SISTEM & UMPAN BALIK
-  { id: "pujian_1", kategori: "Sistem", label: "Pujian Jawaban Benar 1", teks: "Hebat sekali! Jawabanmu benar!" },
-  { id: "pujian_2", kategori: "Sistem", label: "Pujian Jawaban Benar 2", teks: "Pintar! Kamu luar biasa!" },
-  { id: "pujian_3", kategori: "Sistem", label: "Pujian Jawaban Benar 3", teks: "Mantap! Terus semangat ya!" },
-  { id: "koreksi_1", kategori: "Sistem", label: "Penyemangat Salah 1", teks: "Ups, belum tepat. Coba perhatikan lagi pelan-pelan ya!" },
-  { id: "koreksi_2", kategori: "Sistem", label: "Penyemangat Salah 2", teks: "Hampir benar! Ayo coba sekali lagi!" },
-  { id: "selesai_stage", kategori: "Sistem", label: "Ucapan Tamat Stage", teks: "Selamat! Kamu sudah menyelesaikan permainan ini dengan hebat!" },
+const DAFTAR_SUARA_INTI = [
+  // Sistem & Feedback (6)
+  { id: "pujian_1", kategori: "Sistem", label: "Pujian Benar 1", teks: "Hebat sekali! Jawabanmu benar!" },
+  { id: "pujian_2", kategori: "Sistem", label: "Pujian Benar 2", teks: "Pintar! Kamu luar biasa!" },
+  { id: "pujian_3", kategori: "Sistem", label: "Pujian Benar 3", teks: "Mantap! Terus semangat ya!" },
+  { id: "koreksi_1", kategori: "Sistem", label: "Koreksi Salah 1", teks: "Ups, belum tepat. Coba perhatikan lagi pelan-pelan ya!" },
+  { id: "koreksi_2", kategori: "Sistem", label: "Koreksi Salah 2", teks: "Hampir benar! Ayo coba sekali lagi!" },
+  { id: "selesai_stage", kategori: "Sistem", label: "Selesai Stage", teks: "Selamat! Kamu sudah menyelesaikan permainan ini dengan hebat!" },
 
-  // 2. INSTRUKSI PEMBUKA 7 GAME
-  { id: "ins_mtk_hitung_buah", kategori: "Instruksi Game", label: "Game 1: Hitung Buah Segar", teks: "Hitung jumlah buahnya, lalu sentuh angka yang benar!" },
-  { id: "ins_mtk_balap_hitung", kategori: "Instruksi Game", label: "Game 2: Balap Lari Angka", teks: "Geser karakter ke jalur jawaban berhitung yang benar!" },
-  { id: "ins_bindo_huruf_vokal", kategori: "Instruksi Game", label: "Game 3: Tebak Huruf & Suara", teks: "Dengarkan bunyi hurufnya, lalu pilih balok huruf yang benar!" },
-  { id: "ins_bindo_suku_kata", kategori: "Instruksi Game", label: "Game 4: Pabrik Suku Kata", teks: "Gabungkan balok suku kata menjadi nama benda yang utuh!" },
-  { id: "ins_ipa_habitat", kategori: "Instruksi Game", label: "Game 5: Sains & Habitat Hewan", teks: "Perhatikan gambar hewannya, lalu pilih tempat hidup atau makanannya yang tepat!" },
-  { id: "ins_ips_profesi", kategori: "Instruksi Game", label: "Game 6: IPS & Tebak Profesi", teks: "Lihat petunjuk alat atau tugasnya, lalu pilih profesi yang sesuai!" },
-  { id: "ins_bing_kosakata", kategori: "Instruksi Game", label: "Game 7: English Picture Match", teks: "Lihat gambarnya, lalu pilih kata bahasa Inggris yang benar!" },
+  // Instruksi Pembuka 7 Game (7)
+  { id: "ins_mtk_hitung_buah", kategori: "Instruksi Game", label: "Game 1: Hitung Buah", teks: "Hitung jumlah buahnya, lalu sentuh angka yang benar!" },
+  { id: "ins_mtk_balap_hitung", kategori: "Instruksi Game", label: "Game 2: Balap Hitung", teks: "Geser karakter ke jalur jawaban berhitung yang benar!" },
+  { id: "ins_bindo_huruf_vokal", kategori: "Instruksi Game", label: "Game 3: Tebak Huruf", teks: "Dengarkan bunyi hurufnya, lalu pilih balok huruf yang benar!" },
+  { id: "ins_bindo_suku_kata", kategori: "Instruksi Game", label: "Game 4: Suku Kata", teks: "Gabungkan balok suku kata menjadi nama benda yang utuh!" },
+  { id: "ins_ipa_habitat", kategori: "Instruksi Game", label: "Game 5: Sains IPA", teks: "Perhatikan gambar hewannya, lalu pilih tempat hidup atau makanannya yang tepat!" },
+  { id: "ins_ips_profesi", kategori: "Instruksi Game", label: "Game 6: IPS Profesi", teks: "Lihat petunjuk alat atau tugasnya, lalu pilih profesi yang sesuai!" },
+  { id: "ins_bing_kosakata", kategori: "Instruksi Game", label: "Game 7: English Match", teks: "Lihat gambarnya, lalu pilih kata bahasa Inggris yang benar!" },
 
-  // 3. GAME TEBAK HURUF & VOKAL
-  { id: "huruf_a", kategori: "Huruf & Vokal", label: "Huruf Vokal A", teks: "A... A seperti Apel." },
-  { id: "huruf_i", kategori: "Huruf & Vokal", label: "Huruf Vokal I", teks: "I... I seperti Ikan." },
-  { id: "huruf_u", kategori: "Huruf & Vokal", label: "Huruf Vokal U", teks: "U... U seperti Ular." },
-  { id: "huruf_e", kategori: "Huruf & Vokal", label: "Huruf Vokal E", teks: "E... E seperti Elang." },
-  { id: "huruf_o", kategori: "Huruf & Vokal", label: "Huruf Vokal O", teks: "O... O seperti Obat." },
-  { id: "huruf_b", kategori: "Huruf & Vokal", label: "Huruf Konsonan B", teks: "B... B seperti Bola." },
-  { id: "huruf_k", kategori: "Huruf & Vokal", label: "Huruf Konsonan K", teks: "K... K seperti Kucing." },
-  { id: "huruf_m", kategori: "Huruf & Vokal", label: "Huruf Konsonan M", teks: "M... M seperti Matahari." },
+  // Huruf & Vokal (8)
+  { id: "huruf_a", kategori: "Huruf & Vokal", label: "Huruf A", teks: "A... A seperti Apel." },
+  { id: "huruf_i", kategori: "Huruf & Vokal", label: "Huruf I", teks: "I... I seperti Ikan." },
+  { id: "huruf_u", kategori: "Huruf & Vokal", label: "Huruf U", teks: "U... U seperti Ular." },
+  { id: "huruf_e", kategori: "Huruf & Vokal", label: "Huruf E", teks: "E... E seperti Elang." },
+  { id: "huruf_o", kategori: "Huruf & Vokal", label: "Huruf O", teks: "O... O seperti Obat." },
+  { id: "huruf_b", kategori: "Huruf & Vokal", label: "Huruf B", teks: "B... B seperti Bola." },
+  { id: "huruf_k", kategori: "Huruf & Vokal", label: "Huruf K", teks: "K... K seperti Kucing." },
+  { id: "huruf_m", kategori: "Huruf & Vokal", label: "Huruf M", teks: "M... M seperti Matahari." },
 
-  // 4. GAME PABRIK SUKU KATA
-  { id: "kata_baju", kategori: "Suku Kata", label: "Kata: BAJU", teks: "Ba... ju... Baju!" },
-  { id: "kata_buku", kategori: "Suku Kata", label: "Kata: BUKU", teks: "Bu... ku... Buku!" },
-  { id: "kata_bola", kategori: "Suku Kata", label: "Kata: BOLA", teks: "Bo... la... Bola!" },
-  { id: "kata_mata", kategori: "Suku Kata", label: "Kata: MATA", teks: "Ma... ta... Mata!" },
-  { id: "kata_roti", kategori: "Suku Kata", label: "Kata: ROTI", teks: "Ro... ti... Roti!" },
-  { id: "kata_topi", kategori: "Suku Kata", label: "Kata: TOPI", teks: "To... pi... Topi!" },
-  { id: "kata_sapi", kategori: "Suku Kata", label: "Kata: SAPI", teks: "Sa... pi... Sapi!" },
-  { id: "kata_kuda", kategori: "Suku Kata", label: "Kata: KUDA", teks: "Ku... da... Kuda!" }
+  // Pabrik Suku Kata (8)
+  { id: "kata_baju", kategori: "Suku Kata", label: "Kata BAJU", teks: "Ba... ju... Baju!" },
+  { id: "kata_buku", kategori: "Suku Kata", label: "Kata BUKU", teks: "Bu... ku... Buku!" },
+  { id: "kata_bola", kategori: "Suku Kata", label: "Kata BOLA", teks: "Bo... la... Bola!" },
+  { id: "kata_mata", kategori: "Suku Kata", label: "Kata MATA", teks: "Ma... ta... Mata!" },
+  { id: "kata_roti", kategori: "Suku Kata", label: "Kata ROTI", teks: "Ro... ti... Roti!" },
+  { id: "kata_topi", kategori: "Suku Kata", label: "Kata TOPI", teks: "To... pi... Topi!" },
+  { id: "kata_sapi", kategori: "Suku Kata", label: "Kata SAPI", teks: "Sa... pi... Sapi!" },
+  { id: "kata_kuda", kategori: "Suku Kata", label: "Kata KUDA", teks: "Ku... da... Kuda!" }
 ];
 
-let daftarItemSuara = [];
-let hasilAudioMap = {}; // id -> { bytes: Uint8Array, ext: 'wav', status: 'siap'|'proses'|'error', pesan: '' }
-let daftarKeyPool = []; // { key, status: 'siap'|'aktif'|'limit'|'error', cooldownSampai: 0, dipakai: 0 }
-let indeksRotasi = 0;
-let filterAktif = "Semua";
-let sedangMassal = false;
-let stopDiminta = false;
+let daftarItem = [];
+let keyPool = []; // { key, status: 'siap'|'aktif'|'limit'|'error', cooldown: 0, count: 0 }
+let rotasiIdx = 0;
+let audioLokal = {}; // id -> { bytes: Uint8Array, status: 'siap'|'proses'|'error', msg: '' }
+let githubShaMap = {}; // id -> sha string dari GitHub
+let filterKategori = "Semua";
+let sedangJalan = false;
+let stopMassal = false;
 
 window.addEventListener("DOMContentLoaded", () => {
-  muatPengaturan();
-  muatDaftarSuara();
+  muatKonfig();
+  muatDaftarItem();
   renderFilter();
-  renderDaftarSuara();
+  renderList();
+  if (document.getElementById("gh-token").value.trim()) {
+    cekFileDiGithub();
+  }
 });
 
-function muatPengaturan() {
-  const keysTersimpan = localStorage.getItem("db_gemini_api_keys_v1") || "";
-  document.getElementById("input-api-keys").value = keysTersimpan;
+// =========================================================
+// KONFIGURASI & MULTI GEMINI API KEY
+// =========================================================
+function muatKonfig() {
+  document.getElementById("input-keys").value = localStorage.getItem("db_gemini_api_keys_v1") || "";
+  document.getElementById("gh-token").value = localStorage.getItem("db_github_token_v1") || "";
 
   try {
-    const cfg = JSON.parse(localStorage.getItem("db_pabrik_suara_cfg_v1") || "{}");
-    if (cfg.modeRotasi) document.getElementById("mode-rotasi").value = cfg.modeRotasi;
-    if (cfg.jedaDetik) document.getElementById("jeda-detik").value = cfg.jedaDetik;
-    if (cfg.model) document.getElementById("pilih-model").value = cfg.model;
-    if (cfg.voice) document.getElementById("pilih-voice").value = cfg.voice;
-    if (cfg.gaya) document.getElementById("gaya-bicara").value = cfg.gaya;
+    const c = JSON.parse(localStorage.getItem("db_audio_gen_cfg_v2") || "{}");
+    if (c.voice) document.getElementById("pilih-voice").value = c.voice;
+    if (c.model) document.getElementById("pilih-model").value = c.model;
+    if (c.rotasi) document.getElementById("mode-rotasi").value = c.rotasi;
+    if (c.jeda) document.getElementById("jeda-ms").value = c.jeda;
+    if (c.owner) document.getElementById("gh-owner").value = c.owner;
+    if (c.repo) document.getElementById("gh-repo").value = c.repo;
+    if (c.branch) document.getElementById("gh-branch").value = c.branch;
+    if (c.gaya) document.getElementById("prompt-gaya").value = c.gaya;
   } catch (e) {}
 
-  simpanDanParseKeys();
+  simpanKeys();
 }
 
-function simpanPengaturan() {
-  localStorage.setItem("db_pabrik_suara_cfg_v1", JSON.stringify({
-    modeRotasi: document.getElementById("mode-rotasi").value,
-    jedaDetik: document.getElementById("jeda-detik").value,
-    model: document.getElementById("pilih-model").value,
+function simpanKonfig() {
+  localStorage.setItem("db_github_token_v1", document.getElementById("gh-token").value.trim());
+  localStorage.setItem("db_audio_gen_cfg_v2", JSON.stringify({
     voice: document.getElementById("pilih-voice").value,
-    gaya: document.getElementById("gaya-bicara").value
+    model: document.getElementById("pilih-model").value,
+    rotasi: document.getElementById("mode-rotasi").value,
+    jeda: document.getElementById("jeda-ms").value,
+    owner: document.getElementById("gh-owner").value.trim(),
+    repo: document.getElementById("gh-repo").value.trim(),
+    branch: document.getElementById("gh-branch").value.trim(),
+    gaya: document.getElementById("prompt-gaya").value
   }));
 }
 
-function simpanDanParseKeys() {
-  const mentah = document.getElementById("input-api-keys").value;
-  localStorage.setItem("db_gemini_api_keys_v1", mentah);
+function simpanKeys() {
+  const raw = document.getElementById("input-keys").value;
+  localStorage.setItem("db_gemini_api_keys_v1", raw);
 
-  const potongan = mentah.split(/[\n,;\s]+/).map(s => s.trim()).filter(s => s.length >= 20);
-  const unik = Array.from(new Set(potongan));
+  const list = Array.from(new Set(
+    raw.split(/[\n,;\s]+/).map(s => s.trim()).filter(s => s.length >= 20)
+  ));
+  const lama = new Map(keyPool.map(k => [k.key, k]));
+  keyPool = list.map(k => lama.get(k) || { key: k, status: "siap", cooldown: 0, count: 0 });
 
-  const petaLama = new Map(daftarKeyPool.map(k => [k.key, k]));
-  daftarKeyPool = unik.map(k => petaLama.get(k) || {
-    key: k,
-    status: "siap",
-    cooldownSampai: 0,
-    dipakai: 0
-  });
-
-  document.getElementById("jumlah-key").textContent = daftarKeyPool.length;
-  renderChipKeys();
+  document.getElementById("count-keys").textContent = keyPool.length;
+  renderChips();
 }
 
-function renderChipKeys() {
-  const wadah = document.getElementById("wadah-chip-key");
-  if (!daftarKeyPool.length) {
-    wadah.innerHTML = `<span class="chip-key error">⚠️ Belum ada API Key dimasukkan</span>`;
+function renderChips() {
+  const box = document.getElementById("wadah-chips");
+  if (!keyPool.length) {
+    box.innerHTML = `<span class="chip error">Belum ada API Key</span>`;
     return;
   }
-  const sekarang = Date.now();
-  wadah.innerHTML = daftarKeyPool.map((item, idx) => {
-    if (item.status === "limit" && sekarang >= item.cooldownSampai) {
-      item.status = "siap";
-    }
-    const labelMask = `Key #${idx + 1} (…${item.key.slice(-4)})`;
-    const ikonMap = { siap: "🟢", aktif: "🔵", limit: "🟡 Limit", error: "🔴 Invalid" };
-    return `<span class="chip-key ${item.status}">${ikonMap[item.status] || "🟢"} ${labelMask} • ${item.dipakai}x</span>`;
+  const now = Date.now();
+  box.innerHTML = keyPool.map((k, i) => {
+    if (k.status === "limit" && now >= k.cooldown) k.status = "siap";
+    const ikon = { siap: "🟢", aktif: "🔵", limit: "🟡 Limit", error: "🔴 Invalid" }[k.status] || "🟢";
+    return `<span class="chip ${k.status}">${ikon} Key #${i + 1} (…${k.key.slice(-4)}) • ${k.count}x</span>`;
   }).join("");
 }
 
-function ambilKeyBerikutnya() {
-  if (!daftarKeyPool.length) return null;
-  const sekarang = Date.now();
+function ambilKeyAktif() {
+  if (!keyPool.length) return null;
+  const now = Date.now();
+  keyPool.forEach(k => { if (k.status === "limit" && now >= k.cooldown) k.status = "siap"; });
 
-  // Pulihkan key yang masa cooldown 429-nya sudah habis
-  daftarKeyPool.forEach(k => {
-    if (k.status === "limit" && sekarang >= k.cooldownSampai) k.status = "siap";
-  });
-
-  const tersedia = daftarKeyPool.filter(k => k.status === "siap" || k.status === "aktif");
-  if (!tersedia.length) return null;
+  const siap = keyPool.filter(k => k.status === "siap" || k.status === "aktif");
+  if (!siap.length) return null;
 
   const mode = document.getElementById("mode-rotasi").value;
-  let terpilih;
-  if (mode === "round-robin") {
-    terpilih = tersedia[indeksRotasi % tersedia.length];
-    indeksRotasi++;
-  } else {
-    terpilih = tersedia[0];
-  }
+  const dipilih = mode === "round-robin" ? siap[rotasiIdx++ % siap.length] : siap[0];
 
-  daftarKeyPool.forEach(k => { if (k.status === "aktif") k.status = "siap"; });
-  terpilih.status = "aktif";
-  renderChipKeys();
-  return terpilih;
+  keyPool.forEach(k => { if (k.status === "aktif") k.status = "siap"; });
+  dipilih.status = "aktif";
+  renderChips();
+  return dipilih;
 }
 
 async function ujiSemuaKey() {
-  if (!daftarKeyPool.length) return alert("Masukkan minimal 1 Gemini API Key terlebih dahulu!");
-  document.getElementById("status-massal").textContent = "🧪 Menguji validitas semua API Key...";
-  for (let i = 0; i < daftarKeyPool.length; i++) {
-    const k = daftarKeyPool[i];
+  if (!keyPool.length) return alert("Masukkan minimal 1 Gemini API Key terlebih dahulu!");
+  setStatus("Menguji semua Gemini API Key...");
+  for (const k of keyPool) {
     k.status = "aktif";
-    renderChipKeys();
+    renderChips();
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k.key)}`);
-      if (res.ok) {
-        k.status = "siap";
-      } else if (res.status === 429) {
-        k.status = "limit";
-        k.cooldownSampai = Date.now() + 60000;
-      } else {
-        k.status = "error";
-      }
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(k.key)}`);
+      if (r.ok) k.status = "siap";
+      else if (r.status === 429) { k.status = "limit"; k.cooldown = Date.now() + 60000; }
+      else k.status = "error";
     } catch (e) {
       k.status = "error";
     }
-    renderChipKeys();
+    renderChips();
   }
-  const siapCount = daftarKeyPool.filter(k => k.status === "siap").length;
-  document.getElementById("status-massal").textContent = `✅ Pengujian selesai: ${siapCount} dari ${daftarKeyPool.length} API Key siap digunakan.`;
+  const valid = keyPool.filter(k => k.status === "siap").length;
+  setStatus(`Tes selesai: ${valid} dari ${keyPool.length} key aktif.`);
 }
 
-function muatDaftarSuara() {
+// =========================================================
+// GITHUB REST API (CEK FOLDER & UPLOAD LANGSUNG)
+// =========================================================
+async function cekFileDiGithub() {
+  const token = document.getElementById("gh-token").value.trim();
+  const owner = document.getElementById("gh-owner").value.trim() || "gusres";
+  const repo = document.getElementById("gh-repo").value.trim() || "dunia-belajar";
+  const branch = document.getElementById("gh-branch").value.trim() || "main";
+
+  setStatus("Memeriksa isi folder audio/ di GitHub...");
+  const headers = { "Accept": "application/vnd.github+json" };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/audio?ref=${encodeURIComponent(branch)}`, { headers });
+    if (res.status === 404) {
+      githubShaMap = {};
+      renderList();
+      setStatus("Folder audio/ belum ada di GitHub (akan otomatis dibuat saat upload pertama).");
+      return;
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const files = await res.json();
+    githubShaMap = {};
+    if (Array.isArray(files)) {
+      files.forEach(f => {
+        if (f.name && f.name.endsWith(".wav")) {
+          const id = f.name.replace(/\.wav$/, "");
+          githubShaMap[id] = f.sha;
+        }
+      });
+    }
+    renderList();
+    const jmlAda = daftarItem.filter(x => githubShaMap[x.id]).length;
+    setStatus(`Sinkron GitHub selesai: ${jmlAda} dari ${daftarItem.length} file sudah ada di folder audio/.`);
+  } catch (err) {
+    setStatus(`Gagal memeriksa GitHub: ${err.message}`);
+  }
+}
+
+async function uploadKeGithub(id) {
+  const lokal = audioLokal[id];
+  if (!lokal || lokal.status !== "siap") {
+    alert("Generate suara ini terlebih dahulu sebelum mengunggah ke GitHub!");
+    return false;
+  }
+
+  const token = document.getElementById("gh-token").value.trim();
+  if (!token) {
+    alert("Masukkan GitHub Personal Access Token terlebih dahulu!");
+    return false;
+  }
+
+  const owner = document.getElementById("gh-owner").value.trim() || "gusres";
+  const repo = document.getElementById("gh-repo").value.trim() || "dunia-belajar";
+  const branch = document.getElementById("gh-branch").value.trim() || "main";
+  const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/audio/${id}.wav`;
+
+  setStatus(`Mengunggah audio/${id}.wav ke GitHub...`);
+
+  try {
+    let sha = githubShaMap[id] || "";
+    if (!sha) {
+      const cek = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, {
+        headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }
+      });
+      if (cek.ok) {
+        const info = await cek.json();
+        sha = info.sha || "";
+      }
+    }
+
+    const body = {
+      message: `Tambah/perbarui suara audio/${id}.wav`,
+      content: uint8KeBase64(lokal.bytes),
+      branch
+    };
+    if (sha) body.sha = sha;
+
+    const putRes = await fetch(apiUrl, {
+      method: "PUT",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+
+    if (!putRes.ok) {
+      const errData = await putRes.json().catch(() => ({}));
+      throw new Error(errData.message || `HTTP ${putRes.status}`);
+    }
+
+    const hasil = await putRes.json();
+    githubShaMap[id] = hasil?.content?.sha || "uploaded";
+    renderList();
+    setStatus(`✅ Berhasil upload audio/${id}.wav ke GitHub!`);
+    return true;
+  } catch (err) {
+    setStatus(`❌ Gagal upload ${id}.wav: ${err.message}`);
+    return false;
+  }
+}
+
+async function uploadSemuaLokalKeGithub() {
+  const siapUpload = daftarItem.filter(x => audioLokal[x.id]?.status === "siap");
+  if (!siapUpload.length) return alert("Belum ada suara baru yang di-generate di sesi ini!");
+  const token = document.getElementById("gh-token").value.trim();
+  if (!token) return alert("Masukkan GitHub Token terlebih dahulu!");
+
+  for (let i = 0; i < siapUpload.length; i++) {
+    setStatus(`Mengunggah (${i + 1}/${siapUpload.length}): audio/${siapUpload[i].id}.wav ...`);
+    await uploadKeGithub(siapUpload[i].id);
+  }
+  setStatus(`✅ Selesai mengunggah ${siapUpload.length} file suara ke GitHub!`);
+}
+
+// =========================================================
+// DAFTAR ITEM SUARA & RENDER UI
+// =========================================================
+function muatDaftarItem() {
   let kustom = [];
-  try {
-    kustom = JSON.parse(localStorage.getItem("db_pabrik_suara_kustom_v1") || "[]");
-  } catch (e) {}
+  let teksEdit = {};
+  try { kustom = JSON.parse(localStorage.getItem("db_audio_kustom_list_v1") || "[]"); } catch (e) {}
+  try { teksEdit = JSON.parse(localStorage.getItem("db_audio_teks_edit_v1") || "{}"); } catch (e) {}
 
-  let teksEditan = {};
-  try {
-    teksEditan = JSON.parse(localStorage.getItem("db_pabrik_suara_teks_v1") || "{}");
-  } catch (e) {}
-
-  daftarItemSuara = [...BANK_SUARA_BAWAAN, ...kustom].map(item => ({
+  daftarItem = [...DAFTAR_SUARA_INTI, ...kustom].map(item => ({
     ...item,
-    teks: teksEditan[item.id] || item.teks
+    teks: teksEdit[item.id] || item.teks
   }));
 }
 
-function ubahTeksItem(id, nilaiBaru) {
-  const item = daftarItemSuara.find(x => x.id === id);
-  if (item) item.teks = nilaiBaru;
-  let teksEditan = {};
-  try { teksEditan = JSON.parse(localStorage.getItem("db_pabrik_suara_teks_v1") || "{}"); } catch (e) {}
-  teksEditan[id] = nilaiBaru;
-  localStorage.setItem("db_pabrik_suara_teks_v1", JSON.stringify(teksEditan));
+function editTeks(id, val) {
+  const item = daftarItem.find(x => x.id === id);
+  if (item) item.teks = val;
+  let teksEdit = {};
+  try { teksEdit = JSON.parse(localStorage.getItem("db_audio_teks_edit_v1") || "{}"); } catch (e) {}
+  teksEdit[id] = val;
+  localStorage.setItem("db_audio_teks_edit_v1", JSON.stringify(teksEdit));
 }
 
-function tambahItemSuaraKustom() {
-  const rawId = document.getElementById("baru-id").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_");
-  const teks = document.getElementById("baru-teks").value.trim();
-  if (!rawId || !teks) return alert("Isi ID file dan teks ucapan terlebih dahulu!");
-  if (daftarItemSuara.some(x => x.id === rawId)) return alert("ID file tersebut sudah ada di daftar!");
+function tambahSuaraKustom() {
+  const id = document.getElementById("kustom-id").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_");
+  const teks = document.getElementById("kustom-teks").value.trim();
+  if (!id || !teks) return alert("Isi ID file dan teks ucapan!");
+  if (daftarItem.some(x => x.id === id)) return alert("ID file sudah ada!");
 
   let kustom = [];
-  try { kustom = JSON.parse(localStorage.getItem("db_pabrik_suara_kustom_v1") || "[]"); } catch (e) {}
-  kustom.push({ id: rawId, kategori: "Kustom", label: `Suara Kustom: ${rawId}`, teks });
-  localStorage.setItem("db_pabrik_suara_kustom_v1", JSON.stringify(kustom));
+  try { kustom = JSON.parse(localStorage.getItem("db_audio_kustom_list_v1") || "[]"); } catch (e) {}
+  kustom.push({ id, kategori: "Kustom", label: `Kustom: ${id}`, teks });
+  localStorage.setItem("db_audio_kustom_list_v1", JSON.stringify(kustom));
 
-  document.getElementById("baru-id").value = "";
-  document.getElementById("baru-teks").value = "";
-  muatDaftarSuara();
+  document.getElementById("kustom-id").value = "";
+  document.getElementById("kustom-teks").value = "";
+  muatDaftarItem();
   renderFilter();
-  renderDaftarSuara();
+  renderList();
 }
 
 function renderFilter() {
-  const kategoriList = ["Semua", ...Array.from(new Set(daftarItemSuara.map(x => x.kategori)))];
-  document.getElementById("bar-filter").innerHTML = kategoriList.map(kat => {
-    const jml = kat === "Semua" ? daftarItemSuara.length : daftarItemSuara.filter(x => x.kategori === kat).length;
-    return `<button type="button" class="btn-filter ${filterAktif === kat ? "aktif" : ""}" onclick="setFilter('${kat}')">${kat} (${jml})</button>`;
+  const kats = ["Semua", "Belum Ada di GitHub", ...Array.from(new Set(daftarItem.map(x => x.kategori)))];
+  document.getElementById("filter-bar").innerHTML = kats.map(k => {
+    let count = daftarItem.length;
+    if (k === "Belum Ada di GitHub") count = daftarItem.filter(x => !githubShaMap[x.id]).length;
+    else if (k !== "Semua") count = daftarItem.filter(x => x.kategori === k).length;
+    return `<button type="button" class="filter-btn ${filterKategori === k ? "aktif" : ""}" onclick="pilihFilter('${k}')">${k} (${count})</button>`;
   }).join("");
 }
 
-function setFilter(kat) {
-  filterAktif = kat;
+function pilihFilter(k) {
+  filterKategori = k;
   renderFilter();
-  renderDaftarSuara();
+  renderList();
 }
 
-function renderDaftarSuara() {
-  const listTampil = filterAktif === "Semua"
-    ? daftarItemSuara
-    : daftarItemSuara.filter(x => x.kategori === filterAktif);
+function renderList() {
+  renderFilter();
 
-  const totalSiap = daftarItemSuara.filter(x => hasilAudioMap[x.id]?.status === "siap").length;
-  document.getElementById("hitung-selesai").textContent = `${totalSiap} / ${daftarItemSuara.length} Siap`;
-  document.getElementById("bar-progress").style.width = `${Math.round((totalSiap / daftarItemSuara.length) * 100)}%`;
+  const totalTersedia = daftarItem.filter(x => githubShaMap[x.id] || audioLokal[x.id]?.status === "siap").length;
+  document.getElementById("ringkasan-jumlah").textContent = `${totalTersedia} / ${daftarItem.length} Tersedia`;
+  document.getElementById("progress-fill").style.width = `${Math.round((totalTersedia / daftarItem.length) * 100)}%`;
 
-  document.getElementById("daftar-suara").innerHTML = listTampil.map(item => {
-    const st = hasilAudioMap[item.id];
-    const sudahSiap = st && st.status === "siap";
-    let teksStatus = "⚪ Belum dibuat";
-    if (st) {
-      if (st.status === "proses") teksStatus = "⏳ Sedang membuat suara...";
-      else if (st.status === "siap") teksStatus = `✅ Siap (${Math.round(st.bytes.length / 1024)} KB)`;
-      else if (st.status === "error") teksStatus = `❌ ${st.pesan}`;
+  let tampil = daftarItem;
+  if (filterKategori === "Belum Ada di GitHub") {
+    tampil = daftarItem.filter(x => !githubShaMap[x.id]);
+  } else if (filterKategori !== "Semua") {
+    tampil = daftarItem.filter(x => x.kategori === filterKategori);
+  }
+
+  document.getElementById("list-suara").innerHTML = tampil.map(item => {
+    const lok = audioLokal[item.id];
+    const diGh = Boolean(githubShaMap[item.id]);
+    const siapLokal = lok && lok.status === "siap";
+
+    let kelasRow = "";
+    let badgeHtml = `<span class="badge-status">⚪ Belum dibuat</span>`;
+
+    if (lok && lok.status === "proses") {
+      badgeHtml = `<span class="badge-status lokal">⏳ Membuat suara...</span>`;
+    } else if (lok && lok.status === "error") {
+      badgeHtml = `<span class="badge-status err">❌ ${lok.msg}</span>`;
+    } else if (siapLokal && diGh) {
+      kelasRow = "ada-gh";
+      badgeHtml = `<span class="badge-status gh">✅ Terunggah di GitHub</span>`;
+    } else if (siapLokal) {
+      kelasRow = "siap-lokal";
+      badgeHtml = `<span class="badge-status lokal">🔵 Siap (${Math.round(lok.bytes.length / 1024)} KB)</span>`;
+    } else if (diGh) {
+      kelasRow = "ada-gh";
+      badgeHtml = `<span class="badge-status gh">✅ Ada di GitHub</span>`;
     }
 
     return `
-      <div class="item-suara ${sudahSiap ? "sudah" : ""}" id="kartu-${item.id}">
-        <div class="baris-atas-item">
-          <div>
-            <span class="badge-kat">${item.kategori}</span>
-            <strong style="font-size:0.96rem; margin-left:4px;">${item.label}</strong>
-          </div>
-          <span class="badge-file">audio/${item.id}.wav</span>
+      <div class="item-row ${kelasRow}">
+        <div class="meta-file">
+          <span class="file-id">${item.id}.wav</span>
+          <span class="file-label">${item.label}</span>
+          ${badgeHtml}
         </div>
 
-        <input type="text" class="input-box" value="${item.teks.replace(/"/g, "&quot;")}" onchange="ubahTeksItem('${item.id}', this.value)">
+        <input type="text" value="${item.teks.replace(/"/g, "&quot;")}" onchange="editTeks('${item.id}', this.value)">
 
-        <div class="baris-bawah-item">
-          <span style="font-size:0.84rem; font-weight:900; color:${sudahSiap ? "#2E7D32" : "var(--teks-sekunder)"};">${teksStatus}</span>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="tombol-anak btn-mini" onclick="buatSatuSuara('${item.id}')">⚡ Buat</button>
-            ${sudahSiap ? `
-              <button type="button" class="tombol-anak btn-mini" style="background:#0288D1;" onclick="putarSuara('${item.id}')">▶️ Putar</button>
-              <button type="button" class="tombol-anak btn-mini" style="background:#4CAF50;" onclick="unduhSatu('${item.id}')">⬇️ .WAV</button>
-            ` : ""}
-          </div>
+        <div class="item-actions">
+          <button type="button" class="btn btn-sm" onclick="generateSatu('${item.id}')">⚡ Generate</button>
+          ${siapLokal ? `
+            <button type="button" class="btn btn-sm btn-outline" onclick="putarLokal('${item.id}')" title="Dengar">▶️</button>
+            <button type="button" class="btn btn-sm btn-success" onclick="uploadKeGithub('${item.id}')" title="Upload ke GitHub">☁️ Upload</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="unduhSatu('${item.id}')" title="Unduh WAV">⬇️</button>
+          ` : (diGh ? `
+            <button type="button" class="btn btn-sm btn-outline" onclick="putarGithub('${item.id}')" title="Putar dari GitHub">🔊</button>
+          ` : "")}
         </div>
       </div>
     `;
   }).join("");
 }
 
+function setStatus(teks) {
+  document.getElementById("status-teks").textContent = teks;
+}
+
 // =========================================================
-// PANGGIL GEMINI TTS API + ROTASI OTOMATIS MULTI API KEY
+// GENERATOR GEMINI TTS + ROTASI BANYAK API KEY
 // =========================================================
-async function buatSatuSuara(id) {
-  if (!daftarKeyPool.length) {
+async function generateSatu(id) {
+  if (!keyPool.length) {
     alert("Masukkan minimal 1 Gemini API Key di kotak atas!");
     return false;
   }
 
-  const item = daftarItemSuara.find(x => x.id === id);
+  const item = daftarItem.find(x => x.id === id);
   if (!item) return false;
 
-  hasilAudioMap[id] = { status: "proses" };
-  renderDaftarSuara();
+  audioLokal[id] = { status: "proses" };
+  renderList();
 
   const model = document.getElementById("pilih-model").value;
   const voiceName = document.getElementById("pilih-voice").value;
-  const gaya = document.getElementById("gaya-bicara").value.trim();
-  const promptTeks = gaya ? `${gaya} "${item.teks}"` : item.teks;
+  const gaya = document.getElementById("prompt-gaya").value.trim();
+  const prompt = gaya ? `${gaya} "${item.teks}"` : item.teks;
 
-  const maksPercobaan = Math.max(daftarKeyPool.length * 2, 2);
+  const maksCoba = Math.max(keyPool.length * 2, 2);
 
-  for (let coba = 0; coba < maksPercobaan; coba++) {
-    const slotKey = ambilKeyBerikutnya();
-    if (!slotKey) {
-      hasilAudioMap[id] = { status: "error", pesan: "Semua API Key sedang limit (429) atau tidak valid. Tunggu 1 menit lalu coba lagi." };
-      renderDaftarSuara();
+  for (let i = 0; i < maksCoba; i++) {
+    const slot = ambilKeyAktif();
+    if (!slot) {
+      audioLokal[id] = { status: "error", msg: "Semua API Key limit (429) atau invalid." };
+      renderList();
       return false;
     }
 
     try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(slotKey.key)}`;
-      const respon = await fetch(endpoint, {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(slot.key)}`;
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: promptTeks }] }],
+          contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             responseModalities: ["AUDIO"],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName }
-              }
-            }
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
           }
         })
       });
 
-      if (respon.status === 429) {
-        slotKey.status = "limit";
-        slotKey.cooldownSampai = Date.now() + 60000;
-        renderChipKeys();
-        continue; // Otomatis pindah ke API key berikutnya!
+      if (res.status === 429) {
+        slot.status = "limit";
+        slot.cooldown = Date.now() + 60000;
+        renderChips();
+        continue;
       }
 
-      if (respon.status === 400 || respon.status === 403) {
-        const errJson = await respon.json().catch(() => ({}));
-        const msg = errJson?.error?.message || "";
+      if (res.status === 400 || res.status === 403) {
+        const err = await res.json().catch(() => ({}));
+        const msg = err?.error?.message || "";
         if (msg.toLowerCase().includes("api key")) {
-          slotKey.status = "error";
-          renderChipKeys();
+          slot.status = "error";
+          renderChips();
           continue;
         }
-        throw new Error(msg || `HTTP ${respon.status}`);
+        throw new Error(msg || `HTTP ${res.status}`);
       }
 
-      if (!respon.ok) {
-        const errJson = await respon.json().catch(() => ({}));
-        throw new Error(errJson?.error?.message || `HTTP ${respon.status}`);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `HTTP ${res.status}`);
       }
 
-      const data = await respon.json();
-      const partAudio = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData && p.inlineData.data);
-      if (!partAudio) throw new Error("Respons Gemini tidak berisi data audio.");
+      const json = await res.json();
+      const part = json?.candidates?.[0]?.content?.parts?.find(p => p.inlineData?.data);
+      if (!part) throw new Error("Audio kosong dari API.");
 
-      const mime = partAudio.inlineData.mimeType || "audio/L16;codec=pcm;rate=24000";
-      const rawBytes = base64KeUint8(partAudio.inlineData.data);
-      const wavBytes = mime.includes("wav") ? rawBytes : bungkusPcmKeWav(rawBytes, ekstrakSampleRate(mime));
+      const mime = part.inlineData.mimeType || "audio/L16;codec=pcm;rate=24000";
+      const raw = base64KeUint8(part.inlineData.data);
+      const wav = mime.includes("wav") ? raw : pcmKeWav(raw, ambilSampleRate(mime));
 
-      slotKey.dipakai++;
-      slotKey.status = "siap";
-      renderChipKeys();
+      slot.count++;
+      slot.status = "siap";
+      renderChips();
 
-      hasilAudioMap[id] = { status: "siap", bytes: wavBytes, ext: "wav" };
-      renderDaftarSuara();
+      audioLokal[id] = { status: "siap", bytes: wav };
+      renderList();
       return true;
     } catch (err) {
-      hasilAudioMap[id] = { status: "error", pesan: err.message || "Gagal terhubung" };
-      renderDaftarSuara();
+      audioLokal[id] = { status: "error", msg: err.message || "Gagal" };
+      renderList();
       return false;
     }
   }
 
-  hasilAudioMap[id] = { status: "error", pesan: "Semua key mencapai batas kuota sementara." };
-  renderDaftarSuara();
+  audioLokal[id] = { status: "error", msg: "Semua key mencapai kuota." };
+  renderList();
   return false;
 }
 
-async function mulaiBuatMassal(timpaSemua) {
-  if (sedangMassal) return;
-  if (!daftarKeyPool.length) return alert("Masukkan minimal 1 Gemini API Key terlebih dahulu!");
+async function prosesMassal(timpaSemua, autoUpload) {
+  if (sedangJalan) return;
+  if (!keyPool.length) return alert("Masukkan minimal 1 Gemini API Key!");
+  if (autoUpload && !document.getElementById("gh-token").value.trim()) {
+    return alert("Masukkan GitHub Token terlebih dahulu untuk mode Generate & Upload!");
+  }
 
-  const targetList = timpaSemua
-    ? daftarItemSuara
-    : daftarItemSuara.filter(x => hasilAudioMap[x.id]?.status !== "siap");
+  const target = timpaSemua
+    ? daftarItem
+    : daftarItem.filter(x => !githubShaMap[x.id] && audioLokal[x.id]?.status !== "siap");
 
-  if (!targetList.length) {
-    alert("Seluruh 29 suara sudah siap! Kamu bisa langsung menekan Unduh Semua (.ZIP).");
+  if (!target.length) {
+    alert("Semua 29 file suara sudah tersedia! Gunakan 'Generate Ulang Semua' jika ingin menimpa ulang.");
     return;
   }
 
-  sedangMassal = true;
-  stopDiminta = false;
-  document.getElementById("btn-buat-semua").style.display = "none";
-  document.getElementById("btn-ulang-semua").style.display = "none";
-  document.getElementById("btn-stop-massal").style.display = "inline-flex";
+  sedangJalan = true;
+  stopMassal = false;
+  document.getElementById("btn-gen-kurang").style.display = "none";
+  document.getElementById("btn-gen-upload").style.display = "none";
+  document.getElementById("btn-gen-ulang").style.display = "none";
+  document.getElementById("btn-stop").style.display = "inline-flex";
 
-  const jeda = Number(document.getElementById("jeda-detik").value) || 1500;
+  const jeda = Number(document.getElementById("jeda-ms").value) || 1500;
 
-  for (let i = 0; i < targetList.length; i++) {
-    if (stopDiminta) break;
-    const item = targetList[i];
-    document.getElementById("status-massal").textContent = `⏳ (${i + 1}/${targetList.length}) Membuat audio/${item.id}.wav ...`;
-    await buatSatuSuara(item.id);
-    if (i < targetList.length - 1 && !stopDiminta) {
+  for (let i = 0; i < target.length; i++) {
+    if (stopMassal) break;
+    const item = target[i];
+    setStatus(`(${i + 1}/${target.length}) Generate audio/${item.id}.wav ...`);
+    const ok = await generateSatu(item.id);
+    if (ok && autoUpload && !stopMassal) {
+      await uploadKeGithub(item.id);
+    }
+    if (i < target.length - 1 && !stopMassal) {
       await new Promise(r => setTimeout(r, jeda));
     }
   }
 
-  sedangMassal = false;
-  document.getElementById("btn-buat-semua").style.display = "inline-flex";
-  document.getElementById("btn-ulang-semua").style.display = "inline-flex";
-  document.getElementById("btn-stop-massal").style.display = "none";
-  document.getElementById("status-massal").textContent = stopDiminta
-    ? "⏹️ Proses massal dihentikan sementara."
-    : "✅ Selesai! Ketuk 'Unduh Semua (.ZIP)' lalu ekstrak ke folder audio/ di GitHub.";
+  sedangJalan = false;
+  document.getElementById("btn-gen-kurang").style.display = "inline-flex";
+  document.getElementById("btn-gen-upload").style.display = "inline-flex";
+  document.getElementById("btn-gen-ulang").style.display = "inline-flex";
+  document.getElementById("btn-stop").style.display = "none";
+  setStatus(stopMassal ? "Proses dihentikan." : "✅ Proses selesai!");
 }
 
-function hentikanMassal() {
-  stopDiminta = true;
+function putarLokal(id) {
+  const lok = audioLokal[id];
+  if (!lok?.bytes) return;
+  const url = URL.createObjectURL(new Blob([lok.bytes], { type: "audio/wav" }));
+  const a = new Audio(url);
+  a.onended = () => URL.revokeObjectURL(url);
+  a.play();
 }
 
-function putarSuara(id) {
-  const st = hasilAudioMap[id];
-  if (!st || !st.bytes) return;
-  const blob = new Blob([st.bytes], { type: "audio/wav" });
-  const url = URL.createObjectURL(blob);
-  const audio = new Audio(url);
-  audio.onended = () => URL.revokeObjectURL(url);
-  audio.play();
+function putarGithub(id) {
+  const a = new Audio(`./audio/${id}.wav?t=${Date.now()}`);
+  a.play().catch(() => alert("File belum ter-deploy di Cloudflare Pages (tunggu ~30 detik setelah commit)."));
 }
 
 function unduhSatu(id) {
-  const st = hasilAudioMap[id];
-  if (!st || !st.bytes) return;
-  const blob = new Blob([st.bytes], { type: "audio/wav" });
-  picuUnduhan(blob, `${id}.wav`);
+  const lok = audioLokal[id];
+  if (!lok?.bytes) return;
+  simpanBlob(new Blob([lok.bytes], { type: "audio/wav" }), `${id}.wav`);
 }
 
-function picuUnduhan(blob, namaFile) {
+function simpanBlob(blob, nama) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = namaFile;
+  a.download = nama;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  setTimeout(() => URL.revokeObjectURL(url), 1200);
 }
 
 // =========================================================
-// KONVERTER PCM 16-BIT KE WAV + BUNDLER ZIP MURNI (TANPA CDN)
+// KONVERTER WAV & ZIP MURNI TANPA LIBRARY LUAR
 // =========================================================
 function base64KeUint8(b64) {
   const bin = atob(b64);
-  const len = bin.length;
-  const arr = new Uint8Array(len);
-  for (let i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
   return arr;
 }
 
-function ekstrakSampleRate(mime) {
+function uint8KeBase64(u8) {
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < u8.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+function ambilSampleRate(mime) {
   const m = /rate=(\d+)/i.exec(mime);
   return m ? Number(m[1]) : 24000;
 }
 
-function bungkusPcmKeWav(pcmBytes, sampleRate = 24000) {
-  const numChannels = 1;
-  const bitsPerSample = 16;
-  const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
-  const blockAlign = (numChannels * bitsPerSample) / 8;
-  const dataSize = pcmBytes.length;
-  const buffer = new ArrayBuffer(44 + dataSize);
-  const view = new DataView(buffer);
-
-  const tulisTeks = (offset, teks) => {
-    for (let i = 0; i < teks.length; i++) view.setUint8(offset + i, teks.charCodeAt(i));
-  };
-
-  tulisTeks(0, "RIFF");
-  view.setUint32(4, 36 + dataSize, true);
-  tulisTeks(8, "WAVE");
-  tulisTeks(12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, numChannels, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, byteRate, true);
-  view.setUint16(32, blockAlign, true);
-  view.setUint16(34, bitsPerSample, true);
-  tulisTeks(36, "data");
-  view.setUint32(40, dataSize, true);
-
-  new Uint8Array(buffer, 44).set(pcmBytes);
-  return new Uint8Array(buffer);
+function pcmKeWav(pcm, rate = 24000) {
+  const buf = new ArrayBuffer(44 + pcm.length);
+  const v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, "RIFF");
+  v.setUint32(4, 36 + pcm.length, true);
+  w(8, "WAVE");
+  w(12, "fmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 2, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  w(36, "data");
+  v.setUint32(40, pcm.length, true);
+  new Uint8Array(buf, 44).set(pcm);
+  return new Uint8Array(buf);
 }
 
 function unduhSemuaZip() {
-  const entriSiap = daftarItemSuara
-    .filter(x => hasilAudioMap[x.id]?.status === "siap")
-    .map(x => ({ nama: `${x.id}.wav`, data: hasilAudioMap[x.id].bytes }));
-
-  if (!entriSiap.length) {
-    alert("Belum ada file suara yang dibuat! Tekan 'Buat Semua yang Belum Ada' terlebih dahulu.");
-    return;
-  }
-
-  const zipBlob = buatArsipZipMurni(entriSiap);
-  picuUnduhan(zipBlob, "audio-dunia-belajar.zip");
+  const siap = daftarItem
+    .filter(x => audioLokal[x.id]?.status === "siap")
+    .map(x => ({ nama: `${x.id}.wav`, data: audioLokal[x.id].bytes }));
+  if (!siap.length) return alert("Belum ada suara yang di-generate di sesi ini!");
+  simpanBlob(buatZip(siap), "audio-dunia-belajar.zip");
 }
 
-function buatArsipZipMurni(files) {
-  const crcTable = new Uint32Array(256);
+function buatZip(files) {
+  const table = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {
     let c = n;
     for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-    crcTable[n] = c;
+    table[n] = c;
   }
-  const hitungCrc32 = (u8) => {
-    let crc = 0xFFFFFFFF;
-    for (let i = 0; i < u8.length; i++) crc = crcTable[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
-    return (crc ^ 0xFFFFFFFF) >>> 0;
+  const crc32 = (u8) => {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < u8.length; i++) c = table[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
   };
 
-  const encoder = new TextEncoder();
-  const bagianLokal = [];
-  const direktoriPusat = [];
+  const enc = new TextEncoder();
+  const lokal = [], pusat = [];
   let offset = 0;
 
   files.forEach(f => {
-    const namaBytes = encoder.encode(f.nama);
-    const crc = hitungCrc32(f.data);
-    const ukuran = f.data.length;
+    const nb = enc.encode(f.nama);
+    const crc = crc32(f.data);
+    const len = f.data.length;
 
-    // Local File Header (30 byte + nama)
-    const lfh = new ArrayBuffer(30 + namaBytes.length);
+    const lfh = new ArrayBuffer(30 + nb.length);
     const lv = new DataView(lfh);
     lv.setUint32(0, 0x04034b50, true);
     lv.setUint16(4, 20, true);
     lv.setUint16(6, 0x0800, true);
-    lv.setUint16(8, 0, true); // STORE (tanpa kompresi)
-    lv.setUint16(10, 0, true);
-    lv.setUint16(12, 0, true);
     lv.setUint32(14, crc, true);
-    lv.setUint32(18, ukuran, true);
-    lv.setUint32(22, ukuran, true);
-    lv.setUint16(26, namaBytes.length, true);
-    lv.setUint16(28, 0, true);
-    new Uint8Array(lfh, 30).set(namaBytes);
+    lv.setUint32(18, len, true);
+    lv.setUint32(22, len, true);
+    lv.setUint16(26, nb.length, true);
+    new Uint8Array(lfh, 30).set(nb);
+    lokal.push(new Uint8Array(lfh), f.data);
 
-    bagianLokal.push(new Uint8Array(lfh), f.data);
-
-    // Central Directory Header (46 byte + nama)
-    const cdh = new ArrayBuffer(46 + namaBytes.length);
+    const cdh = new ArrayBuffer(46 + nb.length);
     const cv = new DataView(cdh);
     cv.setUint32(0, 0x02014b50, true);
     cv.setUint16(4, 20, true);
     cv.setUint16(6, 20, true);
     cv.setUint16(8, 0x0800, true);
-    cv.setUint16(10, 0, true);
-    cv.setUint16(12, 0, true);
-    cv.setUint16(14, 0, true);
     cv.setUint32(16, crc, true);
-    cv.setUint32(20, ukuran, true);
-    cv.setUint32(24, ukuran, true);
-    cv.setUint16(28, namaBytes.length, true);
-    cv.setUint16(30, 0, true);
-    cv.setUint16(32, 0, true);
-    cv.setUint16(34, 0, true);
-    cv.setUint16(36, 0, true);
-    cv.setUint32(38, 0, true);
+    cv.setUint32(20, len, true);
+    cv.setUint32(24, len, true);
+    cv.setUint16(28, nb.length, true);
     cv.setUint32(42, offset, true);
-    new Uint8Array(cdh, 46).set(namaBytes);
+    new Uint8Array(cdh, 46).set(nb);
+    pusat.push(new Uint8Array(cdh));
 
-    direktoriPusat.push(new Uint8Array(cdh));
-    offset += lfh.byteLength + ukuran;
+    offset += lfh.byteLength + len;
   });
 
-  const ukuranCD = direktoriPusat.reduce((acc, b) => acc + b.length, 0);
+  const cdLen = pusat.reduce((a, b) => a + b.length, 0);
   const eocd = new ArrayBuffer(22);
   const ev = new DataView(eocd);
   ev.setUint32(0, 0x06054b50, true);
-  ev.setUint16(4, 0, true);
-  ev.setUint16(6, 0, true);
   ev.setUint16(8, files.length, true);
   ev.setUint16(10, files.length, true);
-  ev.setUint32(12, ukuranCD, true);
+  ev.setUint32(12, cdLen, true);
   ev.setUint32(16, offset, true);
-  ev.setUint16(20, 0, true);
 
-  return new Blob([...bagianLokal, ...direktoriPusat, new Uint8Array(eocd)], { type: "application/zip" });
+  return new Blob([...lokal, ...pusat, new Uint8Array(eocd)], { type: "application/zip" });
 }
 </script>
 </body>
