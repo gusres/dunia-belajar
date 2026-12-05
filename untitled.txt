@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Orang Tua - Soal PR &amp; Suara</title>
+  <link rel="stylesheet" href="core/tema.css">
+  <script src="core/katalog-game.js"></script>
+  <script src="core/kurikulum-soal.js"></script>
+  <script src="core/ui-shell.js"></script>
+  <script type="module" src="core/profil-cloud.js"></script>
+  <style>
+    .wadah-admin { max-width: 860px; margin: 0 auto; padding-bottom: 36px; }
+    .bar-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .nav-admin { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .tab-admin { background: var(--bg-kartu); color: var(--teks-utama); border: var(--border-kartu); border-radius: 14px; padding: 10px 6px; font-weight: 900; font-size: 0.94rem; cursor: pointer; }
+    .tab-admin.aktif { background: var(--aksen-utama); color: #FFF; }
+    .label-form { display: block; font-weight: 900; font-size: 0.92rem; margin: 10px 0 4px; }
+    .input-admin, .select-admin, .textarea-admin {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 2px solid #CBD5E1; font-size: 1rem; font-weight: 700;
+      background: #FFF; color: #1E293B; font-family: inherit;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    .baris-opsi { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .radio-benar { width: 24px; height: 24px; accent-color: #4CAF50; cursor: pointer; flex-shrink: 0; }
+    .kotak-rekam { background: var(--bg-arena); border-radius: 16px; padding: 12px; margin-top: 10px; border: 2px dashed var(--aksen-kedua); }
+    .status-rekam { font-weight: 900; font-size: 0.95rem; margin-bottom: 8px; }
+    .item-daftar { background: var(--bg-kartu); border: 2px solid #CBD5E1; border-radius: 14px; padding: 12px; margin-bottom: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .badge-kecil { display: inline-block; padding: 3px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 900; background: var(--aksen-kedua); color: #FFF; margin-right: 4px; }
+    .btn-kecil { padding: 7px 12px; min-height: 38px; font-size: 0.86rem; border-radius: 10px; }
+  </style>
+</head>
+<body>
+<div class="wadah-admin">
+
+  <!-- LAYAR KUNCI PIN ORANG TUA -->
+  <div id="gerbang-pin" class="kartu-tema" style="max-width:440px; margin: 30px auto; text-align:center;">
+    <div style="font-size:3rem;">🔐</div>
+    <h2 style="margin:6px 0;">Ruang Kontrol Orang Tua</h2>
+    <p style="font-size:0.94rem; color:var(--teks-sekunder);">Masukkan PIN 4 angka untuk membuat soal PR dan merekam suara (bawaan: <strong>1234</strong>).</p>
+    <input type="password" id="input-pin-admin" inputmode="numeric" maxlength="4" class="input-admin" style="max-width:180px; text-align:center; font-size:1.4rem; letter-spacing:6px; margin: 8px auto 12px;" placeholder="••••">
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button class="tombol-anak" style="background:#64748B;" onclick="window.location.href='./'">⬅️ Beranda</button>
+      <button class="tombol-anak" onclick="cekPinAdmin()">🔓 Buka Panel</button>
+    </div>
+  </div>
+
+  <!-- PANEL UTAMA ADMIN -->
+  <div id="panel-admin" style="display:none;">
+    <div class="kartu-tema bar-header">
+      <div>
+        <div style="font-weight:900; font-size:1.22rem;">👨‍👩‍👧‍👦 Panel Orang Tua &amp; Guru</div>
+        <div style="font-size:0.86rem; color:var(--teks-sekunder);">Buat soal PR anak &amp; rekam suara motivasi</div>
+      </div>
+      <button class="tombol-anak btn-kecil" style="background:#64748B;" onclick="window.location.href='./'">🏠 Kembali ke Game</button>
+    </div>
+
+    <div class="nav-admin">
+      <button class="tab-admin aktif" id="tab-soal" onclick="bukaTabAdmin('soal')">📝 Soal PR Kustom</button>
+      <button class="tab-admin" id="tab-suara" onclick="bukaTabAdmin('suara')">🎙️ Rekam Suara</button>
+      <button class="tab-admin" id="tab-atur" onclick="bukaTabAdmin('atur')">⚙️ Pengaturan</button>
+    </div>
+
+    <!-- TAB 1: SOAL PR KUSTOM -->
+    <div id="konten-soal">
+      <div class="kartu-tema" style="margin-bottom:14px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+          <h3 style="margin:0; font-size:1.12rem;">➕ Tambah Soal PR Baru</h3>
+          <button type="button" class="tombol-anak btn-kecil" style="background:var(--aksen-kedua);" onclick="isiContohPR()">✨ Muat Contoh Soal PR</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="label-form" for="f-game">1. Pilih Game / Pelajaran</label>
+            <select id="f-game" class="select-admin" onchange="sesuaikanFormGame()">
+              <option value="mtk-balap-hitung">🏃 Matematika — Balap Lari Angka (Hitung Cepat)</option>
+              <option value="mtk-hitung-buah">🍎 Matematika — Hitung Buah Segar (Visual/Pecahan)</option>
+              <option value="bindo-huruf-vokal">🔤 Bahasa Indonesia — Tebak Huruf &amp; Ejaan Baku</option>
+              <option value="bindo-suku-kata">🏭 Bahasa Indonesia — Pabrik Suku Kata</option>
+              <option value="ipa-habitat-hewan">🦁 IPA (Sains) — Tebak Habitat &amp; Sains</option>
+              <option value="ips-profesi-alat">🚒 IPS &amp; Sosial — Tebak Profesi &amp; Sosial</option>
+              <option value="bing-kosakata-gambar">🇬🇧 Bahasa Inggris — English Picture Match</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="label-form" for="f-jenjang">2. Jenjang Kelas</label>
+              <select id="f-jenjang" class="select-admin">
+                <option value="PAUD">🧸 PAUD</option>
+                <option value="TK">🎨 TK (A &amp; B)</option>
+                <option value="SD1" selected>🎒 SD Kelas 1</option>
+                <option value="SD2">✏️ SD Kelas 2</option>
+                <option value="SD3">📘 SD Kelas 3</option>
+                <option value="SD4">🔬 SD Kelas 4</option>
+                <option value="SD5">🧭 SD Kelas 5</option>
+                <option value="SD6">🎓 SD Kelas 6</option>
+              </select>
+            </div>
+            <div>
+              <label class="label-form" for="f-level">3. Level Kesulitan</label>
+              <select id="f-level" class="select-admin">
+                <option value="semua">🌟 Semua Level</option>
+                <option value="mudah">🟢 Mudah</option>
+                <option value="sedang">🟡 Sedang</option>
+                <option value="sulit">🔴 Sulit</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- INPUT DINAMIS SOAL -->
+        <div id="area-input-khusus"></div>
+
+        <label class="label-form">Pilihan Jawaban (Centang lingkaran hijau pada jawaban yang BENAR):</label>
+        <div class="grid-2">
+          <div class="baris-opsi">
+            <input type="radio" name="opsi-benar" value="0" class="radio-benar" checked>
+            <input type="text" id="opsi-0" class="input-admin" placeholder="Pilihan A (Jawaban Benar)">
+          </div>
+          <div class="baris-opsi">
+            <input type="radio" name="opsi-benar" value="1" class="radio-benar">
+            <input type="text" id="opsi-1" class="input-admin" placeholder="Pilihan B">
+          </div>
+          <div class="baris-opsi" id="wrap-opsi-2">
+            <input type="radio" name="opsi-benar" value="2" class="radio-benar">
+            <input type="text" id="opsi-2" class="input-admin" placeholder="Pilihan C">
+          </div>
+          <div class="baris-opsi" id="wrap-opsi-3">
+            <input type="radio" name="opsi-benar" value="3" class="radio-benar">
+            <input type="text" id="opsi-3" class="input-admin" placeholder="Pilihan D (Opsional untuk Balap Angka)">
+          </div>
+        </div>
+
+        <!-- REKAM SUARA PEMBACA SOAL (OPSIONAL) -->
+        <div class="kotak-rekam">
+          <div class="status-rekam" id="status-rekam-soal">🎙️ Rekam Suara Pembaca Soal (Opsional — untuk anak yang belum lancar membaca)</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="tombol-anak btn-kecil" style="background:#E53935;" id="btn-mulai-rekam-soal" onclick="mulaiRekam('soal')">🔴 Mulai Rekam Soal</button>
+            <button type="button" class="tombol-anak btn-kecil" style="background:#334155; display:none;" id="btn-stop-rekam-soal" onclick="hentikanRekam('soal')">⏹️ Selesai Rekam</button>
+            <button type="button" class="tombol-anak btn-kecil" style="background:#0288D1; display:none;" id="btn-putar-rekam-soal" onclick="putarPratinjau('soal')">▶️ Dengar Hasil</button>
+            <button type="button" class="tombol-anak btn-kecil" style="background:#64748B; display:none;" id="btn-hapus-rekam-soal" onclick="hapusPratinjau('soal')">🗑️ Ulangi</button>
+          </div>
+        </div>
+
+        <button type="button" class="tombol-anak" style="width:100%; margin-top:14px;" onclick="simpanSoalKustom()">💾 Simpan Soal PR ke Game</button>
+      </div>
+
+      <!-- DAFTAR SOAL TERSIMPAN -->
+      <div class="kartu-tema">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0; font-size:1.1rem;">📚 Daftar Soal PR Tersimpan (<span id="jumlah-soal-kustom">0</span>)</h3>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="tombol-anak btn-kecil" style="background:#00897B;" onclick="eksporJSON()">📤 Ekspor</button>
+            <button type="button" class="tombol-anak btn-kecil" style="background:#5E35B1;" onclick="imporJSON()">📥 Impor</button>
+          </div>
+        </div>
+        <div id="daftar-soal-kustom"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: REKAM SUARA ORANG TUA -->
+    <div id="konten-suara" style="display:none;">
+      <div class="kartu-tema" style="margin-bottom:14px;">
+        <h3 style="margin:0 0 6px; font-size:1.12rem;">🎙️ Rekam Suara Motivasi Orang Tua</h3>
+        <p style="font-size:0.9rem; color:var(--teks-sekunder); margin:0 0 10px;">Rekam suara Ayah atau Bunda sendiri. Saat anak bermain, suara asli orang tua akan diputar otomatis ketika anak menjawab benar atau butuh semangat!</p>
+
+        <label class="label-form" for="f-kategori-suara">1. Pilih Momen Pemutaran Suara</label>
+        <select id="f-kategori-suara" class="select-admin">
+          <option value="pujian">🌟 Suara Pujian (Saat Jawaban Anak BENAR)</option>
+          <option value="koreksi">💪 Suara Penyemangat (Saat Jawaban SALAH)</option>
+          <option value="selesai">🏆 Suara Selesai Belajar (Saat Game Tamat)</option>
+        </select>
+
+        <label class="label-form" for="f-label-suara">2. Judul Rekaman (Contoh: Pujian Ayah 1)</label>
+        <input type="text" id="f-label-suara" class="input-admin" placeholder="Contoh: Pintar sekali Nak, jawabanmu tepat!">
+
+        <div class="kotak-rekam">
+          <div class="status-rekam" id="status-rekam-umum">Siap merekam. Tekan tombol merah di bawah lalu bicara dekat mikrofon HP.</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="tombol-anak btn-kecil" style="background:#E53935;" id="btn-mulai-rekam-umum" onclick="mulaiRekam('umum')">🔴 Mulai Rekam</button>
+            <button type="button" class="tombol-anak btn-kecil" style="background:#334155; display:none;" id="btn-stop-rekam-umum" onclick="hentikanRekam('umum')">⏹️ Stop Rekam</button>
+            <button type="button" class="tombol-anak btn-kecil" style="background:#0288D1; display:none;" id="btn-putar-rekam-umum" onclick="putarPratinjau('umum')">▶️ Dengar</button>
+            <button type="button" class="tombol-anak btn-kecil" style="background:#4CAF50; display:none;" id="btn-simpan-rekam-umum" onclick="simpanRekamanUmum()">💾 Simpan Rekaman</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kartu-tema">
+        <h3 style="margin:0 0 10px; font-size:1.1rem;">🔊 Koleksi Rekaman Suara Tersimpan</h3>
+        <div id="daftar-rekaman-suara"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PENGATURAN -->
+    <div id="konten-atur" style="display:none;">
+      <div class="kartu-tema" style="margin-bottom:14px;">
+        <h3 style="margin:0 0 8px; font-size:1.12rem;">🎛️ Mode Penggabungan Soal &amp; Suara</h3>
+
+        <label class="label-form" for="f-mode-kustom">Urutan Munculnya Soal PR Kustom</label>
+        <select id="f-mode-kustom" class="select-admin" onchange="simpanPengaturanAdmin()">
+          <option value="prioritas">📌 Prioritaskan Soal PR Kustom Dulu (Cocok untuk latihan PR sekolah)</option>
+          <option value="campur">🎲 Campur Acak dengan Soal Bawaan Aplikasi</option>
+        </select>
+
+        <label class="label-form" for="f-suara-ortu-aktif">Suara Rekaman Orang Tua di Dalam Game</label>
+        <select id="f-suara-ortu-aktif" class="select-admin" onchange="simpanPengaturanAdmin()">
+          <option value="aktif">🔊 Aktif — Gunakan rekaman suara Ayah/Bunda</option>
+          <option value="nonaktif">🤖 Nonaktif — Gunakan suara bawaan aplikasi</option>
+        </select>
+      </div>
+
+      <div class="kartu-tema">
+        <h3 style="margin:0 0 8px; font-size:1.12rem;">🔑 Ubah PIN Orang Tua</h3>
+        <p style="font-size:0.88rem; color:var(--teks-sekunder); margin:0 0 8px;">PIN ini melindungi halaman Admin Orang Tua dan Rapor Belajar.</p>
+        <div style="display:flex; gap:8px; max-width:320px;">
+          <input type="password" id="f-pin-baru" inputmode="numeric" maxlength="4" class="input-admin" placeholder="PIN 4 angka baru">
+          <button type="button" class="tombol-anak btn-kecil" onclick="ubahPinOrangTua()">Simpan PIN</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const draftRekaman = { soal: null, umum: null };
+let recorderAktif = null;
+let chunksAktif = [];
+let timerRekam = null;
+let detikRekam = 0;
+
+window.addEventListener("DOMContentLoaded", () => {
+  const profil = window.SistemProfil ? window.SistemProfil.ambilProfilAktif() : null;
+  if (profil && window.UIAnak) window.UIAnak.terapkanTema(profil.temaAktif);
+  sesuaikanFormGame();
+  muatPengaturanAdmin();
+});
+
+function cekPinAdmin() {
+  const profil = window.SistemProfil ? window.SistemProfil.ambilProfilAktif() : null;
+  const pinBenar = (profil && profil.pinOrangTua) ? profil.pinOrangTua : "1234";
+  const input = document.getElementById("input-pin-admin").value.trim();
+  if (input !== pinBenar) {
+    alert("PIN Orang Tua tidak cocok! (PIN bawaan: 1234)");
+    return;
+  }
+  document.getElementById("gerbang-pin").style.display = "none";
+  document.getElementById("panel-admin").style.display = "block";
+  renderDaftarSoal();
+  renderDaftarSuara();
+}
+
+function bukaTabAdmin(nama) {
+  ["soal", "suara", "atur"].forEach(t => {
+    document.getElementById("konten-" + t).style.display = (t === nama) ? "block" : "none";
+    document.getElementById("tab-" + t).classList.toggle("aktif", t === nama);
+  });
+  if (nama === "suara") renderDaftarSuara();
+}
+
+function sesuaikanFormGame() {
+  const game = document.getElementById("f-game").value;
+  const area = document.getElementById("area-input-khusus");
+  const wrap3 = document.getElementById("wrap-opsi-3");
+  wrap3.style.display = (game === "mtk-balap-hitung") ? "none" : "flex";
+
+  if (game === "mtk-balap-hitung") {
+    area.innerHTML = `
+      <label class="label-form">Soal Hitungan / Isian Angka</label>
+      <input type="text" id="f-judul" class="input-admin" placeholder="Contoh: 14 + 8 = ?  atau  3 × 7 = ?">
+    `;
+  } else if (game === "mtk-hitung-buah") {
+    area.innerHTML = `
+      <div class="grid-2">
+        <div>
+          <label class="label-form">Tampilan Visual / Angka Utama</label>
+          <input type="text" id="f-judul" class="input-admin" placeholder="Contoh: 🍎🍎🍎 + 🍎🍎 atau 1/2 dari 10">
+        </div>
+        <div>
+          <label class="label-form">Keterangan Pertanyaan</label>
+          <input type="text" id="f-tanya" class="input-admin" placeholder="Contoh: Berapa jumlah seluruh apel?">
+        </div>
+      </div>
+    `;
+  } else if (game === "bindo-huruf-vokal") {
+    area.innerHTML = `
+      <div class="grid-2">
+        <div>
+          <label class="label-form">Huruf Sebelum Bagian Kosong (Opsional)</label>
+          <input type="text" id="f-depan" class="input-admin" placeholder="Contoh: APOTE (kosongkan jika huruf awal)">
+        </div>
+        <div>
+          <label class="label-form">Huruf Sesudah Bagian Kosong</label>
+          <input type="text" id="f-belakang" class="input-admin" placeholder="Contoh: PEL (untuk melengkapi A-PEL)">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="label-form">Ikon Emoji Pendukung</label>
+          <input type="text" id="f-ikon" class="input-admin" value="📝" placeholder="Contoh: 🍎">
+        </div>
+        <div>
+          <label class="label-form">Petunjuk Saat Anak Salah</label>
+          <input type="text" id="f-tanya" class="input-admin" placeholder="Contoh: Kata baku sesuai KBBI">
+        </div>
+      </div>
+    `;
+  } else if (game === "bindo-suku-kata") {
+    area.innerHTML = `
+      <div class="grid-2">
+        <div>
+          <label class="label-form">Suku Kata Awal</label>
+          <input type="text" id="f-depan" class="input-admin" placeholder="Contoh: se - pe (lalu isi jawaban benar: da)">
+        </div>
+        <div>
+          <label class="label-form">Ikon Emoji Benda</label>
+          <input type="text" id="f-ikon" class="input-admin" value="🚲" placeholder="Contoh: 🚲">
+        </div>
+      </div>
+    `;
+  } else {
+    area.innerHTML = `
+      <div class="grid-2">
+        <div>
+          <label class="label-form">Ikon Emoji</label>
+          <input type="text" id="f-ikon" class="input-admin" value="⭐" placeholder="Contoh: 🌱 atau 🇮🇩">
+        </div>
+        <div>
+          <label class="label-form">Judul / Topik Utama Soal</label>
+          <input type="text" id="f-judul" class="input-admin" placeholder="Contoh: Bagian Tumbuhan: Akar">
+        </div>
+      </div>
+      <label class="label-form">Pertanyaan Lengkap</label>
+      <input type="text" id="f-tanya" class="input-admin" placeholder="Contoh: Apa fungsi utama akar pada tumbuhan?">
+    `;
+  }
+}
+
+function isiContohPR() {
+  const game = document.getElementById("f-game").value;
+  if (game === "mtk-balap-hitung") {
+    document.getElementById("f-judul").value = "15 + 7 = ?";
+    document.getElementById("opsi-0").value = "22";
+    document.getElementById("opsi-1").value = "21";
+    document.getElementById("opsi-2").value = "23";
+  } else if (game === "mtk-hitung-buah") {
+    document.getElementById("f-judul").value = "🍊🍊🍊🍊 + 🍊🍊🍊";
+    document.getElementById("f-tanya").value = "4 jeruk ditambah 3 jeruk sama dengan berapa?";
+    document.getElementById("opsi-0").value = "7";
+    document.getElementById("opsi-1").value = "6";
+    document.getElementById("opsi-2").value = "8";
+    document.getElementById("opsi-3").value = "9";
+  } else if (game === "bindo-huruf-vokal") {
+    document.getElementById("f-depan").value = "JA";
+    document.getElementById("f-belakang").value = "WAL";
+    document.getElementById("f-ikon").value = "📅";
+    document.getElementById("f-tanya").value = "Huruf baku yang benar adalah D (JADWAL)";
+    document.getElementById("opsi-0").value = "D";
+    document.getElementById("opsi-1").value = "T";
+    document.getElementById("opsi-2").value = "G";
+    document.getElementById("opsi-3").value = "B";
+  } else if (game === "bindo-suku-kata") {
+    document.getElementById("f-depan").value = "ke - lin";
+    document.getElementById("f-ikon").value = "🐇";
+    document.getElementById("opsi-0").value = "ci";
+    document.getElementById("opsi-1").value = "si";
+    document.getElementById("opsi-2").value = "ti";
+    document.getElementById("opsi-3").value = "pi";
+  } else {
+    document.getElementById("f-ikon").value = "🌻";
+    document.getElementById("f-judul").value = "Bagian Bunga";
+    document.getElementById("f-tanya").value = "Bagian bunga yang berwarna indah untuk menarik lebah adalah...";
+    document.getElementById("opsi-0").value = "Mahkota Bunga";
+    document.getElementById("opsi-1").value = "Akar Serabut";
+    document.getElementById("opsi-2").value = "Batang Kayu";
+    document.getElementById("opsi-3").value = "Tudung Akar";
+  }
+  document.querySelector('input[name="opsi-benar"][value="0"]').checked = true;
+}
+
+// =========================================================
+// PEREKAM AUDIO MIKROFON (MediaRecorder API)
+// =========================================================
+async function mulaiRekam(slot) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    alert("Browser ini tidak mendukung perekaman mikrofon.");
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    chunksAktif = [];
+    recorderAktif = new MediaRecorder(stream);
+
+    recorderAktif.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) chunksAktif.push(e.data);
+    };
+
+    recorderAktif.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(chunksAktif, { type: recorderAktif.mimeType || "audio/webm" });
+      draftRekaman[slot] = { blob, durasi: detikRekam };
+      document.getElementById(`status-rekam-${slot}`).textContent = `✅ Rekaman siap (${detikRekam} detik). Ketuk Dengar untuk memeriksa.`;
+      document.getElementById(`btn-mulai-rekam-${slot}`).style.display = "inline-flex";
+      document.getElementById(`btn-stop-rekam-${slot}`).style.display = "none";
+      document.getElementById(`btn-putar-rekam-${slot}`).style.display = "inline-flex";
+      if (slot === "soal") document.getElementById("btn-hapus-rekam-soal").style.display = "inline-flex";
+      if (slot === "umum") document.getElementById("btn-simpan-rekam-umum").style.display = "inline-flex";
+    };
+
+    detikRekam = 0;
+    recorderAktif.start();
+    document.getElementById(`btn-mulai-rekam-${slot}`).style.display = "none";
+    document.getElementById(`btn-stop-rekam-${slot}`).style.display = "inline-flex";
+    document.getElementById(`status-rekam-${slot}`).textContent = "🔴 Sedang merekam... 0 detik";
+
+    clearInterval(timerRekam);
+    timerRekam = setInterval(() => {
+      detikRekam++;
+      document.getElementById(`status-rekam-${slot}`).textContent = `🔴 Sedang merekam... ${detikRekam} detik`;
+      if (detikRekam >= 15) hentikanRekam(slot);
+    }, 1000);
+  } catch (err) {
+    alert("Izin mikrofon ditolak atau perangkat tidak memiliki mikrofon.");
+  }
+}
+
+function hentikanRekam(slot) {
+  clearInterval(timerRekam);
+  if (recorderAktif && recorderAktif.state !== "inactive") {
+    recorderAktif.stop();
+  }
+}
+
+function putarPratinjau(slot) {
+  const data = draftRekaman[slot];
+  if (!data || !data.blob) return;
+  const url = URL.createObjectURL(data.blob);
+  const audio = new Audio(url);
+  audio.onended = () => URL.revokeObjectURL(url);
+  audio.play();
+}
+
+function hapusPratinjau(slot) {
+  draftRekaman[slot] = null;
+  document.getElementById(`status-rekam-${slot}`).textContent = "Rekaman dihapus. Silakan rekam ulang jika diperlukan.";
+  document.getElementById(`btn-putar-rekam-${slot}`).style.display = "none";
+  if (slot === "soal") document.getElementById("btn-hapus-rekam-soal").style.display = "none";
+  if (slot === "umum") document.getElementById("btn-simpan-rekam-umum").style.display = "none";
+}
+
+async function simpanSoalKustom() {
+  const gameId = document.getElementById("f-game").value;
+  const jenjang = document.getElementById("f-jenjang").value;
+  const level = document.getElementById("f-level").value;
+
+  const judul = (document.getElementById("f-judul")?.value || "").trim();
+  const tanya = (document.getElementById("f-tanya")?.value || "").trim();
+  const depan = (document.getElementById("f-depan")?.value || "").trim();
+  const belakang = (document.getElementById("f-belakang")?.value || "").trim();
+  const ikon = (document.getElementById("f-ikon")?.value || "⭐").trim();
+
+  const idxBenar = Number(document.querySelector('input[name="opsi-benar"]:checked')?.value || 0);
+  const rawOpsi = [0, 1, 2, 3].map(i => (document.getElementById("opsi-" + i)?.value || "").trim());
+  const opsiTerisi = rawOpsi.filter(x => x !== "");
+  const jawabanBenar = rawOpsi[idxBenar];
+
+  if (!jawabanBenar || opsiTerisi.length < 2) {
+    return alert("Isi minimal 2 pilihan jawaban dan pastikan lingkaran jawaban benar sudah terisi!");
+  }
+  if (!judul && !depan && !belakang) {
+    return alert("Isi teks soal atau kata terlebih dahulu!");
+  }
+
+  const idBaru = "ks_" + Date.now();
+  let voiceId = "";
+  if (draftRekaman.soal && draftRekaman.soal.blob) {
+    voiceId = "vc_" + Date.now();
+    await window.KurikulumSoal.simpanSuaraDB({
+      id: voiceId,
+      kategori: "soal",
+      label: `Soal: ${judul || depan + "_" + belakang}`,
+      blob: draftRekaman.soal.blob,
+      durasi: draftRekaman.soal.durasi,
+      dibuatPada: Date.now()
+    });
+  }
+
+  const daftar = window.KurikulumSoal.ambilSemuaSoalKustom();
+  daftar.unshift({
+    id: idBaru,
+    aktif: true,
+    gameId,
+    jenjang,
+    level,
+    ikon,
+    judul,
+    tanya,
+    depan,
+    belakang,
+    benar: jawabanBenar,
+    opsi: opsiTerisi,
+    voiceId
+  });
+  window.KurikulumSoal.simpanSemuaSoalKustom(daftar);
+
+  // Bersihkan form
+  draftRekaman.soal = null;
+  sesuaikanFormGame();
+  [0, 1, 2, 3].forEach(i => { document.getElementById("opsi-" + i).value = ""; });
+  document.getElementById("status-rekam-soal").textContent = "🎙️ Rekam Suara Pembaca Soal (Opsional)";
+  document.getElementById("btn-putar-rekam-soal").style.display = "none";
+  document.getElementById("btn-hapus-rekam-soal").style.display = "none";
+
+  alert("✅ Soal PR berhasil disimpan dan siap dimainkan!");
+  renderDaftarSoal();
+}
+
+function renderDaftarSoal() {
+  const daftar = window.KurikulumSoal.ambilSemuaSoalKustom();
+  document.getElementById("jumlah-soal-kustom").textContent = daftar.length;
+  const wadah = document.getElementById("daftar-soal-kustom");
+
+  if (!daftar.length) {
+    wadah.innerHTML = `<p style="color:var(--teks-sekunder); font-size:0.92rem;">Belum ada soal PR kustom. Gunakan formulir di atas atau ketuk <strong>Muat Contoh Soal PR</strong>.</p>`;
+    return;
+  }
+
+  wadah.innerHTML = daftar.map(item => {
+    const infoGame = window.HelperKatalog ? window.HelperKatalog.cariGame(item.gameId) : null;
+    const teksSoal = item.judul || `${item.depan}_${item.belakang}`;
+    return `
+      <div class="item-daftar" style="opacity:${item.aktif ? 1 : 0.55};">
+        <div style="flex:1; min-width:210px;">
+          <div style="margin-bottom:4px;">
+            <span class="badge-kecil">${item.jenjang}</span>
+            <span class="badge-kecil" style="background:#7E57C2;">${item.level.toUpperCase()}</span>
+            <span style="font-size:0.82rem; font-weight:800; color:var(--teks-sekunder);">${infoGame ? infoGame.judul : item.gameId}</span>
+          </div>
+          <div style="font-weight:900; font-size:1.05rem;">${item.ikon || ""} ${teksSoal}</div>
+          <div style="font-size:0.86rem; color:#2E7D32; font-weight:800;">Jawaban Benar: ${item.benar} ${item.voiceId ? " • 🎙️ Ada Suara" : ""}</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${item.voiceId ? `<button type="button" class="tombol-anak btn-kecil" style="background:#0288D1;" onclick="window.KurikulumSoal.putarSuaraById('${item.voiceId}')">▶️</button>` : ""}
+          <button type="button" class="tombol-anak btn-kecil" style="background:${item.aktif ? '#4CAF50' : '#94A3B8'};" onclick="toggleAktifSoal('${item.id}')">${item.aktif ? 'ON' : 'OFF'}</button>
+          <button type="button" class="tombol-anak btn-kecil" style="background:#E53935;" onclick="hapusSoalKustom('${item.id}')">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleAktifSoal(id) {
+  const daftar = window.KurikulumSoal.ambilSemuaSoalKustom();
+  const target = daftar.find(x => x.id === id);
+  if (target) target.aktif = !target.aktif;
+  window.KurikulumSoal.simpanSemuaSoalKustom(daftar);
+  renderDaftarSoal();
+}
+
+async function hapusSoalKustom(id) {
+  if (!confirm("Hapus soal PR ini?")) return;
+  let daftar = window.KurikulumSoal.ambilSemuaSoalKustom();
+  const target = daftar.find(x => x.id === id);
+  if (target && target.voiceId) await window.KurikulumSoal.hapusSuaraDB(target.voiceId);
+  daftar = daftar.filter(x => x.id !== id);
+  window.KurikulumSoal.simpanSemuaSoalKustom(daftar);
+  renderDaftarSoal();
+}
+
+async function simpanRekamanUmum() {
+  if (!draftRekaman.umum || !draftRekaman.umum.blob) return;
+  const kategori = document.getElementById("f-kategori-suara").value;
+  const labelInput = document.getElementById("f-label-suara").value.trim();
+  const namaKat = { pujian: "Suara Pujian", koreksi: "Suara Penyemangat", selesai: "Suara Selesai" };
+
+  await window.KurikulumSoal.simpanSuaraDB({
+    id: "vc_" + Date.now(),
+    kategori,
+    label: labelInput || `${namaKat[kategori]} (${new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })})`,
+    blob: draftRekaman.umum.blob,
+    durasi: draftRekaman.umum.durasi,
+    dibuatPada: Date.now()
+  });
+
+  draftRekaman.umum = null;
+  document.getElementById("f-label-suara").value = "";
+  document.getElementById("status-rekam-umum").textContent = "✅ Rekaman tersimpan! Siap merekam suara berikutnya.";
+  document.getElementById("btn-putar-rekam-umum").style.display = "none";
+  document.getElementById("btn-simpan-rekam-umum").style.display = "none";
+  renderDaftarSuara();
+}
+
+async function renderDaftarSuara() {
+  const daftar = await window.KurikulumSoal.ambilSemuaSuaraDB();
+  const khususUmum = daftar.filter(x => x.kategori !== "soal");
+  const wadah = document.getElementById("daftar-rekaman-suara");
+
+  if (!khususUmum.length) {
+    wadah.innerHTML = `<p style="color:var(--teks-sekunder); font-size:0.92rem;">Belum ada rekaman suara motivasi orang tua.</p>`;
+    return;
+  }
+
+  const badgeMap = {
+    pujian: { teks: "🌟 Pujian Benar", warna: "#4CAF50" },
+    koreksi: { teks: "💪 Semangat Salah", warna: "#FF7043" },
+    selesai: { teks: "🏆 Selesai Game", warna: "#7E57C2" }
+  };
+
+  wadah.innerHTML = khususUmum.map(r => {
+    const b = badgeMap[r.kategori] || { teks: r.kategori, warna: "#0288D1" };
+    return `
+      <div class="item-daftar">
+        <div>
+          <span class="badge-kecil" style="background:${b.warna};">${b.teks}</span>
+          <strong style="font-size:0.98rem;">${r.label}</strong>
+          <span style="font-size:0.82rem; color:var(--teks-sekunder);">(${r.durasi || 1} dtk)</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="tombol-anak btn-kecil" style="background:#0288D1;" onclick="window.KurikulumSoal.putarSuaraById('${r.id}')">▶️ Putar</button>
+          <button type="button" class="tombol-anak btn-kecil" style="background:#E53935;" onclick="hapusRekamanSuara('${r.id}')">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function hapusRekamanSuara(id) {
+  if (!confirm("Hapus rekaman suara ini?")) return;
+  await window.KurikulumSoal.hapusSuaraDB(id);
+  renderDaftarSuara();
+}
+
+function muatPengaturanAdmin() {
+  const cfg = window.KurikulumSoal.ambilKonfigOrtu();
+  document.getElementById("f-mode-kustom").value = cfg.modeKustom || "prioritas";
+  document.getElementById("f-suara-ortu-aktif").value = cfg.suaraOrtuAktif === false ? "nonaktif" : "aktif";
+}
+
+function simpanPengaturanAdmin() {
+  const modeKustom = document.getElementById("f-mode-kustom").value;
+  const suaraOrtuAktif = document.getElementById("f-suara-ortu-aktif").value === "aktif";
+  localStorage.setItem("db_konfig_ortu_v1", JSON.stringify({ modeKustom, suaraOrtuAktif }));
+}
+
+function ubahPinOrangTua() {
+  const pinBaru = document.getElementById("f-pin-baru").value.trim();
+  if (!/^\d{4}$/.test(pinBaru)) return alert("PIN harus terdiri dari tepat 4 angka!");
+  if (!window.SistemProfil) return;
+  const profil = window.SistemProfil.ambilProfilAktif();
+  if (!profil) return alert("Buat profil anak di beranda terlebih dahulu.");
+  profil.pinOrangTua = pinBaru;
+  const semua = window.SistemProfil.ambilSemuaLokal();
+  semua[profil.kodePemain] = profil;
+  window.SistemProfil.simpanSemuaLokal(semua);
+  document.getElementById("f-pin-baru").value = "";
+  alert("✅ PIN Orang Tua berhasil diubah menjadi " + pinBaru);
+}
+
+function eksporJSON() {
+  const data = localStorage.getItem("db_soal_kustom_ortu_v1") || "[]";
+  navigator.clipboard?.writeText(data).then(() => {
+    alert("✅ Kode JSON soal PR berhasil disalin ke Clipboard! Kamu bisa menempelkannya di WhatsApp untuk dikirim ke HP lain.");
+  }).catch(() => {
+    prompt("Salin kode soal PR berikut:", data);
+  });
+}
+
+function imporJSON() {
+  const teks = prompt("Tempelkan kode JSON soal PR dari perangkat lain:");
+  if (!teks) return;
+  try {
+    const parsed = JSON.parse(teks);
+    if (!Array.isArray(parsed)) throw new Error("Format tidak valid");
+    const lama = window.KurikulumSoal.ambilSemuaSoalKustom();
+    const gabungan = [...parsed, ...lama];
+    window.KurikulumSoal.simpanSemuaSoalKustom(gabungan);
+    renderDaftarSoal();
+    alert(`✅ Berhasil mengimpor ${parsed.length} soal PR!`);
+  } catch (e) {
+    alert("❌ Kode JSON tidak valid. Pastikan seluruh teks tersalin utuh.");
+  }
+}
+</script>
+</body>
+</html>
