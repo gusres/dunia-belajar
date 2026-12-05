@@ -7,6 +7,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="core/tema.css">
   <script src="core/katalog-game.js"></script>
+  <script src="core/kurikulum-soal.js"></script>
   <script src="core/ui-shell.js"></script>
   <script src="core/audio-ai.js"></script>
   <script type="module" src="core/profil-cloud.js"></script>
@@ -22,7 +23,6 @@
     .tab-btn { background: var(--bg-kartu); color: var(--teks-utama); border: var(--border-kartu); border-radius: 14px; padding: 10px 6px; font-weight: 900; font-size: 0.96rem; cursor: pointer; }
     .tab-btn.aktif { background: var(--aksen-utama); color: #FFF; }
 
-    /* Kartu besar & jelas untuk Jenjang, Pelajaran, Tema, & Game */
     .grid-jenjang { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
     .grid-kartu { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
     .kartu-klik { cursor: pointer; transition: transform 0.12s; text-align: center; padding: 14px 10px; }
@@ -39,6 +39,7 @@
     .modal-isi { max-width: 500px; width: 100%; max-height: 94dvh; overflow-y: auto; padding: 14px; }
     .grid-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .badge-jenjang { display: inline-block; padding: 3px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 900; background: var(--aksen-kedua); color: #FFF; }
+    .badge-pr { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 0.78rem; font-weight: 900; background: #4CAF50; color: #FFF; margin-top: 4px; }
 
     .pilih-level-grup { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 10px; }
     .btn-level { padding: 8px 4px; border-radius: 10px; border: 2px solid #CBD5E1; background: var(--bg-kartu); color: var(--teks-utama); font-weight: 900; font-size: 0.9rem; cursor: pointer; }
@@ -99,10 +100,10 @@
       <button class="tab-btn" id="tab-rapor" onclick="pindahTab('rapor')">📊 Rapor Ortu</button>
     </div>
 
-    <!-- TAB 1: KURIKULUM 4 LAPIS (JENJANG -> PELAJARAN -> TEMA -> GAME) -->
+    <!-- TAB 1: KURIKULUM 4 LAPIS -->
     <div id="konten-belajar">
 
-      <!-- LAPIS 1: PILIH JENJANG (PAUD, TK, SD KELAS 1 - 6) -->
+      <!-- LAPIS 1: PILIH JENJANG -->
       <div id="lapis-jenjang">
         <div class="bar-navigasi-lapis">
           <h3 style="margin:0; font-size:1.15rem;">1. Pilih Jenjang Kelas</h3>
@@ -154,15 +155,16 @@
       </div>
     </div>
 
-    <!-- TAB 3: RAPOR ORANG TUA -->
+    <!-- TAB 3: RAPOR ORANG TUA & PINTASAN ADMIN -->
     <div id="konten-rapor" style="display:none;">
       <div class="kartu-tema" id="kunci-rapor" style="text-align:center;">
         <h3 style="font-size:1.2rem;">🔒 Area Orang Tua</h3>
         <p style="font-size:0.95rem; color:var(--teks-sekunder);">Masukkan PIN Orang Tua (bawaan: <strong>1234</strong>)</p>
         <input type="password" id="pin-rapor" inputmode="numeric" maxlength="4" class="input-anak" style="max-width:170px; text-align:center;" placeholder="1234">
-        <br><button class="tombol-anak" onclick="bukaRaporOrtu()">Buka Rapor</button>
+        <br><button class="tombol-anak" onclick="bukaRaporOrtu()">Buka Rapor &amp; Panel PR</button>
       </div>
       <div class="kartu-tema" id="isi-rapor" style="display:none;">
+        <button class="tombol-anak" style="width:100%; margin-bottom:14px;" onclick="window.location.href='admin-ortu'">📝 Kelola Soal PR &amp; Rekam Suara Ortu</button>
         <h3 style="margin:0 0 10px; font-size:1.15rem;">📈 Rapor Akurasi Belajar</h3>
         <div id="tabel-rapor"></div>
       </div>
@@ -301,7 +303,6 @@ function tampilLapis(namaLapis) {
   });
 }
 
-// LAPIS 1: RENDER SEMUA JENJANG (PAUD, TK, SD KELAS 1 - 6)
 function renderJenjang() {
   const daftar = Object.values(window.DAFTAR_JENJANG);
   document.getElementById("grid-jenjang").innerHTML = daftar.map(j => `
@@ -366,12 +367,14 @@ function pilihTemaMateri(idTema) {
   document.getElementById("grid-game").innerHTML = daftarGame.map(g => {
     const prog = profil?.progresGame?.[g.id];
     const bintangGame = prog ? prog.bintang : 0;
+    const jmlPR = window.KurikulumSoal ? window.KurikulumSoal.hitungSoalKustomGame(g.id) : 0;
     return `
       <div class="kartu-tema kartu-klik" onclick="pilihGame('${g.id}')">
         <div class="ikon-besar">${g.ikon}</div>
         <div class="judul-kartu">${g.judul}</div>
         <div class="desk-kartu">${g.deskripsi}</div>
         <div style="font-size:0.9rem; font-weight:900; color:var(--aksen-utama);">Level: Mudah–Sulit • ⭐ ${bintangGame}</div>
+        ${jmlPR > 0 ? `<div class="badge-pr">📌 ${jmlPR} Soal PR Aktif</div>` : ""}
       </div>
     `;
   }).join("");
