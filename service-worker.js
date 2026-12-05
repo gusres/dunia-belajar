@@ -4,7 +4,6 @@
 const NAMA_CACHE = "dunia-belajar-v1";
 const ASET_INTI = [
   "./",
-  "./index.html",
   "./manifest.json",
   "./core/katalog-game.js",
   "./core/profil-cloud.js",
