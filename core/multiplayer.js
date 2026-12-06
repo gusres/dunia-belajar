@@ -1,12 +1,12 @@
 /**
- * core/multiplayer.js — Ruang Mabar Online & Sinkronisasi Progres Multi-Username
+ * core/multiplayer.js — Mesin Mabar Online Real-Time (2 - 4 HP) & Peringkat
  */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getDatabase,
   ref,
-  get,
   set,
+  get,
   update,
   onValue,
   off
@@ -25,12 +25,13 @@ const firebaseConfig = {
 let rtdb = null;
 try {
   const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-  rtdb = getDatabase(app);
-} catch (err) {
-  console.warn("Realtime Database multiplayer gagal inisialisasi:", err.message);
+  if (firebaseConfig.databaseURL) rtdb = getDatabase(app);
+} catch (e) {
+  console.warn("RTDB Multiplayer tidak aktif:", e.message);
 }
 
-let refPantauanAktif = null;
+let refAktif = null;
+let cbAktif = null;
 
 function normalisasiUser(raw) {
   return String(raw || "")
@@ -41,227 +42,287 @@ function normalisasiUser(raw) {
     .slice(0, 20);
 }
 
-async function ambilInfoPemain(usernameRaw, namaCadangan = "Pemain") {
-  const username = normalisasiUser(usernameRaw);
-  if (!username) {
-    return { username: "", nama: namaCadangan, avatar: "🎮", terdaftar: false };
+function normalisasiDaftarPemain(data) {
+  if (!data) return [];
+  if (Array.isArray(data.pemain)) {
+    return data.pemain.filter(Boolean);
   }
-
-  if (window.SistemProfil?.ambilProfilByUsername) {
-    const p = await window.SistemProfil.ambilProfilByUsername(username);
-    if (p) {
-      return {
-        username: p.kodePemain,
-        nama: p.nama || p.kodePemain,
-        avatar: p.avatar || "🚀",
-        terdaftar: true
-      };
-    }
+  if (data.pemain && typeof data.pemain === "object") {
+    return Object.keys(data.pemain)
+      .sort((a, b) => Number(a) - Number(b))
+      .map(k => data.pemain[k])
+      .filter(Boolean);
   }
-
-  return { username, nama: username, avatar: "🎮", terdaftar: false };
+  // Kompatibilitas struktur lama pemain1 / pemain2
+  const hasil = [];
+  if (data.pemain1) hasil.push({ slot: 0, ...data.pemain1 });
+  if (data.pemain2) hasil.push({ slot: 1, ...data.pemain2 });
+  return hasil;
 }
 
-async function validasiDaftarUsername(daftarRaw = []) {
-  const hasil = [];
-  const tidakDitemukan = [];
+async function cekUsernameTerdaftar(usernameRaw) {
+  const kode = normalisasiUser(usernameRaw);
+  if (!kode) return { valid: true, kosong: true, kode: "" };
 
-  for (let i = 0; i < daftarRaw.length; i++) {
-    const clean = normalisasiUser(daftarRaw[i]);
-    if (!clean) {
-      hasil.push({ indeks: i, username: "", nama: `Pemain ${i + 1}`, terdaftar: false });
-      continue;
-    }
-    const info = await ambilInfoPemain(clean, `Pemain ${i + 1}`);
-    hasil.push({ indeks: i, ...info });
-    if (!info.terdaftar) {
-      tidakDitemukan.push(clean);
-    }
+  const semuaLokal = window.SistemProfil?.ambilSemuaLokal?.() || {};
+  if (semuaLokal[kode]) return { valid: true, kode, profil: semuaLokal[kode] };
+
+  if (window.SistemProfil?.ambilProfilByUsername) {
+    const profil = await window.SistemProfil.ambilProfilByUsername(kode);
+    if (profil) return { valid: true, kode, profil };
   }
+  return { valid: false, kode };
+}
 
+async function validasiDaftarUsername(daftarRaw) {
+  const tidakDitemukan = [];
+  const bersih = [];
+  for (const item of daftarRaw) {
+    const u = normalisasiUser(item);
+    bersih.push(u);
+    if (!u) continue;
+    const cek = await cekUsernameTerdaftar(u);
+    if (!cek.valid) tidakDitemukan.push(u);
+  }
   return {
     valid: tidakDitemukan.length === 0,
-    daftar: hasil,
+    usernames: bersih,
     tidakDitemukan
   };
 }
 
-async function buatRuangOnline(gameId, tipeMode = "online-vs", usernameHostRaw = "", jenjang = "TK", level = "mudah") {
-  if (!rtdb) {
-    return { sukses: false, pesan: "Koneksi Firebase belum siap. Periksa jaringan internet." };
-  }
+async function buatRuangOnline(gameId, tipeMode = "online-vs", hostUsernameRaw = "", jenjang = "PAUD_TK", level = "1", maksPemain = 4) {
+  if (!rtdb) return { sukses: false, pesan: "Koneksi internet dibutuhkan untuk Mabar Online." };
 
-  const profilAktif = window.SistemProfil?.ambilProfilAktif?.();
-  const userHost = normalisasiUser(usernameHostRaw || profilAktif?.kodePemain);
-  const infoHost = await ambilInfoPemain(userHost, "Pemain 1");
-
-  let kode = "";
-  for (let percobaan = 0; percobaan < 8; percobaan++) {
-    const kandidat = String(Math.floor(1000 + Math.random() * 9000));
-    const snap = await get(ref(rtdb, `ruang_mabar/${kandidat}`));
-    if (!snap.exists()) {
-      kode = kandidat;
-      break;
-    }
-  }
-
-  if (!kode) {
-    return { sukses: false, pesan: "Gagal membuat kode ruang unik. Coba lagi." };
-  }
+  const profil = window.SistemProfil?.ambilProfilAktif?.();
+  const hostUser = normalisasiUser(hostUsernameRaw) || profil?.kodePemain || "";
+  const hostNama = hostUser || profil?.nama || "Pemain 1";
+  const hostAvatar = profil?.avatar || "🐰";
+  const kode = String(Math.floor(1000 + Math.random() * 9000));
 
   const dataRuang = {
     kode,
     gameId,
     tipeMode,
     jenjang,
-    level,
+    level: String(level || "1"),
+    maksPemain: Math.min(4, Math.max(2, Number(maksPemain || 4))),
     status: "menunggu",
-    pemain1: {
-      username: infoHost.username,
-      nama: infoHost.nama,
-      avatar: infoHost.avatar,
-      skor: 0,
-      selesai: false
-    },
-    pemain2: null,
-    dibuatPada: new Date().toISOString()
+    pemain: [
+      {
+        slot: 0,
+        username: hostUser,
+        nama: hostNama,
+        avatar: hostAvatar,
+        skor: 0,
+        selesai: false
+      }
+    ],
+    dibuatPada: Date.now()
   };
 
   try {
     await set(ref(rtdb, `ruang_mabar/${kode}`), dataRuang);
-    return {
-      sukses: true,
-      kode,
-      hostUsername: infoHost.username
-    };
-  } catch (err) {
-    return { sukses: false, pesan: "Gagal menulis ruang ke server: " + err.message };
+    return { sukses: true, kode, hostUser, maksPemain: dataRuang.maksPemain };
+  } catch (e) {
+    return { sukses: false, pesan: e.message };
   }
 }
 
-async function gabungRuangOnline(kodeRaw, usernameTamuRaw = "") {
-  if (!rtdb) {
-    return { sukses: false, pesan: "Koneksi Firebase belum siap. Periksa jaringan internet." };
+async function mulaiPertandinganOnline(kode) {
+  if (!rtdb || !kode) return false;
+  try {
+    await update(ref(rtdb, `ruang_mabar/${kode}`), {
+      status: "main",
+      mulaiPada: Date.now()
+    });
+    return true;
+  } catch (e) {
+    return false;
   }
+}
 
-  const kode = String(kodeRaw || "").trim();
-  if (!kode) return { sukses: false, pesan: "Masukkan 4 angka kode ruang!" };
+async function gabungRuangOnline(kode, usernameTamuRaw = "") {
+  if (!rtdb) return { sukses: false, pesan: "Koneksi internet dibutuhkan untuk Mabar Online." };
 
-  const profilAktif = window.SistemProfil?.ambilProfilAktif?.();
-  const userTamu = normalisasiUser(usernameTamuRaw || profilAktif?.kodePemain);
+  const kodeBersih = String(kode || "").trim();
+  const snap = await get(ref(rtdb, `ruang_mabar/${kodeBersih}`));
+  if (!snap.exists()) return { sukses: false, pesan: "Kode ruang tidak ditemukan atau sudah berakhir." };
 
+  const data = snap.val();
+  const daftarPemain = normalisasiDaftarPemain(data);
+
+  const profil = window.SistemProfil?.ambilProfilAktif?.();
+  const userTamu = normalisasiUser(usernameTamuRaw) || profil?.kodePemain || "";
+
+  // Jika pemain sudah pernah masuk ruang ini (misal refresh halaman), kembalikan slot-nya
   if (userTamu) {
-    const cek = await ambilInfoPemain(userTamu, "Pemain 2");
-    if (!cek.terdaftar) {
+    const sudahAda = daftarPemain.find(p => p.username === userTamu);
+    if (sudahAda) {
       return {
-        sukses: false,
-        pesan: `Username "${userTamu}" belum terdaftar. Periksa penulisan username atau kosongkan jika bermain sebagai tamu.`
+        sukses: true,
+        kode: kodeBersih,
+        gameId: data.gameId,
+        tipeMode: data.tipeMode || "online-vs",
+        jenjang: data.jenjang || "PAUD_TK",
+        level: data.level || "1",
+        slot: sudahAda.slot,
+        me: userTamu
       };
     }
   }
 
-  try {
-    const ruangRef = ref(rtdb, `ruang_mabar/${kode}`);
-    const snap = await get(ruangRef);
-    if (!snap.exists()) {
-      return { sukses: false, pesan: `Ruang "${kode}" tidak ditemukan atau sudah berakhir.` };
-    }
-
-    const ruang = snap.val();
-    if (ruang.status !== "menunggu" && ruang.pemain2) {
-      return { sukses: false, pesan: "Ruang ini sudah penuh (2 pemain sudah masuk)." };
-    }
-
-    if (userTamu && ruang.pemain1?.username === userTamu) {
-      return { sukses: false, pesan: `Username "${userTamu}" sudah dipakai Pemain 1 di ruang ini.` };
-    }
-
-    const infoTamu = await ambilInfoPemain(userTamu, "Pemain 2");
-    await update(ruangRef, {
-      status: "main",
-      pemain2: {
-        username: infoTamu.username,
-        nama: infoTamu.nama,
-        avatar: infoTamu.avatar,
-        skor: 0,
-        selesai: false
-      }
-    });
-
-    return {
-      sukses: true,
-      kode,
-      gameId: ruang.gameId,
-      tipeMode: ruang.tipeMode || "online-vs",
-      jenjang: ruang.jenjang || "TK",
-      level: ruang.level || "mudah",
-      me: infoTamu.username,
-      lawan: ruang.pemain1?.username || "Pemain 1"
-    };
-  } catch (err) {
-    return { sukses: false, pesan: "Gagal bergabung ke ruang: " + err.message };
+  if (data.status === "selesai") {
+    return { sukses: false, pesan: "Pertandingan di ruang ini sudah selesai." };
   }
+
+  const maks = Math.min(4, Math.max(2, Number(data.maksPemain || 4)));
+  if (daftarPemain.length >= maks) {
+    return { sukses: false, pesan: `Ruang sudah penuh (${maks}/${maks} pemain).` };
+  }
+
+  if (userTamu) {
+    const cek = await cekUsernameTerdaftar(userTamu);
+    if (!cek.valid) {
+      return {
+        sukses: false,
+        pesan: `Username "${userTamu}" tidak ditemukan di Cloud. Buat profil dulu atau kosongkan username untuk main sebagai tamu.`
+      };
+    }
+  }
+
+  const slotBaru = daftarPemain.length;
+  const avatarSlot = ["🐰", "🦊", "🐼", "🐯"][slotBaru % 4];
+  const namaTamu = userTamu || profil?.nama || `Pemain ${slotBaru + 1}`;
+
+  daftarPemain.push({
+    slot: slotBaru,
+    username: userTamu,
+    nama: namaTamu,
+    avatar: profil?.avatar || avatarSlot,
+    skor: 0,
+    selesai: false
+  });
+
+  await update(ref(rtdb, `ruang_mabar/${kodeBersih}`), {
+    pemain: daftarPemain
+  });
+
+  return {
+    sukses: true,
+    kode: kodeBersih,
+    gameId: data.gameId,
+    tipeMode: data.tipeMode || "online-vs",
+    jenjang: data.jenjang || "PAUD_TK",
+    level: data.level || "1",
+    slot: slotBaru,
+    me: userTamu || namaTamu
+  };
 }
 
 function pantauRuang(kode, callback) {
+  if (!rtdb) return;
   hentikanPantauan();
-  if (!rtdb || !kode) return;
-  refPantauanAktif = ref(rtdb, `ruang_mabar/${kode}`);
-  onValue(refPantauanAktif, (snap) => {
-    if (snap.exists()) callback(snap.val());
+  refAktif = ref(rtdb, `ruang_mabar/${kode}`);
+  cbAktif = onValue(refAktif, (snap) => {
+    if (snap.exists()) {
+      const val = snap.val();
+      val.daftarPemain = normalisasiDaftarPemain(val);
+      callback(val);
+    }
   });
 }
 
 function hentikanPantauan() {
-  if (refPantauanAktif) {
-    try { off(refPantauanAktif); } catch (e) {}
-    refPantauanAktif = null;
+  if (refAktif && cbAktif) {
+    off(refAktif, "value", cbAktif);
+    refAktif = null;
+    cbAktif = null;
   }
 }
 
-async function kirimSkorOnline(kodeRuang, slotPemain, skorBaru, selesai = false) {
-  if (!rtdb || !kodeRuang || !slotPemain) return;
+async function kirimSkorSlot(kode, slot, skor, selesai = false, menangkanRuang = false) {
+  if (!rtdb || !kode) return;
+  const s = Math.max(0, Number(slot || 0));
+  const patch = {
+    [`pemain/${s}/skor`]: Number(skor || 0),
+    [`pemain/${s}/selesai`]: Boolean(selesai)
+  };
+  if (menangkanRuang) {
+    patch.status = "selesai";
+    patch.pemenangSlot = s;
+  }
   try {
-    await update(ref(rtdb, `ruang_mabar/${kodeRuang}/${slotPemain}`), {
-      skor: skorBaru,
-      selesai
-    });
+    await update(ref(rtdb, `ruang_mabar/${kode}`), patch);
   } catch (e) {}
 }
 
-/**
- * Mencatat hasil akhir game untuk seluruh username peserta (Split-Screen VS/Co-op)
- * daftarPemain: [{ username: "AYAH", nama: "AYAH", benar: 6, salah: 4 }, ...]
- */
-async function catatProgresMabar(gameId, daftarPemain = [], tipeTim = "vs") {
-  window.__progresMabarTercatat = true;
-  if (!window.SistemProfil?.catatHasilKeUsername) return;
-
-  const totalBenarTim = daftarPemain.reduce((acc, p) => acc + (p.benar || 0), 0);
-  const totalSalahTim = daftarPemain.reduce((acc, p) => acc + (p.salah || 0), 0);
-
-  for (const p of daftarPemain) {
-    const user = normalisasiUser(p.username);
-    if (!user) continue;
-
-    const benar = tipeTim === "coop" ? totalBenarTim : (p.benar || 0);
-    const salah = tipeTim === "coop" ? totalSalahTim : (p.salah || 0);
-    const bintang = benar;
-
-    await window.SistemProfil.catatHasilKeUsername(user, gameId, benar, salah, bintang);
-  }
+async function kirimSkorOnline(kode, peran, skor, selesai = false) {
+  const slot = peran === "pemain1" ? 0 : 1;
+  return kirimSkorSlot(kode, slot, skor, selesai, selesai);
 }
 
-const MesinMultiplayer = {
+function hitungBonusBintang(daftarSkor, tipeMode = "vs") {
+  const jumlah = daftarSkor.length;
+  if (jumlah === 0) return [];
+  if (tipeMode === "coop" || tipeMode === "online-coop") {
+    const totalTim = daftarSkor.reduce((a, b) => a + b, 0);
+    const bonusTim = Math.max(2, Math.ceil(totalTim / jumlah));
+    return daftarSkor.map(() => bonusTim);
+  }
+
+  const unikTerurut = Array.from(new Set(daftarSkor)).sort((a, b) => b - a);
+  return daftarSkor.map((skor) => {
+    const peringkat = unikTerurut.indexOf(skor);
+    if (peringkat === 0) return 5;
+    if (peringkat === 1) return 3;
+    if (peringkat === 2) return 2;
+    return 1;
+  });
+}
+
+async function catatProgresMabar(gameId, daftarPemain, tipeMode = "vs") {
+  if (!window.SistemProfil?.catatHasilKeUsername) return [];
+  const daftarSkor = daftarPemain.map(p => Number(p.benar || p.skor || 0));
+  const daftarBonus = hitungBonusBintang(daftarSkor, tipeMode);
+  const ringkasan = [];
+
+  for (let i = 0; i < daftarPemain.length; i++) {
+    const p = daftarPemain[i];
+    const benar = Number(p.benar || p.skor || 0);
+    const salah = Number(p.salah || 0);
+    const bonus = daftarBonus[i] || 1;
+    const totalBintang = benar + bonus;
+
+    ringkasan.push({
+      nama: p.nama || p.username || `Pemain ${i + 1}`,
+      username: p.username || "",
+      benar,
+      bonus,
+      totalBintang
+    });
+
+    if (p.username) {
+      await window.SistemProfil.catatHasilKeUsername(p.username, gameId, benar, salah, totalBintang);
+    }
+  }
+
+  window.__progresMabarTercatat = true;
+  return ringkasan;
+}
+
+window.MesinMultiplayer = {
   normalisasiUser,
-  ambilInfoPemain,
+  normalisasiDaftarPemain,
+  cekUsernameTerdaftar,
   validasiDaftarUsername,
   buatRuangOnline,
+  mulaiPertandinganOnline,
   gabungRuangOnline,
   pantauRuang,
   hentikanPantauan,
+  kirimSkorSlot,
   kirimSkorOnline,
+  hitungBonusBintang,
   catatProgresMabar
 };
-
-window.MesinMultiplayer = MesinMultiplayer;
