@@ -11,7 +11,7 @@
   <script src="core/ui-shell.js"></script>
   <script src="core/audio-ai.js?v=111"></script>
   <script type="module" src="core/profil-cloud.js?v=114"></script>
-  <script type="module" src="core/multiplayer.js?v=113"></script>
+  <script type="module" src="core/multiplayer.js?v=114"></script>
   <style>
     body { padding: 10px 14px; }
     .wadah-utama { max-width: 920px; margin: 0 auto; padding-bottom: 24px; }
@@ -697,13 +697,14 @@ async function buatRuangMabar() {
     `;
   });
 }
+
 function bukaModalGabungMabar() {
   const profilAktif = window.SistemProfil?.ambilProfilAktif?.();
   document.getElementById("input-username-gabung").value = profilAktif?.kodePemain || "";
   document.getElementById("modal-gabung").style.display = "flex";
 }
 
-aasync function prosesGabungRuang() {
+async function prosesGabungRuang() {
   const kode = document.getElementById("input-kode-ruang").value.trim();
   const usernameTamu = bersihkanFormatUsername(document.getElementById("input-username-gabung").value);
   if (!kode || !window.MesinMultiplayer) return;
