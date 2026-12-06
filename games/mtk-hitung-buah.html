@@ -3,251 +3,389 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hitung Buah - Dunia Belajar</title>
+  <title>Hitung Buah &amp; Benda — Dunia Belajar</title>
   <link rel="stylesheet" href="../core/tema.css">
   <script src="../core/katalog-game.js"></script>
   <script src="../core/kurikulum-soal.js"></script>
   <script src="../core/ui-shell.js"></script>
   <script src="../core/audio-ai.js?v=111"></script>
-  <script type="module" src="../core/profil-cloud.js"></script>
-  <script type="module" src="../core/multiplayer.js"></script>
+  <script type="module" src="../core/profil-cloud.js?v=113"></script>
+  <script type="module" src="../core/multiplayer.js?v=113"></script>
   <style>
-    * { box-sizing: border-box; user-select: none; }
-    body { margin: 0; padding: 10px; min-height: 100dvh; display: flex; flex-direction: column; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .pill { background: var(--bg-kartu); border: var(--border-kartu); padding: 6px 12px; border-radius: 99px; font-weight: 900; font-size: 0.9rem; }
-    .arena { flex: 1; max-width: 860px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
-    .kotak-buah { background: var(--bg-kartu); border: var(--border-kartu); border-radius: 20px; padding: 14px; text-align: center; min-height: 190px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-    .wadah-emoji { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px 0; max-width: 540px; }
-    .item-buah { font-size: clamp(2.2rem, 6vw, 3.2rem); cursor: pointer; transition: transform 0.12s; padding: 4px; border-radius: 12px; }
-    .item-buah.terhitung { transform: scale(1.18); background: rgba(255, 213, 79, 0.35); }
+    body { padding: 10px 12px; margin: 0; }
+    .wadah-game { max-width: 780px; margin: 0 auto; padding-bottom: 24px; }
+    .bar-atas { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .papan-pemain { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .kartu-pemain { padding: 8px 10px; border-radius: 14px; border: 3px solid transparent; background: var(--bg-kartu, #FFF); text-align: center; transition: transform 0.15s, border-color 0.15s; }
+    .kartu-pemain.giliran { border-color: var(--aksen-utama, #FF7043); transform: scale(1.03); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+    .nama-pemain { font-weight: 900; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .skor-pemain { font-weight: 900; font-size: 1.05rem; color: var(--aksen-utama, #FF7043); margin-top: 2px; }
+
+    .area-soal { padding: 14px; text-align: center; transition: transform 0.25s; }
+    .area-soal.putar-meja { transform: rotate(180deg); }
+    .banner-giliran { display: inline-block; padding: 5px 14px; border-radius: 99px; font-weight: 900; font-size: 0.92rem; background: var(--aksen-utama, #FF7043); color: #FFF; margin-bottom: 8px; }
+    .teks-pertanyaan { font-size: 1.2rem; font-weight: 900; margin: 6px 0 12px; line-height: 1.35; }
+    .kotak-buah { background: var(--bg-arena, #F1F5F9); border-radius: 18px; padding: 14px 10px; min-height: 130px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px; user-select: none; }
+    .item-buah { font-size: 2.5rem; line-height: 1.1; display: inline-block; animation: munculBuah 0.22s ease-out; }
+    .item-buah.kecil { font-size: 1.95rem; }
+    @keyframes munculBuah { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
     .grid-opsi { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .btn-opsi { font-size: 1.7rem; font-weight: 900; padding: 16px; border-radius: 18px; border: var(--border-kartu); background: var(--bg-kartu); color: var(--teks-utama); cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.12); }
-    .btn-opsi:active { transform: translateY(2px); }
-    .btn-opsi.benar { background: #22C55E !important; color: #FFF !important; }
-    .btn-opsi.salah { background: #EF4444 !important; color: #FFF !important; }
-    .bar-pemain { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-    .kartu-p { background: var(--bg-kartu); border: var(--border-kartu); padding: 6px 12px; border-radius: 12px; font-weight: 900; font-size: 0.88rem; }
-    .kartu-p.giliran { border-color: var(--aksen-utama); background: var(--aksen-utama); color: #FFF; }
-    .layar-selesai { display: none; text-align: center; padding: 20px; background: var(--bg-kartu); border: var(--border-kartu); border-radius: 22px; margin: auto; max-width: 460px; width: 100%; }
+    .btn-opsi { padding: 14px 10px; font-size: 1.45rem; font-weight: 900; border-radius: 16px; border: 3px solid #CBD5E1; background: var(--bg-kartu, #FFF); color: var(--teks-utama, #1E293B); cursor: pointer; min-height: 62px; }
+    .btn-opsi:active { transform: scale(0.96); }
+    .btn-opsi.benar { background: #22C55E; border-color: #15803D; color: #FFF; }
+    .btn-opsi.salah { background: #EF4444; border-color: #B91C1C; color: #FFF; }
+
+    .umpan-balik { min-height: 28px; font-weight: 900; font-size: 1.05rem; margin-top: 10px; }
+    .bar-progres { height: 10px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .isi-progres { height: 100%; background: var(--aksen-kedua, #0288D1); width: 0%; transition: width 0.25s; }
   </style>
 </head>
 <body>
-<div class="arena" id="layar-main">
-  <div class="topbar">
-    <button class="tombol-anak" style="background:#64748B; padding:6px 12px; min-height:40px; font-size:0.88rem;" onclick="kembaliBeranda()">⬅️ Menu</button>
-    <div class="pill">🍎 Soal <span id="no-soal">1</span>/10</div>
-    <div class="pill" id="info-skor">⭐ 0</div>
-    <button class="tombol-anak" style="background:var(--aksen-kedua); padding:6px 12px; min-height:40px; font-size:0.9rem;" onclick="AudioAI.playInstruksi('mtk_hitung_buah')">🔊</button>
+<div class="wadah-game">
+
+  <!-- BAR ATAS -->
+  <div class="bar-atas">
+    <button class="tombol-anak" style="background:#64748B; padding:8px 14px; min-height:42px; font-size:0.9rem;" onclick="kembaliBeranda()">⬅️ Beranda</button>
+    <div style="font-weight:900; font-size:0.95rem;" id="label-ronde">Soal 1 / 10</div>
+    <div style="display:flex; gap:6px;">
+      <button class="tombol-anak" id="btn-putar-meja" style="display:none; background:#0288D1; padding:8px 10px; min-height:42px; font-size:0.86rem;" onclick="togglePutarMeja()" title="Putar layar untuk pemain seberang meja">🔄 Meja</button>
+      <button class="tombol-anak" id="btn-suara" style="background:var(--aksen-kedua, #0288D1); padding:8px 12px; min-height:42px; font-size:0.95rem;" onclick="toggleSuara()">🔊</button>
+    </div>
   </div>
 
-  <div class="bar-pemain" id="bar-pemain"></div>
+  <!-- PAPAN SKOR PEMAIN -->
+  <div class="papan-pemain" id="papan-pemain"></div>
 
-  <div class="kotak-buah">
-    <div style="font-weight:900; font-size:1.1rem;" id="teks-perintah">Sentuh buah untuk menghitung, lalu pilih angkanya!</div>
-    <div class="wadah-emoji" id="wadah-buah"></div>
-    <div style="font-size:0.88rem; font-weight:800; color:var(--teks-sekunder);" id="info-sentuh">Hitungan sentuh: 0</div>
+  <!-- LAYAR PERMAINAN -->
+  <div id="layar-main" class="kartu-tema area-soal">
+    <div class="bar-progres"><div class="isi-progres" id="isi-progres"></div></div>
+    <div id="banner-giliran" class="banner-giliran" style="display:none;">Giliran: Pemain 1</div>
+    <div class="teks-pertanyaan" id="teks-pertanyaan">Ada berapa jumlah buah di bawah ini?</div>
+    <div class="kotak-buah" id="kotak-buah"></div>
+    <div class="grid-opsi" id="grid-opsi"></div>
+    <div class="umpan-balik" id="umpan-balik"></div>
   </div>
 
-  <div class="grid-opsi" id="wadah-opsi"></div>
-</div>
-
-<div class="layar-selesai" id="layar-selesai">
-  <div style="font-size:4rem;">🏆</div>
-  <h2 style="margin:6px 0;">Hebat! Permainan Selesai!</h2>
-  <p id="ringkasan-akhir" style="font-weight:800; font-size:1.05rem;"></p>
-  <div style="display:flex; gap:10px; justify-content:center; margin-top:14px;">
-    <button class="tombol-anak" onclick="location.reload()">🔄 Main Lagi</button>
-    <button class="tombol-anak" style="background:#64748B;" onclick="kembaliBeranda()">🏠 Beranda</button>
+  <!-- LAYAR SELESAI -->
+  <div id="layar-selesai" class="kartu-tema" style="display:none; text-align:center; padding:22px 16px;">
+    <div style="font-size:4rem;">🏆</div>
+    <h2 style="margin:6px 0; font-size:1.5rem;">Permainan Selesai!</h2>
+    <p id="ringkasan-akhir" style="font-size:1.08rem; font-weight:800; line-height:1.6; margin:12px 0 18px;"></p>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="tombol-anak" onclick="window.location.reload()">🔄 Main Lagi</button>
+      <button class="tombol-anak" style="background:var(--aksen-kedua, #0288D1);" onclick="kembaliBeranda()">🏠 Kembali ke Beranda</button>
+    </div>
   </div>
+
 </div>
 
 <script>
 const GAME_ID = "mtk-hitung-buah";
-const Q = new URLSearchParams(location.search);
+const Q = new URLSearchParams(window.location.search);
 const MODE = Q.get("mode") || "solo";
-const JENJANG = Q.get("jenjang") || "TK";
-const LEVEL = Q.get("level") || "mudah";
-const JML_PEMAIN = Math.max(1, Math.min(4, Number(Q.get("pemain") || 1)));
-const TIPE_TIM = Q.get("tim") || "vs";
+const JENJANG = (Q.get("jenjang") || "TK").toUpperCase();
+const LEVEL = (Q.get("level") || "mudah").toLowerCase();
+const JML_PEMAIN = Math.min(4, Math.max(2, parseInt(Q.get("pemain") || "2", 10)));
+const TIM = Q.get("tim") || "vs";
+const RUANG = Q.get("ruang") || "";
+const ME_USER = (Q.get("me") || "").toUpperCase();
+const LAWAN_USER = (Q.get("lawan") || "").toUpperCase();
 
-const BUAH_LIST = ["🍎", "🍊", "🍌", "🍓", "🍇", "🍉", "🍍", "🥭", "🍑", "🍒"];
-let indeksSoal = 0, hitunganSentuh = 0, terkunci = false;
+const DAFTAR_BUAH = [
+  { ikon: "🍎", nama: "apel" },
+  { ikon: "🍌", nama: "pisang" },
+  { ikon: "🍊", nama: "jeruk" },
+  { ikon: "🍇", nama: "anggur" },
+  { ikon: "🍓", nama: "stroberi" },
+  { ikon: "🍉", nama: "semangka" },
+  { ikon: "🍍", nama: "nanas" },
+  { ikon: "🥭", nama: "mangga" }
+];
+
 let pemain = [];
-let giliranIdx = 0;
+let indeksGiliran = 0;
+let soalKe = 0;
+let totalSoal = 10;
+let jawabanBenarSaatIni = 0;
+let kunciJawaban = false;
+let modePutarMeja = false;
+let daftarSoalKustom = [];
 
-function initPemain() {
-  if (MODE === "bot") {
-    pemain = [{ nama: "Kamu", benar: 0, salah: 0 }, { nama: "🤖 Bot", benar: 0, salah: 0 }];
-  } else if (MODE === "split") {
-    for (let i = 1; i <= JML_PEMAIN; i++) pemain.push({ nama: `Pemain ${i}`, benar: 0, salah: 0 });
-  } else {
-    pemain = [{ nama: "Kamu", benar: 0, salah: 0 }];
-  }
-}
-
-function renderBarPemain() {
-  const bar = document.getElementById("bar-pemain");
-  if (pemain.length <= 1) { bar.style.display = "none"; return; }
-  bar.innerHTML = pemain.map((p, i) => `
-    <div class="kartu-p ${i === giliranIdx ? "giliran" : ""}">${p.nama}: ⭐ ${p.benar}</div>
-  `).join("");
-}
-
-function buatSoalHitung() {
-  const batas = {
-    PAUD: { mudah: [1, 4], sedang: [2, 6], sulit: [3, 8] },
-    TK:   { mudah: [2, 6], sedang: [4, 10], sulit: [6, 12] },
-    SD1:  { mudah: [5, 12], sedang: [8, 16], sulit: [10, 20] },
-    SD2:  { mudah: [8, 16], sedang: [10, 22], sulit: [12, 25] }
-  }[JENJANG] || { mudah: [6, 14], sedang: [10, 20], sulit: [14, 28] };
-
-  const [min, max] = batas[LEVEL] || [2, 8];
-  const buah1 = BUAH_LIST[Math.floor(Math.random() * BUAH_LIST.length)];
-
-  // SD3-SD6 memakai penjumlahan kelompok buah
-  if (["SD3", "SD4", "SD5", "SD6"].includes(JENJANG)) {
-    const grup = LEVEL === "mudah" ? 2 : (LEVEL === "sedang" ? 3 : 4);
-    const perGrup = Math.floor(Math.random() * 5) + 2;
-    const total = grup * perGrup;
-    return {
-      teks: `Ada ${grup} keranjang, masing-masing berisi ${perGrup} ${buah1}. Berapa total buahnya?`,
-      buahArr: Array(total).fill(buah1),
-      jawaban: total
-    };
-  }
-
-  const total = Math.floor(Math.random() * (max - min + 1)) + min;
-  return {
-    teks: `Berapa jumlah ${buah1} di bawah ini?`,
-    buahArr: Array(total).fill(buah1),
-    jawaban: total
-  };
-}
-
-let soalAktif = null;
-
-function muatSoal() {
-  if (indeksSoal >= 10) return selesaikanGame();
-  terkunci = false;
-  hitunganSentuh = 0;
-  document.getElementById("no-soal").textContent = indeksSoal + 1;
-  document.getElementById("info-sentuh").textContent = "Hitungan sentuh: 0";
-  renderBarPemain();
-
-  soalAktif = buatSoalHitung();
-  document.getElementById("teks-perintah").textContent = soalAktif.teks;
-
-  const wadah = document.getElementById("wadah-buah");
-  wadah.innerHTML = soalAktif.buahArr.map((b, idx) => `
-    <span class="item-buah" id="buah-${idx}" onclick="sentuhBuah(${idx})">${b}</span>
-  `).join("");
-
-  const opsiSet = new Set([soalAktif.jawaban]);
-  while (opsiSet.size < 4) {
-    const delta = Math.floor(Math.random() * 7) - 3;
-    const kandidat = soalAktif.jawaban + delta;
-    if (kandidat > 0) opsiSet.add(kandidat);
-  }
-  const opsi = Array.from(opsiSet).sort(() => Math.random() - 0.5);
-
-  document.getElementById("wadah-opsi").innerHTML = opsi.map(n => `
-    <button class="btn-opsi" onclick="jawab(${n}, this)">${n}</button>
-  `).join("");
-}
-
-function sentuhBuah(idx) {
-  const el = document.getElementById("buah-" + idx);
-  if (!el || el.classList.contains("terhitung")) return;
-  el.classList.add("terhitung");
-  hitunganSentuh++;
-  document.getElementById("info-sentuh").textContent = `Hitungan sentuh: ${hitunganSentuh}`;
-  AudioAI.sfx("klik");
-}
-
-function jawab(nilai, btn) {
-  if (terkunci) return;
-  terkunci = true;
-  const p = pemain[giliranIdx];
-
-  if (nilai === soalAktif.jawaban) {
-    btn.classList.add("benar");
-    p.benar++;
-    AudioAI.sfx("benar");
-    AudioAI.playPujian();
-    if (window.UIAnak?.rayakanBenar) window.UIAnak.rayakanBenar();
-  } else {
-    btn.classList.add("salah");
-    p.salah++;
-    AudioAI.sfx("salah");
-    AudioAI.playKoreksi();
-  }
-
-  if (MODE === "bot" && Math.random() < (LEVEL === "sulit" ? 0.85 : 0.6)) {
-    pemain[1].benar++;
-  }
-
-  const totalBenar = TIPE_TIM === "coop"
-    ? pemain.reduce((a, b) => a + b.benar, 0)
-    : pemain[0].benar;
-  document.getElementById("info-skor").textContent = `⭐ ${totalBenar}`;
-
-  setTimeout(() => {
-    indeksSoal++;
-    if (MODE === "split") giliranIdx = (giliranIdx + 1) % pemain.length;
-    muatSoal();
-  }, 1350);
-}
-
-function selesaikanGame() {
-  document.getElementById("layar-main").style.display = "none";
-  document.getElementById("layar-selesai").style.display = "block";
-  AudioAI.playSelesai();
-
-  const pUtama = pemain[0];
-  const bintang = pUtama.benar;
-  simpanProgres(GAME_ID, pUtama.benar, pUtama.salah, bintang);
-
-  if (pemain.length > 1) {
-    document.getElementById("ringkasan-akhir").innerHTML = pemain
-      .map(p => `${p.nama}: ⭐ ${p.benar} Benar`)
-      .join("<br>");
-  } else {
-    document.getElementById("ringkasan-akhir").textContent = `Kamu menjawab ${pUtama.benar} dari 10 soal dengan benar (+${bintang} ⭐)!`;
-  }
-}
-
-function simpanProgres(gameId, benar, salah, bintang) {
+function bunyi(jenis, teks = "") {
+  if (!window.AudioAI) return;
   try {
-    if (window.SistemProfil?.catatHasilGame) {
-      window.SistemProfil.catatHasilGame(gameId, benar, salah, bintang);
-      return;
-    }
-    const kode = localStorage.getItem("db_kode_profil_aktif_v1");
-    const semua = JSON.parse(localStorage.getItem("db_semua_profil_v1") || "{}");
-    if (kode && semua[kode]) {
-      semua[kode].bintang = (semua[kode].bintang || 0) + bintang;
-      semua[kode].progresGame = semua[kode].progresGame || {};
-      const lama = semua[kode].progresGame[gameId] || { bintang: 0, totalBenar: 0, totalSalah: 0 };
-      semua[kode].progresGame[gameId] = {
-        bintang: lama.bintang + bintang,
-        totalBenar: lama.totalBenar + benar,
-        totalSalah: lama.totalSalah + salah
-      };
-      localStorage.setItem("db_semua_profil_v1", JSON.stringify(semua));
+    if (jenis === "bicara" && teks && window.AudioAI.speak) {
+      window.AudioAI.speak(teks);
+    } else if (jenis === "selesai") {
+      if (window.AudioAI.playSelesai) window.AudioAI.playSelesai();
+      else if (window.AudioAI.sfx) window.AudioAI.sfx("menang");
+    } else if (window.AudioAI.sfx) {
+      window.AudioAI.sfx(jenis);
     }
   } catch (e) {}
 }
 
+function toggleSuara() {
+  if (!window.AudioAI) return;
+  const muted = window.AudioAI.toggleMute();
+  document.getElementById("btn-suara").textContent = muted ? "🔇" : "🔊";
+  if (!muted) bunyi("klik");
+}
+
+function togglePutarMeja() {
+  modePutarMeja = !modePutarMeja;
+  perbaruiRotasiMeja();
+}
+
+function perbaruiRotasiMeja() {
+  const area = document.getElementById("layar-main");
+  const harusPutar = modePutarMeja && MODE === "split" && (indeksGiliran % 2 === 1);
+  area.classList.toggle("putar-meja", harusPutar);
+}
+
 function kembaliBeranda() {
-  AudioAI.stop();
+  if (window.MesinMultiplayer?.hentikanPantauan) window.MesinMultiplayer.hentikanPantauan();
   window.location.href = "../";
 }
 
+function initPemain() {
+  const daftarUser = (Q.get("users") || "")
+    .split(",")
+    .map(s => s.trim().toUpperCase())
+    .filter(Boolean);
+
+  if (MODE === "bot") {
+    const u0 = ME_USER || "Kamu";
+    pemain = [
+      { username: ME_USER, nama: u0, benar: 0, salah: 0 },
+      { username: "", nama: "🤖 Bot", benar: 0, salah: 0 }
+    ];
+    totalSoal = 10;
+  } else if (MODE === "split") {
+    for (let i = 0; i < JML_PEMAIN; i++) {
+      const u = daftarUser[i] || "";
+      pemain.push({
+        username: u,
+        nama: u || `Pemain ${i + 1}`,
+        benar: 0,
+        salah: 0
+      });
+    }
+    totalSoal = JML_PEMAIN * 5;
+    document.getElementById("btn-putar-meja").style.display = "inline-block";
+  } else if (MODE.startsWith("online")) {
+    pemain = [
+      { username: ME_USER, nama: ME_USER || "Kamu", benar: 0, salah: 0 },
+      { username: LAWAN_USER, nama: LAWAN_USER || "Teman", benar: 0, salah: 0 }
+    ];
+    totalSoal = 10;
+  } else {
+    pemain = [{ username: ME_USER, nama: ME_USER || "Kamu", benar: 0, salah: 0 }];
+    totalSoal = 10;
+  }
+}
+
+function renderPapanPemain() {
+  const wadah = document.getElementById("papan-pemain");
+  if (pemain.length <= 1 && MODE === "solo") {
+    wadah.innerHTML = `
+      <div class="kartu-pemain giliran">
+        <div class="nama-pemain">⭐ Bintang Terkumpul</div>
+        <div class="skor-pemain">${pemain[0].benar} / ${totalSoal}</div>
+      </div>
+    `;
+    return;
+  }
+
+  wadah.innerHTML = pemain.map((p, idx) => {
+    const aktif = (MODE === "split" && idx === indeksGiliran) || (MODE !== "split" && idx === 0);
+    return `
+      <div class="kartu-pemain ${aktif ? "giliran" : ""}">
+        <div class="nama-pemain">${p.nama}</div>
+        <div class="skor-pemain">⭐ ${p.benar}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function rentangAngkaSoal() {
+  const bonusLevel = LEVEL === "sulit" ? 6 : (LEVEL === "sedang" ? 3 : 0);
+  if (JENJANG === "PAUD") return { min: 1, max: 4 + Math.min(2, bonusLevel) };
+  if (JENJANG === "TK") return { min: 2, max: 8 + bonusLevel };
+  if (JENJANG === "SD1" || JENJANG === "SD2") return { min: 5, max: 14 + bonusLevel };
+  return { min: 8, max: 20 + bonusLevel };
+}
+
+function muatSoalKustom() {
+  try {
+    if (window.KurikulumSoal?.ambilSoalGame) {
+      const res = window.KurikulumSoal.ambilSoalGame(GAME_ID, JENJANG, LEVEL);
+      if (Array.isArray(res) && res.length) return res;
+    }
+    if (window.KurikulumSoal?.ambilSoalKustom) {
+      const res = window.KurikulumSoal.ambilSoalKustom(GAME_ID);
+      if (Array.isArray(res) && res.length) return res;
+    }
+  } catch (e) {}
+  return [];
+}
+
+function buatOpsiAngka(benar) {
+  const setOpsi = new Set([benar]);
+  while (setOpsi.size < 4) {
+    const selisih = Math.floor(Math.random() * 5) - 2;
+    const kandidat = benar + (selisih === 0 ? 3 : selisih);
+    if (kandidat >= 1) setOpsi.add(kandidat);
+  }
+  return Array.from(setOpsi).sort(() => Math.random() - 0.5);
+}
+
+function tampilkanSoalBerikutnya() {
+  if (soalKe >= totalSoal) {
+    selesaikanGame();
+    return;
+  }
+
+  kunciJawaban = false;
+  document.getElementById("umpan-balik").textContent = "";
+  document.getElementById("label-ronde").textContent = `Soal ${soalKe + 1} / ${totalSoal}`;
+  document.getElementById("isi-progres").style.width = `${Math.round((soalKe / totalSoal) * 100)}%`;
+
+  if (MODE === "split") {
+    indeksGiliran = soalKe % pemain.length;
+    const banner = document.getElementById("banner-giliran");
+    banner.style.display = "inline-block";
+    banner.textContent = `👉 Giliran: ${pemain[indeksGiliran].nama}`;
+    perbaruiRotasiMeja();
+  }
+  renderPapanPemain();
+
+  const kotak = document.getElementById("kotak-buah");
+  const teksTanya = document.getElementById("teks-pertanyaan");
+  let opsi = [];
+
+  if (soalKe < daftarSoalKustom.length) {
+    const sk = daftarSoalKustom[soalKe];
+    teksTanya.textContent = sk.pertanyaan || "Hitung jumlah benda berikut:";
+    kotak.innerHTML = `<div style="font-size:1.5rem; font-weight:900;">${sk.visual || "🍎🍎🍎"}</div>`;
+    jawabanBenarSaatIni = sk.jawaban;
+    opsi = sk.opsi || [sk.jawaban, "1", "2", "3"];
+  } else {
+    const { min, max } = rentangAngkaSoal();
+    const jumlah = Math.floor(Math.random() * (max - min + 1)) + min;
+    const buah = DAFTAR_BUAH[Math.floor(Math.random() * DAFTAR_BUAH.length)];
+    jawabanBenarSaatIni = jumlah;
+
+    teksTanya.textContent = `Ada berapa buah ${buah.nama} di bawah ini?`;
+    const kelasKecil = jumlah > 14 ? "kecil" : "";
+    kotak.innerHTML = Array.from({ length: jumlah })
+      .map(() => `<span class="item-buah ${kelasKecil}">${buah.ikon}</span>`)
+      .join("");
+    opsi = buatOpsiAngka(jumlah);
+    bunyi("bicara", `Ada berapa buah ${buah.nama}?`);
+  }
+
+  document.getElementById("grid-opsi").innerHTML = opsi.map(val => `
+    <button class="btn-opsi" onclick="pilihJawaban(this, ${JSON.stringify(val)})">${val}</button>
+  `).join("");
+}
+
+function pilihJawaban(tombol, nilai) {
+  if (kunciJawaban) return;
+  kunciJawaban = true;
+
+  const pesertaAktif = MODE === "split" ? pemain[indeksGiliran] : pemain[0];
+  const benar = String(nilai) === String(jawabanBenarSaatIni);
+  const fb = document.getElementById("umpan-balik");
+
+  if (benar) {
+    tombol.classList.add("benar");
+    pesertaAktif.benar += 1;
+    fb.textContent = `🎉 Hebat ${pesertaAktif.nama}! Jawabannya ${jawabanBenarSaatIni}!`;
+    fb.style.color = "#16A34A";
+    bunyi("benar");
+    if (window.UIAnak?.rayakanBenar) window.UIAnak.rayakanBenar();
+  } else {
+    tombol.classList.add("salah");
+    pesertaAktif.salah += 1;
+    fb.textContent = `💡 Hampir tepat! Jumlah yang benar adalah ${jawabanBenarSaatIni}.`;
+    fb.style.color = "#DC2626";
+    bunyi("salah");
+  }
+
+  if (MODE === "bot") {
+    const bot = pemain[1];
+    const peluangBot = LEVEL === "sulit" ? 0.85 : (LEVEL === "sedang" ? 0.65 : 0.45);
+    if (Math.random() < peluangBot) bot.benar += 1;
+    else bot.salah += 1;
+  }
+
+  if (MODE.startsWith("online") && RUANG && window.MesinMultiplayer?.kirimSkorOnline) {
+    const slot = LAWAN_USER ? "pemain1" : "pemain2";
+    window.MesinMultiplayer.kirimSkorOnline(RUANG, slot, pesertaAktif.benar, soalKe + 1 >= totalSoal);
+  }
+
+  renderPapanPemain();
+  soalKe += 1;
+  setTimeout(tampilkanSoalBerikutnya, 1150);
+}
+
+async function selesaikanGame() {
+  document.getElementById("layar-main").style.display = "none";
+  document.getElementById("layar-selesai").style.display = "block";
+  bunyi("selesai");
+
+  if (MODE === "split" && window.MesinMultiplayer?.catatProgresMabar) {
+    await window.MesinMultiplayer.catatProgresMabar(GAME_ID, pemain, TIM);
+  } else {
+    const pUtama = pemain[0];
+    if (window.SistemProfil?.catatHasilGame) {
+      await window.SistemProfil.catatHasilGame(GAME_ID, pUtama.benar, pUtama.salah, pUtama.benar);
+    }
+  }
+
+  if (pemain.length > 1) {
+    const labelTim = (MODE === "split" && TIM === "coop") ? "🤝 Hasil Kerja Sama Tim:<br>" : "";
+    document.getElementById("ringkasan-akhir").innerHTML =
+      labelTim +
+      pemain
+        .map(p => `${p.nama}: ⭐ ${p.benar} Benar${p.username ? " (Tersimpan)" : ""}`)
+        .join("<br>");
+  } else {
+    const pUtama = pemain[0];
+    document.getElementById("ringkasan-akhir").textContent =
+      `Kamu menjawab ${pUtama.benar} dari ${totalSoal} soal dengan benar (+${pUtama.benar} ⭐)!`;
+  }
+}
+
+function mulaiPantauOnline() {
+  if (!MODE.startsWith("online") || !RUANG || !window.MesinMultiplayer?.pantauRuang) return;
+  window.MesinMultiplayer.pantauRuang(RUANG, (data) => {
+    const lawanData = (data.pemain1?.username === ME_USER) ? data.pemain2 : data.pemain1;
+    if (lawanData && pemain[1]) {
+      pemain[1].nama = lawanData.username || lawanData.nama || "Teman";
+      pemain[1].benar = lawanData.skor || 0;
+      renderPapanPemain();
+    }
+  });
+}
+
+window.addEventListener("profil-siap", () => {
+  const profil = window.SistemProfil?.ambilProfilAktif?.();
+  if (profil?.temaAktif && window.UIAnak?.terapkanTema) {
+    window.UIAnak.terapkanTema(profil.temaAktif);
+  }
+});
+
 window.addEventListener("DOMContentLoaded", () => {
+  if (window.AudioAI?.isMuted) {
+    document.getElementById("btn-suara").textContent = window.AudioAI.isMuted() ? "🔇" : "🔊";
+  }
+  daftarSoalKustom = muatSoalKustom();
   initPemain();
-  muatSoal();
-  setTimeout(() => AudioAI.playInstruksi("mtk_hitung_buah"), 350);
+  mulaiPantauOnline();
+  tampilkanSoalBerikutnya();
 });
 </script>
 </body>
