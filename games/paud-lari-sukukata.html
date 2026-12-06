@@ -91,7 +91,7 @@
       pointer-events: none;
     }
     .tag-pemain {
-      background: rgba(15, 23, 42, 0.72); color: #FFF; padding: 3px 9px;
+      background: rgba(15, 23, 42, 0.78); color: #FFF; padding: 3px 9px;
       border-radius: 99px; font-size: 0.78rem; font-weight: 900;
     }
     .skor-pemain {
@@ -100,7 +100,7 @@
     }
     .petunjuk-tap {
       position: absolute; bottom: 8px; right: 10px; z-index: 5;
-      background: rgba(255,255,255,0.85); color: #1E293B; padding: 3px 9px;
+      background: rgba(255,255,255,0.88); color: #1E293B; padding: 3px 9px;
       border-radius: 99px; font-size: 0.75rem; font-weight: 900; pointer-events: none;
     }
     canvas { width: 100%; height: 100%; display: block; }
@@ -131,7 +131,7 @@
     <div class="kartu-kata-target">
       <span class="gambar-objek" id="eksplor-ikon">🍎</span>
       <div>
-        <div style="font-size:0.75rem; font-weight:800; color:var(--teks-sekunder);">Ketuk suku kata untuk mendengar, lalu lompat tangkap yang berkilau!</div>
+        <div style="font-size:0.75rem; font-weight:800; color:var(--teks-sekunder);">Injak pegas untuk lompat tinggi menangkap suku kata di atas!</div>
         <div class="pecahan-sukukata" id="eksplor-chips"></div>
       </div>
     </div>
@@ -174,7 +174,7 @@ const DAFTAR_USER_SPLIT = (PARAMS.get("users") || "")
   .split(",")
   .map(u => u.trim().toUpperCase());
 
-// Ikon simetris menghadap depan; selain daftar ini akan dibalik horizontal agar menghadap KANAN
+// Ikon simetris menghadap depan; selain daftar ini dibalik horizontal agar menghadap KANAN
 const IKON_HADAP_DEPAN = new Set([
   "🤖", "👾", "👽", "👻", "🤡", "🤠", "🥷", "🧙", "🧚", "🧜",
   "🦸", "🦹", "🧑‍🚀", "🧑‍🔬", "🧑‍🎨", "🧑‍🚒", "🤴", "👸", "👑",
@@ -226,6 +226,8 @@ const BANK_KATA_PAUD = [
 ];
 
 const PENGECP_SUKU = ["MA", "MI", "MU", "ME", "MO", "BA", "BI", "BU", "CA", "CI", "CU", "DA", "DI", "DU", "LA", "LI", "LU", "PA", "PI", "PU", "SA", "SI", "SU", "TA", "TI", "TU"];
+
+const VARIASI_RINTANGAN = ["batu", "kayu", "semak", "genangan"];
 
 const GAYA_BUBBLE_TEMA = {
   ceria:    { bentuk: "balon",     isi: "#FF7043", tepi: "#BF360C", kilau: "#FFF3E0", teks: "#FFFFFF" },
@@ -385,7 +387,8 @@ function buatPanelPemain() {
       skor: 0,
       benar: 0,
       salah: 0,
-      kenaBatuCooldown: 0
+      kenaBatuCooldown: 0,
+      lompatTinggiCooldown: 0
     });
   }
 
@@ -413,10 +416,18 @@ function lompatPemain(idx) {
   if (!p) return;
 
   if (p.lompatOffsetRatio <= 0.02) {
-    p.lompatVyRatio = 1.48;
-    p.lompatVxRatio = 0.24;
+    p.lompatVyRatio = 1.32;
+    p.lompatVxRatio = 0.22;
     if (window.AudioAI) window.AudioAI.sfx("lompat");
   }
+}
+
+function lompatTinggiPegas(p) {
+  p.lompatVyRatio = 1.66;
+  p.lompatVxRatio = 0.26;
+  p.lompatOffsetRatio = Math.max(p.lompatOffsetRatio, 0.03);
+  p.lompatTinggiCooldown = 0.35;
+  if (window.AudioAI) window.AudioAI.sfx("lompat");
 }
 
 window.addEventListener("keydown", (e) => {
@@ -469,38 +480,94 @@ function buatObjekBaru(p) {
   const sukuBenar = kataObj.suku[indeksSukuTarget];
 
   const acak = Math.random();
-  if (acak < 0.22) {
+
+  // 1. Objek Pegas / Trampolin Lompat Tinggi + Bubble Tinggi di atasnya
+  if (acak < 0.24) {
     p.objek.push({
-      tipe: "batu",
+      tipe: "pegas",
+      xRatio: 1.08,
+      yRatio: 0,
+      radiusRatio: 0.06,
+      pantulPhase: 0
+    });
+
+    // Pasangkan objek tinggi yang hanya bisa dicapai dengan lompatan tinggi dari pegas
+    const taruhBintangTinggi = Math.random() < 0.3;
+    if (taruhBintangTinggi) {
+      p.objek.push({
+        tipe: "bintang",
+        xRatio: 1.24,
+        yRatio: 0.47,
+        radiusRatio: 0.065,
+        faseAyun: Math.random() * Math.PI * 2
+      });
+    } else {
+      p.objek.push({
+        tipe: "bubble",
+        teks: sukuBenar,
+        adalahTarget: true,
+        tinggiSpesial: true,
+        xRatio: 1.24,
+        yRatio: 0.47,
+        radiusRatio: 0.082,
+        faseAyun: Math.random() * Math.PI * 2
+      });
+    }
+    p.jarakSejakSpawnRatio = -0.18;
+    return;
+  }
+
+  // 2. Variasi Rintangan (batu, kayu, semak, genangan)
+  if (acak < 0.46) {
+    const jenisRintangan = VARIASI_RINTANGAN[Math.floor(Math.random() * VARIASI_RINTANGAN.length)];
+    p.objek.push({
+      tipe: "rintangan",
+      jenis: jenisRintangan,
       xRatio: 1.08,
       yRatio: 0,
       radiusRatio: 0.055
     });
-  } else {
-    const adalahTarget = acak < 0.76;
-    let teks = sukuBenar;
-    if (!adalahTarget) {
-      const kandidat = PENGECP_SUKU.filter(x => x !== sukuBenar);
-      teks = kandidat[Math.floor(Math.random() * kandidat.length)];
-    }
-    const tinggiMelayang = Math.random() < 0.65 ? 0.27 : 0.07;
+    return;
+  }
+
+  // 3. Bonus Bintang Emas melayang rendah/sedang
+  if (acak < 0.56) {
     p.objek.push({
-      tipe: "bubble",
-      teks,
-      adalahTarget,
+      tipe: "bintang",
       xRatio: 1.08,
-      yRatio: tinggiMelayang,
-      radiusRatio: 0.082,
+      yRatio: Math.random() < 0.5 ? 0.08 : 0.24,
+      radiusRatio: 0.06,
       faseAyun: Math.random() * Math.PI * 2
     });
+    return;
   }
+
+  // 4. Bubble Suku Kata (rendah atau sedang)
+  const adalahTarget = acak < 0.84;
+  let teks = sukuBenar;
+  if (!adalahTarget) {
+    const kandidat = PENGECP_SUKU.filter(x => x !== sukuBenar);
+    teks = kandidat[Math.floor(Math.random() * kandidat.length)];
+  }
+  const tinggiMelayang = Math.random() < 0.58 ? 0.24 : 0.06;
+  p.objek.push({
+    tipe: "bubble",
+    teks,
+    adalahTarget,
+    tinggiSpesial: false,
+    xRatio: 1.08,
+    yRatio: tinggiMelayang,
+    radiusRatio: 0.082,
+    faseAyun: Math.random() * Math.PI * 2
+  });
 }
 
 function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
   p.langkahPhase += dt * 13;
   if (p.kenaBatuCooldown > 0) p.kenaBatuCooldown = Math.max(0, p.kenaBatuCooldown - dt);
+  if (p.lompatTinggiCooldown > 0) p.lompatTinggiCooldown = Math.max(0, p.lompatTinggiCooldown - dt);
 
-  const gravitasiRatio = 2.38;
+  const gravitasiRatio = 2.45;
   if (p.lompatOffsetRatio > 0 || p.lompatVyRatio > 0) {
     p.lompatOffsetRatio += p.lompatVyRatio * dt;
     p.lompatVyRatio -= gravitasiRatio * dt;
@@ -516,11 +583,12 @@ function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
     p.majuOffsetRatio = Math.max(0, p.majuOffsetRatio - 0.18 * dt);
   }
 
+  // AI Bot otomatis melompati rintangan dan mengejar target (atau sengaja menginjak pegas)
   if (p.isBot && p.lompatOffsetRatio === 0) {
     const depan = p.objek.find(o => o.xRatio > p.pelariXRatio + 0.03 && o.xRatio < p.pelariXRatio + 0.22);
     if (depan) {
-      if (depan.tipe === "batu" || (depan.tipe === "bubble" && depan.adalahTarget && depan.yRatio > 0.15)) {
-        if (Math.random() < 0.85) lompatPemain(p.index);
+      if (depan.tipe === "rintangan" || (depan.tipe === "bubble" && depan.adalahTarget && !depan.tinggiSpesial && depan.yRatio > 0.14)) {
+        if (Math.random() < 0.88) lompatPemain(p.index);
       }
     }
   }
@@ -537,12 +605,18 @@ function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
   for (let i = p.objek.length - 1; i >= 0; i--) {
     const o = p.objek[i];
     o.xRatio -= rasioKecepatanPerDetik * dt;
-    if (o.tipe === "bubble") o.faseAyun += dt * 4.5;
+    if (o.tipe === "bubble" || o.tipe === "bintang") o.faseAyun += dt * 4.5;
+    if (o.tipe === "pegas" && o.pantulPhase > 0) o.pantulPhase = Math.max(0, o.pantulPhase - dt * 5);
 
     const dx = Math.abs(o.xRatio - pelariX);
     const dy = Math.abs(o.yRatio - pelariY);
 
-    if (o.tipe === "batu") {
+    if (o.tipe === "pegas") {
+      if (dx < 0.075 && pelariY < 0.11 && p.lompatTinggiCooldown === 0) {
+        o.pantulPhase = 1;
+        lompatTinggiPegas(p);
+      }
+    } else if (o.tipe === "rintangan") {
       if (dx < 0.055 && dy < 0.075 && p.kenaBatuCooldown === 0) {
         p.kenaBatuCooldown = 0.8;
         p.salah++;
@@ -550,8 +624,16 @@ function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
         p.objek.splice(i, 1);
         continue;
       }
+    } else if (o.tipe === "bintang") {
+      if (dx < 0.075 && dy < 0.12) {
+        p.objek.splice(i, 1);
+        p.skor += 5;
+        document.getElementById(`skor-p-${p.index}`).textContent = `⭐ ${p.skor}`;
+        if (window.AudioAI) window.AudioAI.sfx("benar");
+        continue;
+      }
     } else if (o.tipe === "bubble") {
-      if (dx < 0.075 && dy < 0.13) {
+      if (dx < 0.075 && dy < 0.12) {
         p.objek.splice(i, 1);
         tanganiBubbleTertangkap(p, o);
         continue;
@@ -571,7 +653,7 @@ function tanganiBubbleTertangkap(p, bubble) {
 
   if (bubble.teks === sukuTarget) {
     p.benar++;
-    p.skor += 10;
+    p.skor += bubble.tinggiSpesial ? 15 : 10;
     document.getElementById(`skor-p-${p.index}`).textContent = `⭐ ${p.skor}`;
     if (window.AudioAI) window.AudioAI.sfx("benar");
 
@@ -602,21 +684,22 @@ function tanganiBubbleTertangkap(p, bubble) {
   }
 }
 
-function gambarBubbleTema(ctx, x, y, r, teks, adalahTarget) {
+function gambarBubbleTema(ctx, x, y, r, teks, adalahTarget, tinggiSpesial) {
   const gaya = GAYA_BUBBLE_TEMA[temaAktif] || GAYA_BUBBLE_TEMA.ceria;
   ctx.save();
+  ctx.globalAlpha = 1;
   ctx.translate(x, y);
 
   if (adalahTarget) {
     ctx.beginPath();
-    ctx.arc(0, 0, r * 1.18, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255, 235, 59, 0.36)";
+    ctx.arc(0, 0, r * (tinggiSpesial ? 1.32 : 1.18), 0, Math.PI * 2);
+    ctx.fillStyle = tinggiSpesial ? "rgba(255, 215, 0, 0.52)" : "rgba(255, 235, 59, 0.38)";
     ctx.fill();
   }
 
   ctx.fillStyle = gaya.isi;
-  ctx.strokeStyle = gaya.tepi;
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = tinggiSpesial ? "#F59E0B" : gaya.tepi;
+  ctx.lineWidth = tinggiSpesial ? 4 : 3;
 
   ctx.beginPath();
   if (gaya.bentuk === "heksagon") {
@@ -657,6 +740,149 @@ function gambarBubbleTema(ctx, x, y, r, teks, adalahTarget) {
   ctx.restore();
 }
 
+function gambarPegasLompatTinggi(ctx, ox, tanahY, H, pantulPhase) {
+  const lebar = Math.max(28, H * 0.14);
+  const tinggiDasar = Math.max(18, H * 0.085);
+  const regang = pantulPhase > 0 ? Math.sin(pantulPhase * Math.PI) * 14 : 0;
+  const tinggiTotal = tinggiDasar + regang;
+
+  ctx.save();
+  ctx.globalAlpha = 1;
+
+  // Alas pegas di tanah
+  ctx.fillStyle = "#334155";
+  ctx.fillRect(ox - lebar * 0.5, tanahY - 6, lebar, 6);
+
+  // Per spiral kuning
+  ctx.strokeStyle = "#FACC15";
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(ox - lebar * 0.28, tanahY - 6);
+  ctx.lineTo(ox + lebar * 0.28, tanahY - 6 - tinggiTotal * 0.35);
+  ctx.lineTo(ox - lebar * 0.28, tanahY - 6 - tinggiTotal * 0.7);
+  ctx.lineTo(ox + lebar * 0.24, tanahY - tinggiTotal);
+  ctx.stroke();
+
+  // Bantalan atas merah-oranye cerah
+  ctx.fillStyle = "#EF4444";
+  ctx.strokeStyle = "#991B1B";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(ox - lebar * 0.55, tanahY - tinggiTotal - 8, lebar * 1.1, 10, 5);
+  } else {
+    ctx.rect(ox - lebar * 0.55, tanahY - tinggiTotal - 8, lebar * 1.1, 10);
+  }
+  ctx.fill();
+  ctx.stroke();
+
+  // Panah kecil penanda lompat tinggi di atas bantalan
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "900 11px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("▲", ox, tanahY - tinggiTotal - 3);
+
+  ctx.restore();
+}
+
+function gambarRintanganVariasi(ctx, ox, tanahY, H, jenis) {
+  const r = Math.max(15, H * 0.075);
+  ctx.save();
+  ctx.globalAlpha = 1;
+
+  if (jenis === "kayu") {
+    // Batang kayu gelondongan cokelat
+    const w = r * 1.8;
+    const h = r * 1.05;
+    ctx.fillStyle = "#8D6E63";
+    ctx.strokeStyle = "#4E342E";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(ox - w * 0.5, tanahY - h, w, h, 6);
+    } else {
+      ctx.rect(ox - w * 0.5, tanahY - h, w, h);
+    }
+    ctx.fill();
+    ctx.stroke();
+
+    // Lingkaran ujung kayu
+    ctx.fillStyle = "#D7CCC8";
+    ctx.beginPath();
+    ctx.arc(ox + w * 0.32, tanahY - h * 0.5, h * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else if (jenis === "semak") {
+    // Semak berduri hijau dengan titik merah
+    ctx.fillStyle = "#15803D";
+    ctx.strokeStyle = "#14532D";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(ox - r * 0.45, tanahY - r * 0.45, r * 0.55, 0, Math.PI * 2);
+    ctx.arc(ox + r * 0.45, tanahY - r * 0.45, r * 0.55, 0, Math.PI * 2);
+    ctx.arc(ox, tanahY - r * 0.75, r * 0.65, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#EF4444";
+    [[-0.35, -0.5], [0.3, -0.45], [0, -0.8]].forEach(([dx, dy]) => {
+      ctx.beginPath();
+      ctx.arc(ox + r * dx, tanahY + r * dy, 3, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (jenis === "genangan") {
+    // Genangan air biru di lintasan
+    ctx.fillStyle = "#0284C7";
+    ctx.strokeStyle = "#E0F2FE";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(ox, tanahY + 2, r * 1.25, r * 0.36, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    // Batu gunung abu-abu
+    ctx.fillStyle = "#78909C";
+    ctx.strokeStyle = "#37474F";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(ox, tanahY, r, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function gambarBintangBonus(ctx, ox, oy, r, faseAyun) {
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.translate(ox, oy);
+  ctx.rotate(Math.sin(faseAyun * 0.7) * 0.2);
+
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(253, 224, 71, 0.35)";
+  ctx.fill();
+
+  ctx.fillStyle = "#FACC15";
+  ctx.strokeStyle = "#CA8A04";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const rad = i % 2 === 0 ? r : r * 0.45;
+    const ang = (Math.PI / 5) * i - Math.PI / 2;
+    const px = Math.cos(ang) * rad;
+    const py = Math.sin(ang) * rad;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 function gambarLatarTema(ctx, W, H, tanahY) {
   const palet = LATAR_KANVAS_TEMA[temaAktif] || LATAR_KANVAS_TEMA.ceria;
 
@@ -684,7 +910,6 @@ function gambarLatarTema(ctx, W, H, tanahY) {
       ctx.stroke();
     });
   } else {
-    // Matahari & awan lembut sesuai tema
     ctx.fillStyle = palet.aksen;
     ctx.globalAlpha = 0.65;
     ctx.beginPath();
@@ -709,11 +934,27 @@ function gambarLatarTema(ctx, W, H, tanahY) {
   ctx.fillRect(0, tanahY, W, 5);
 }
 
-function gambarKarakterBerjalan(ctx, avatar, px, py, ukuran, langkahPhase, sedangMelompat) {
+function gambarKarakterBerjalan(ctx, avatar, px, py, tanahY, ukuran, langkahPhase, sedangMelompat, berkedip) {
   ctx.save();
+  ctx.globalAlpha = berkedip ? 0.55 : 1;
+
+  // Bayangan pijakan di atas tanah agar posisi pelari terlihat jelas
+  const rasioTinggi = Math.min(1, Math.max(0, (tanahY - py) / (tanahY * 0.7)));
+  const lebarBayangan = ukuran * 0.42 * (1 - rasioTinggi * 0.5);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+  ctx.beginPath();
+  ctx.ellipse(px, tanahY + 2, lebarBayangan, Math.max(4, ukuran * 0.1), 0, 0, Math.PI * 2);
+  ctx.fill();
+
   const diTanah = !sedangMelompat;
   const pantulBadan = diTanah ? Math.abs(Math.sin(langkahPhase)) * 4.5 : 0;
   const yBadan = py - pantulBadan;
+
+  // Lingkaran pendaran lembut di belakang karakter agar kontras di semua latar tema
+  ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+  ctx.beginPath();
+  ctx.arc(px, yBadan - ukuran * 0.46, ukuran * 0.52, 0, Math.PI * 2);
+  ctx.fill();
 
   ctx.translate(px, yBadan);
   if (!IKON_HADAP_DEPAN.has(avatar)) {
@@ -723,7 +964,12 @@ function gambarKarakterBerjalan(ctx, avatar, px, py, ukuran, langkahPhase, sedan
     ctx.rotate(Math.sin(langkahPhase) * 0.05);
   }
 
-  ctx.font = `${Math.round(ukuran * 0.96)}px serif`;
+  // Kunci fillStyle solid hitam & bayangan tegas agar emoji tidak transparan/pudar
+  ctx.fillStyle = "#000000";
+  ctx.shadowColor = "rgba(15, 23, 42, 0.42)";
+  ctx.shadowBlur = 5;
+  ctx.shadowOffsetY = 2;
+  ctx.font = `${Math.round(ukuran * 0.98)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "bottom";
   ctx.fillText(avatar, 0, 0);
@@ -733,54 +979,50 @@ function gambarKarakterBerjalan(ctx, avatar, px, py, ukuran, langkahPhase, sedan
 function gambarPanel(p) {
   const { ctx, W, H } = p;
   ctx.clearRect(0, 0, W, H);
+  ctx.globalAlpha = 1;
 
   const tanahY = H * 0.80;
 
   // Latar langit & lintasan sesuai tema (tanpa tile stiker)
   gambarLatarTema(ctx, W, H, tanahY);
 
-  // Objek (batu & bubble)
+  // Semua objek (pegas, rintangan variasi, bintang bonus, & bubble suku kata)
   p.objek.forEach(o => {
     const ox = o.xRatio * W;
-    if (o.tipe === "batu") {
-      const r = Math.max(14, o.radiusRatio * H * 1.4);
-      ctx.save();
-      ctx.fillStyle = "#78909C";
-      ctx.strokeStyle = "#37474F";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(ox, tanahY, r, Math.PI, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+    if (o.tipe === "pegas") {
+      gambarPegasLompatTinggi(ctx, ox, tanahY, H, o.pantulPhase || 0);
+    } else if (o.tipe === "rintangan") {
+      gambarRintanganVariasi(ctx, ox, tanahY, H, o.jenis);
+    } else if (o.tipe === "bintang") {
+      const ayunPx = Math.sin(o.faseAyun) * 4;
+      const oy = tanahY - (o.yRatio * H) - Math.max(20, H * 0.11) + ayunPx;
+      const r = Math.max(16, Math.min(26, H * 0.1));
+      gambarBintangBonus(ctx, ox, oy, r, o.faseAyun);
     } else {
       const ayunPx = Math.sin(o.faseAyun) * 4;
       const oy = tanahY - (o.yRatio * H) - Math.max(22, H * 0.12) + ayunPx;
       const r = Math.max(22, Math.min(36, H * 0.14));
-      gambarBubbleTema(ctx, ox, oy, r, o.teks, o.adalahTarget);
+      gambarBubbleTema(ctx, ox, oy, r, o.teks, o.adalahTarget, o.tinggiSpesial);
     }
   });
 
-  // Karakter pelari tanpa kaki menghadap ke kanan
+  // Karakter pelari solid & jelas tanpa kaki menghadap ke kanan
   const px = (p.pelariXRatio + p.majuOffsetRatio) * W;
   const py = tanahY - (p.lompatOffsetRatio * H);
-  const ukuranAvatar = Math.max(34, Math.min(54, H * 0.22));
+  const ukuranAvatar = Math.max(36, Math.min(56, H * 0.23));
+  const sedangBerkedip = p.kenaBatuCooldown > 0 && Math.floor(p.kenaBatuCooldown * 14) % 2 === 0;
 
-  ctx.save();
-  if (p.kenaBatuCooldown > 0 && Math.floor(p.kenaBatuCooldown * 14) % 2 === 0) {
-    ctx.globalAlpha = 0.45;
-  }
   gambarKarakterBerjalan(
     ctx,
     p.avatar,
     px,
     py,
+    tanahY,
     ukuranAvatar,
     p.langkahPhase,
-    p.lompatOffsetRatio > 0.01
+    p.lompatOffsetRatio > 0.01,
+    sedangBerkedip
   );
-  ctx.restore();
 }
 
 function loopUtama(timestamp) {
