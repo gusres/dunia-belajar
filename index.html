@@ -10,7 +10,7 @@
   <script src="core/kurikulum-soal.js"></script>
   <script src="core/ui-shell.js"></script>
   <script src="core/audio-ai.js?v=111"></script>
-  <script type="module" src="core/profil-cloud.js?v=113"></script>
+  <script type="module" src="core/profil-cloud.js?v=114"></script>
   <script type="module" src="core/multiplayer.js?v=113"></script>
   <style>
     body { padding: 10px 14px; }
@@ -23,7 +23,7 @@
     .tab-btn { background: var(--bg-kartu); color: var(--teks-utama); border: var(--border-kartu); border-radius: 14px; padding: 10px 6px; font-weight: 900; font-size: 0.96rem; cursor: pointer; }
     .tab-btn.aktif { background: var(--aksen-utama); color: #FFF; }
 
-    .grid-jenjang { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+    .grid-jenjang { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     .grid-kartu { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
     .kartu-klik { cursor: pointer; transition: transform 0.12s; text-align: center; padding: 14px 10px; }
     .kartu-klik:active { transform: scale(0.97); }
@@ -44,9 +44,8 @@
     .badge-jenjang { display: inline-block; padding: 3px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 900; background: var(--aksen-kedua); color: #FFF; }
     .badge-pr { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 0.78rem; font-weight: 900; background: #4CAF50; color: #FFF; margin-top: 4px; }
 
-    .pilih-level-grup { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 10px; }
-    .btn-level { padding: 8px 4px; border-radius: 10px; border: 2px solid #CBD5E1; background: var(--bg-kartu); color: var(--teks-utama); font-weight: 900; font-size: 0.9rem; cursor: pointer; }
-    .btn-level.aktif { border-color: var(--aksen-utama); background: var(--aksen-utama); color: #FFF; }
+    .kotak-progres-level { background: var(--bg-arena); border-radius: 12px; padding: 8px 10px; margin: 8px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .select-level { padding: 7px 10px; border-radius: 10px; border: 2px solid var(--aksen-utama); background: var(--bg-kartu); color: var(--teks-utama); font-weight: 900; font-size: 0.9rem; }
     .baris-user-split { display: grid; grid-template-columns: 88px 1fr; gap: 6px; align-items: center; margin-bottom: 6px; text-align: left; }
   </style>
 </head>
@@ -57,21 +56,17 @@
   <div id="layar-profil-awal" class="kartu-tema" style="display:none; max-width:480px; margin: 20px auto; text-align:center;">
     <div style="font-size:3.5rem;">🚀</div>
     <h2 style="margin:6px 0; font-size:1.4rem;">Selamat Datang di Dunia Belajar!</h2>
-    <p style="color:var(--teks-sekunder); font-size:0.96rem;">Isi nama, pilih jenjang, dan buat username unik untuk sinkronisasi antar HP.</p>
+    <p style="color:var(--teks-sekunder); font-size:0.96rem;">Isi nama, pilih jenjang, dan buat username unik untuk menyimpan progres 100 level antar HP.</p>
 
     <input type="text" id="input-nama-baru" class="input-anak" placeholder="Ketik Nama Panggilan Anak...">
     <input type="text" id="input-username-baru" class="input-anak" style="text-transform:uppercase; margin-bottom:6px;" maxlength="20" placeholder="Username Sinkronisasi (Contoh: RAKA2026)" oninput="perbaruiPratinjauUsername('input-username-baru', 'pratinjau-username')">
     <div class="hint-username" id="pratinjau-username">💡 Opsional: kosongkan jika ingin kode otomatis.</div>
 
     <select id="pilih-jenjang-baru" class="input-anak">
-      <option value="PAUD">🧸 PAUD (Usia 3–4 Tahun)</option>
-      <option value="TK">🎨 TK A &amp; B (Usia 5–6 Tahun)</option>
-      <option value="SD1">🎒 SD Kelas 1</option>
-      <option value="SD2">✏️ SD Kelas 2</option>
-      <option value="SD3">📘 SD Kelas 3</option>
-      <option value="SD4">🔬 SD Kelas 4</option>
-      <option value="SD5">🧭 SD Kelas 5</option>
-      <option value="SD6">🎓 SD Kelas 6</option>
+      <option value="PAUD_TK">🧸 PAUD &amp; TK (Usia 3–6 Tahun)</option>
+      <option value="SD1_2">🎒 SD Kelas 1-2 (Usia 6–8 Tahun)</option>
+      <option value="SD3_4">📘 SD Kelas 3-4 (Usia 8–10 Tahun)</option>
+      <option value="SD5_6">🎓 SD Kelas 5-6 (Usia 10–12 Tahun)</option>
     </select>
     <button class="tombol-anak" id="btn-buat-profil" style="width:100%;" onclick="prosesBuatProfil()">✨ Mulai Petualangan</button>
 
@@ -91,7 +86,7 @@
         <div>
           <div style="font-weight:900; font-size:1.2rem;" id="ui-nama">Nama Anak</div>
           <div style="font-size:0.86rem; color:var(--teks-sekunder);">
-            <span class="badge-jenjang" id="ui-jenjang">TK</span> • Kode: <strong id="ui-kode" class="badge-kode-klik" onclick="bukaUbahUsername()" title="Ketuk untuk ubah username">---</strong> ✏️
+            <span class="badge-jenjang" id="ui-jenjang">PAUD &amp; TK</span> • Kode: <strong id="ui-kode" class="badge-kode-klik" onclick="bukaUbahUsername()" title="Ketuk untuk ubah username">---</strong> ✏️
           </div>
         </div>
       </div>
@@ -121,7 +116,7 @@
       <div id="lapis-pelajaran" style="display:none;">
         <div class="bar-navigasi-lapis">
           <button class="tombol-anak" style="background:#64748B; padding:6px 12px; min-height:40px; font-size:0.88rem;" onclick="tampilLapis('jenjang')">⬅️ Ganti Jenjang</button>
-          <span class="jejak-kurikulum" id="jejak-pelajaran">Jenjang: TK</span>
+          <span class="jejak-kurikulum" id="jejak-pelajaran">Jenjang: PAUD &amp; TK</span>
         </div>
         <h3 style="margin:0 0 10px; font-size:1.15rem;">2. Pilih Mata Pelajaran</h3>
         <div class="grid-kartu" id="grid-pelajaran"></div>
@@ -130,7 +125,7 @@
       <div id="lapis-tema" style="display:none;">
         <div class="bar-navigasi-lapis">
           <button class="tombol-anak" style="background:#64748B; padding:6px 12px; min-height:40px; font-size:0.88rem;" onclick="tampilLapis('pelajaran')">⬅️ Ganti Pelajaran</button>
-          <span class="jejak-kurikulum" id="jejak-tema">TK ➔ Matematika</span>
+          <span class="jejak-kurikulum" id="jejak-tema">PAUD &amp; TK ➔ Literasi</span>
         </div>
         <h3 style="margin:0 0 10px; font-size:1.15rem;">3. Pilih Tema Materi</h3>
         <div class="grid-kartu" id="grid-tema-materi"></div>
@@ -141,7 +136,7 @@
           <button class="tombol-anak" style="background:#64748B; padding:6px 12px; min-height:40px; font-size:0.88rem;" onclick="tampilLapis('tema')">⬅️ Ganti Tema</button>
           <span class="jejak-kurikulum" id="jejak-game">Tema 1</span>
         </div>
-        <h3 style="margin:0 0 10px; font-size:1.15rem;">4. Pilih Permainan</h3>
+        <h3 style="margin:0 0 10px; font-size:1.15rem;">4. Pilih Permainan (100 Level)</h3>
         <div class="grid-kartu" id="grid-game"></div>
       </div>
     </div>
@@ -168,7 +163,7 @@
       </div>
       <div class="kartu-tema" id="isi-rapor" style="display:none;">
         <button class="tombol-anak" style="width:100%; margin-bottom:14px;" onclick="window.location.href='admin-ortu'">📝 Kelola Soal PR &amp; Rekam Suara Ortu</button>
-        <h3 style="margin:0 0 10px; font-size:1.15rem;">📈 Rapor Akurasi Belajar</h3>
+        <h3 style="margin:0 0 10px; font-size:1.15rem;">📈 Rapor Progres Level &amp; Akurasi</h3>
         <div id="tabel-rapor"></div>
       </div>
     </div>
@@ -179,7 +174,7 @@
 <div id="modal-username" class="modal-latar">
   <div class="kartu-tema modal-isi" style="text-align:center;">
     <h3 style="font-size:1.2rem; margin-top:0;">🆔 Username Sinkronisasi</h3>
-    <p style="font-size:0.9rem; color:var(--teks-sekunder);">Gunakan username ini di HP lain untuk memanggil semua bintang dan progres belajarmu.</p>
+    <p style="font-size:0.9rem; color:var(--teks-sekunder);">Gunakan username ini di HP lain untuk memanggil semua bintang dan progres 100 levelmu.</p>
     <input type="text" id="input-username-edit" class="input-anak" style="text-transform:uppercase; text-align:center; margin-bottom:6px;" maxlength="20" placeholder="Contoh: RAKA2026" oninput="perbaruiPratinjauUsername('input-username-edit', 'pratinjau-username-edit')">
     <div class="hint-username" id="pratinjau-username-edit" style="text-align:center;">Minimal 4 karakter (huruf, angka, - atau _).</div>
     <button class="tombol-anak" id="btn-simpan-username" style="width:100%;" onclick="prosesUbahUsername()">💾 Simpan Username Baru</button>
@@ -187,18 +182,21 @@
   </div>
 </div>
 
-<!-- MODAL PILIH LEVEL KESULITAN & MODE BERMAIN -->
+<!-- MODAL PILIH LEVEL PROGRES & MODE BERMAIN -->
 <div id="modal-mode" class="modal-latar">
   <div class="kartu-tema modal-isi" style="text-align:center;">
-    <div id="mode-ikon" style="font-size:3.2rem;">🍎</div>
-    <h3 id="mode-judul" style="margin:4px 0; font-size:1.25rem;">Judul Game</h3>
-    <p id="mode-desk" style="font-size:0.9rem; color:var(--teks-sekunder); margin-bottom:8px;">Deskripsi</p>
+    <div id="mode-ikon" style="font-size:3rem;">🏃</div>
+    <h3 id="mode-judul" style="margin:4px 0; font-size:1.22rem;">Judul Game</h3>
+    <p id="mode-desk" style="font-size:0.88rem; color:var(--teks-sekunder); margin-bottom:6px;">Deskripsi</p>
 
-    <div style="text-align:left; font-weight:900; font-size:0.88rem;">Pilih Level Kesulitan:</div>
-    <div class="pilih-level-grup">
-      <button type="button" class="btn-level aktif" id="lvl-mudah" onclick="pilihLevel('mudah')">🟢 Mudah</button>
-      <button type="button" class="btn-level" id="lvl-sedang" onclick="pilihLevel('sedang')">🟡 Sedang</button>
-      <button type="button" class="btn-level" id="lvl-sulit" onclick="pilihLevel('sulit')">🔴 Sulit</button>
+    <div class="kotak-progres-level">
+      <div style="text-align:left;">
+        <div style="font-size:0.8rem; color:var(--teks-sekunder); font-weight:800;">Progres Tersimpan:</div>
+        <div style="font-size:0.96rem; font-weight:900; color:var(--aksen-utama);" id="label-progres-level">🏆 Level 1 / 100</div>
+      </div>
+      <select id="pilih-nomor-level" class="select-level" onchange="levelDipilih = Number(this.value)">
+        <option value="1">Level 1</option>
+      </select>
     </div>
 
     <div class="grid-mode">
@@ -207,7 +205,7 @@
     </div>
 
     <div style="margin-top:10px; padding:10px; background:var(--bg-arena); border-radius:14px;">
-      <div style="font-weight:900; font-size:0.9rem; margin-bottom:6px;">📱 Main Bareng 1 Layar (Meja Berhadapan)</div>
+      <div style="font-weight:900; font-size:0.9rem; margin-bottom:6px;">📱 Multiplayer 1 Layar (2–4 Pemain Simultan)</div>
       <div style="display:flex; gap:10px; justify-content:center; margin-bottom:8px;">
         <label style="font-size:0.86rem; font-weight:900; cursor:pointer;">
           <input type="radio" name="tipe-tim-split" value="vs" checked> ⚔️ Adu Cepat (VS)
@@ -225,10 +223,10 @@
       <!-- PANEL INPUT USERNAME SPLIT-SCREEN -->
       <div id="panel-username-split" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #94A3B8;">
         <div style="font-size:0.82rem; font-weight:800; color:var(--teks-sekunder); margin-bottom:6px; text-align:left;">
-          Masukkan <strong>Username</strong> tiap pemain agar bintang masuk ke profil masing-masing (kosongkan jika tamu):
+          Masukkan <strong>Username</strong> tiap pemain agar bintang &amp; level masuk ke profil masing-masing (kosongkan jika tamu):
         </div>
         <div id="wadah-input-split"></div>
-        <button class="tombol-anak" id="btn-mulai-split" style="width:100%; margin-top:6px; background:#16A34A;" onclick="konfirmasiMulaiSplitScreen()">🚀 Mulai Main Bareng</button>
+        <button class="tombol-anak" id="btn-mulai-split" style="width:100%; margin-top:6px; background:#16A34A;" onclick="konfirmasiMulaiSplitScreen()">🚀 Mulai Multiplayer</button>
       </div>
     </div>
 
@@ -251,11 +249,11 @@
 </div>
 
 <script>
-let jenjangDipilih = "TK";
+let jenjangDipilih = "PAUD_TK";
 let pelajaranDipilih = null;
 let temaDipilih = null;
 let gameDipilih = null;
-let levelDipilih = "mudah";
+let levelDipilih = 1;
 let jumlahPemainSplit = 2;
 
 const DAFTAR_HADIAH = [
@@ -448,7 +446,7 @@ function renderJenjang() {
       <div class="ikon-besar">${j.ikon}</div>
       <div class="judul-kartu">${j.nama}</div>
       <div class="desk-kartu">Usia ${j.rentangUsia}</div>
-      <span class="badge-jenjang" style="background:${j.warna};">5 Pelajaran</span>
+      <span class="badge-jenjang" style="background:${j.warna};">${j.namaFase}</span>
     </div>
   `).join("");
   tampilLapis("jenjang");
@@ -461,6 +459,16 @@ function pilihJenjang(idJenjang) {
   document.getElementById("jejak-pelajaran").textContent = `${j.ikon} ${j.nama} (${j.namaFase})`;
 
   const daftarPel = window.HelperKatalog.ambilPelajaranByJenjang(idJenjang);
+  if (!daftarPel.length) {
+    document.getElementById("grid-pelajaran").innerHTML = `
+      <div class="kartu-tema" style="text-align:center;">
+        <p style="font-weight:900;">Belum ada modul pelajaran untuk jenjang ${j.nama}.</p>
+      </div>
+    `;
+    tampilLapis("pelajaran");
+    return;
+  }
+
   document.getElementById("grid-pelajaran").innerHTML = daftarPel.map(p => {
     const jumlahTema = window.HelperKatalog.ambilTemaByPelajaran(p.id, idJenjang).length;
     return `
@@ -508,10 +516,11 @@ function pilihTemaMateri(idTema) {
 
   document.getElementById("grid-game").innerHTML = daftarGame.map(g => {
     const prog = profil?.progresGame?.[g.id];
-    const bintangGame = prog ? prog.bintang : 0;
+    const bintangGame = prog ? (prog.bintang || 0) : 0;
+    const levelGame = prog ? Math.min(100, Math.max(1, Number(prog.levelTertinggi || 1))) : 1;
     const siap = g.status !== "segera";
     return `
-      <div class="kartu-tema kartu-klik" style="opacity:${siap ? 1 : 0.72};" onclick="${siap ? `pilihGame('${g.id}')` : `alert('Modul ${g.judul} (${g.genre}) siap dibuat pada tahap berikutnya!')`}">
+      <div class="kartu-tema kartu-klik" style="opacity:${siap ? 1 : 0.72};" onclick="${siap ? `pilihGame('${g.id}')` : `alert('Modul ${g.judul} siap dibuat pada tahap berikutnya!')`}">
         <div class="ikon-besar">${g.ikon}</div>
         <div style="margin-bottom:4px;">
           <span class="badge-jenjang" style="background:#7E57C2;">🎮 ${g.genre}</span>
@@ -519,28 +528,36 @@ function pilihTemaMateri(idTema) {
         <div class="judul-kartu">${g.judul}</div>
         <div class="desk-kartu">${g.deskripsi}</div>
         <div style="font-size:0.88rem; font-weight:900; color:var(--aksen-utama);">
-          ${siap ? `⭐ ${bintangGame} Bintang` : "🚧 Tahap Berikutnya"}
+          ${siap ? `🏆 Level ${levelGame} / 100 • ⭐ ${bintangGame}` : "🚧 Tahap Berikutnya"}
         </div>
       </div>
     `;
   }).join("");
   tampilLapis("game");
 }
-function pilihLevel(lvl) {
-  levelDipilih = lvl;
-  ["mudah", "sedang", "sulit"].forEach(l => {
-    document.getElementById("lvl-" + l).classList.toggle("aktif", l === lvl);
-  });
-}
 
 function pilihGame(idGame) {
   if (window.AudioAI) window.AudioAI.sfx("klik");
   gameDipilih = window.HelperKatalog.cariGame(idGame);
   if (!gameDipilih) return;
-  pilihLevel("mudah");
+
+  const levelTersimpan = window.SistemProfil?.ambilLevelGame
+    ? window.SistemProfil.ambilLevelGame(idGame)
+    : 1;
+  levelDipilih = levelTersimpan;
+
   document.getElementById("mode-ikon").textContent = gameDipilih.ikon;
   document.getElementById("mode-judul").textContent = gameDipilih.judul;
   document.getElementById("mode-desk").textContent = gameDipilih.deskripsi;
+  document.getElementById("label-progres-level").textContent = `🏆 Level ${levelTersimpan} / 100`;
+
+  const sel = document.getElementById("pilih-nomor-level");
+  let opsiHtml = "";
+  for (let i = levelTersimpan; i >= 1; i--) {
+    opsiHtml += `<option value="${i}" ${i === levelTersimpan ? "selected" : ""}>Level ${i}${i === levelTersimpan ? " (Terbaru)" : ""}</option>`;
+  }
+  sel.innerHTML = opsiHtml;
+
   document.getElementById("panel-username-split").style.display = "none";
   document.getElementById("info-ruang-online").style.display = "none";
   document.getElementById("modal-mode").style.display = "flex";
@@ -553,14 +570,17 @@ function tutupModal(id) {
 
 function mulaiGame(mode, kodeRuang = "", meUser = "", lawanUser = "") {
   if (!gameDipilih) return;
+  const profilAktif = window.SistemProfil?.ambilProfilAktif?.();
   const param = new URLSearchParams({
     mode,
     jenjang: jenjangDipilih,
-    level: levelDipilih
+    level: String(levelDipilih)
   });
   if (kodeRuang) param.set("ruang", kodeRuang);
-  if (meUser) param.set("me", meUser);
+  const meFinal = meUser || profilAktif?.kodePemain || "";
+  if (meFinal) param.set("me", meFinal);
   if (lawanUser) param.set("lawan", lawanUser);
+
   const pathBersih = gameDipilih.file.replace(/\.html$/, "");
   window.location.href = `${pathBersih}?${param.toString()}`;
 }
@@ -619,14 +639,14 @@ async function konfirmasiMulaiSplitScreen() {
       pemain: String(jumlahPemainSplit),
       tim: timDipilih,
       jenjang: jenjangDipilih,
-      level: levelDipilih,
+      level: String(levelDipilih),
       users: daftarInput.join(",")
     });
     const pathBersih = gameDipilih.file.replace(/\.html$/, "");
     window.location.href = `${pathBersih}?${param.toString()}`;
   } finally {
     btn.disabled = false;
-    btn.textContent = "🚀 Mulai Main Bareng";
+    btn.textContent = "🚀 Mulai Multiplayer";
   }
 }
 
@@ -644,7 +664,7 @@ async function buatRuangMabar() {
     "online-vs",
     hostUser,
     jenjangDipilih,
-    levelDipilih
+    String(levelDipilih)
   );
   if (!res.sukses) {
     box.innerHTML = "❌ " + res.pesan;
@@ -652,7 +672,7 @@ async function buatRuangMabar() {
   }
 
   box.innerHTML = `
-    <div style="font-size:0.86rem;">Pemain 1: <strong>${hostUser || "Tamu"}</strong></div>
+    <div style="font-size:0.86rem;">Pemain 1: <strong>${hostUser || "Tamu"}</strong> (Level ${levelDipilih})</div>
     <div style="font-size:0.9rem; margin-top:4px;">Bagikan Kode Ruang ini ke teman:</div>
     <div style="font-size:2.1rem; font-weight:900; letter-spacing:4px; margin:4px 0;">${res.kode}</div>
     <div style="font-size:0.85rem;">Menunggu teman bergabung...</div>
@@ -694,8 +714,8 @@ async function prosesGabungRuang() {
     const param = new URLSearchParams({
       mode: res.tipeMode,
       ruang: res.kode,
-      jenjang: res.jenjang || "TK",
-      level: res.level || "mudah"
+      jenjang: res.jenjang || "PAUD_TK",
+      level: String(res.level || 1)
     });
     if (res.me) param.set("me", res.me);
     if (res.lawan) param.set("lawan", res.lawan);
@@ -776,10 +796,11 @@ function bukaRaporOrtu() {
     const d = prog[id];
     const total = (d.totalBenar + d.totalSalah) || 1;
     const akurasi = Math.round((d.totalBenar / total) * 100);
+    const lvl = Math.min(100, Math.max(1, Number(d.levelTertinggi || 1)));
     return `
-      <div style="padding:10px; border-bottom:1px solid #CBD5E1; display:flex; justify-content:space-between; font-size:0.95rem;">
+      <div style="padding:10px; border-bottom:1px solid #CBD5E1; display:flex; justify-content:space-between; font-size:0.92rem; gap:8px;">
         <strong>${g ? g.judul : id}</strong>
-        <span>Benar: ${d.totalBenar} | Salah: ${d.totalSalah} (<strong>${akurasi}%</strong>)</span>
+        <span>Level <strong>${lvl}/100</strong> • Akurasi <strong>${akurasi}%</strong></span>
       </div>
     `;
   }).join("");
