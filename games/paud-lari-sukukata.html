@@ -80,7 +80,7 @@
     }
 
     .panel-pemain {
-      position: relative; background: var(--bg-kartu); border: var(--border-kartu);
+      position: relative; background: var(--bg-arena); border: var(--border-kartu);
       border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
       touch-action: manipulation; cursor: pointer;
     }
@@ -238,7 +238,6 @@ const GAYA_BUBBLE_TEMA = {
 };
 
 let temaAktif = "ceria";
-let polaTileCanvas = null;
 let daftarKataLevel = [];
 let indeksKata = 0;
 let indeksSukuTarget = 0;
@@ -260,36 +259,14 @@ function ambilParameterKecepatanLevel(lvl) {
   return { rasioKecepatanPerDetik, rasioJarakSpawn, label };
 }
 
-function siapkanTileStikerLatar(profil, ctx) {
-  polaTileCanvas = null;
-  const tile = profil?.tileStiker;
-  if (!tile || !tile.ikon) return;
-
-  const tileC = document.createElement("canvas");
-  tileC.width = 56;
-  tileC.height = 56;
-  const tctx = tileC.getContext("2d");
-  tctx.fillStyle = tile.warna || "rgba(255,255,255,0.22)";
-  tctx.fillRect(0, 0, 56, 56);
-  tctx.font = "22px serif";
-  tctx.textAlign = "center";
-  tctx.textBaseline = "middle";
-  tctx.globalAlpha = 0.34;
-  tctx.fillText(tile.ikon, 28, 28);
-  tctx.globalAlpha = 1;
-
-  polaTileCanvas = ctx.createPattern(tileC, "repeat");
-}
-
 function terapkanTemaProfil() {
   const profil = window.SistemProfil?.ambilProfilAktif?.();
   if (profil?.temaAktif) {
     temaAktif = profil.temaAktif;
     window.UIAnak?.terapkanTema?.(temaAktif);
   }
-  if (daftarPanel[0]?.ctx) {
-    siapkanTileStikerLatar(profil, daftarPanel[0].ctx);
-  }
+  // Pastikan latar halaman di dalam game bersih & tidak memakai tile stiker luar game
+  document.body.style.backgroundImage = "none";
 }
 
 function susunSoalLevel(lvl) {
@@ -378,7 +355,6 @@ function buatPanelPemain() {
       lompatVyRatio: 0,
       lompatVxRatio: 0,
       majuOffsetRatio: 0,
-      langkahPhase: 0,
       objek: [],
       jarakSejakSpawnRatio: 0.45,
       skor: 0,
@@ -389,7 +365,6 @@ function buatPanelPemain() {
   }
 
   sesuaikanUkuranSemuaCanvas();
-  siapkanTileStikerLatar(profilAktif, daftarPanel[0]?.ctx);
 }
 
 function sesuaikanUkuranSemuaCanvas() {
@@ -496,7 +471,6 @@ function buatObjekBaru(p) {
 }
 
 function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
-  p.langkahPhase += dt * 13;
   if (p.kenaBatuCooldown > 0) p.kenaBatuCooldown = Math.max(0, p.kenaBatuCooldown - dt);
 
   const gravitasiRatio = 2.38;
@@ -543,347 +517,4 @@ function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
 
     if (o.tipe === "batu") {
       if (dx < 0.055 && dy < 0.075 && p.kenaBatuCooldown === 0) {
-        p.kenaBatuCooldown = 0.8;
-        p.salah++;
-        if (window.AudioAI) window.AudioAI.sfx("salah");
-        p.objek.splice(i, 1);
-        continue;
-      }
-    } else if (o.tipe === "bubble") {
-      if (dx < 0.075 && dy < 0.13) {
-        p.objek.splice(i, 1);
-        tanganiBubbleTertangkap(p, o);
-        continue;
-      }
-    }
-
-    if (o.xRatio < -0.15) {
-      p.objek.splice(i, 1);
-    }
-  }
-}
-
-function tanganiBubbleTertangkap(p, bubble) {
-  const kataObj = daftarKataLevel[indeksKata];
-  if (!kataObj) return;
-  const sukuTarget = kataObj.suku[indeksSukuTarget];
-
-  if (bubble.teks === sukuTarget) {
-    p.benar++;
-    p.skor += 10;
-    document.getElementById(`skor-p-${p.index}`).textContent = `⭐ ${p.skor}`;
-    if (window.AudioAI) window.AudioAI.sfx("benar");
-
-    if (MODE.startsWith("online") && KODE_RUANG && window.MesinMultiplayer) {
-      window.MesinMultiplayer.kirimSkorOnline(KODE_RUANG, SLOT_ONLINE, p.skor, false);
-    }
-
-    indeksSukuTarget++;
-    daftarPanel.forEach(panel => { panel.objek = []; });
-
-    if (indeksSukuTarget >= kataObj.suku.length) {
-      if (window.AudioAI) window.AudioAI.speak(`Hebat! ${kataObj.kata}`);
-      indeksKata++;
-      indeksSukuTarget = 0;
-
-      if (indeksKata >= daftarKataLevel.length) {
-        selesaikanLevel();
-        return;
-      }
-    }
-    perbaruiZonaEksplorasi();
-  } else {
-    p.salah++;
-    if (window.AudioAI) {
-      window.AudioAI.sfx("salah");
-      window.AudioAI.speak(`Itu ${bubble.teks.toLowerCase()}, cari ${sukuTarget.toLowerCase()}`);
-    }
-  }
-}
-
-function gambarBubbleTema(ctx, x, y, r, teks, adalahTarget) {
-  const gaya = GAYA_BUBBLE_TEMA[temaAktif] || GAYA_BUBBLE_TEMA.ceria;
-  ctx.save();
-  ctx.translate(x, y);
-
-  if (adalahTarget) {
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 1.18, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(255, 235, 59, 0.36)";
-    ctx.fill();
-  }
-
-  ctx.fillStyle = gaya.isi;
-  ctx.strokeStyle = gaya.tepi;
-  ctx.lineWidth = 3;
-
-  ctx.beginPath();
-  if (gaya.bentuk === "heksagon") {
-    for (let i = 0; i < 6; i++) {
-      const ang = (Math.PI / 3) * i - Math.PI / 6;
-      const px = Math.cos(ang) * r;
-      const py = Math.sin(ang) * r;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.closePath();
-  } else if (gaya.bentuk === "telur") {
-    ctx.ellipse(0, 0, r * 0.86, r * 1.08, 0, 0, Math.PI * 2);
-  } else if (gaya.bentuk === "permen") {
-    ctx.roundRect(-r * 1.05, -r * 0.78, r * 2.1, r * 1.56, r * 0.55);
-  } else {
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-  }
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(-r * 0.32, -r * 0.32, r * 0.22, 0, Math.PI * 2);
-  ctx.fillStyle = gaya.kilau;
-  ctx.globalAlpha = 0.55;
-  ctx.fill();
-  ctx.globalAlpha = 1;
-
-  ctx.fillStyle = gaya.teks;
-  ctx.font = `900 ${Math.round(r * 0.85)}px 'Nunito', sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(teks, 0, 2);
-  ctx.restore();
-}
-
-function gambarKarakterBerjalan(ctx, avatar, px, py, ukuran, langkahPhase, sedangMelompat) {
-  ctx.save();
-  const diTanah = !sedangMelompat;
-  const pantulBadan = diTanah ? Math.abs(Math.sin(langkahPhase)) * 4.5 : 0;
-  const yBadan = py - pantulBadan;
-
-  // Gambar dua kaki berjalan di bawah tubuh karakter
-  const tinggiKaki = Math.max(8, ukuran * 0.22);
-  const ayunKiri = diTanah ? Math.sin(langkahPhase) * 6 : 4;
-  const ayunKanan = diTanah ? Math.sin(langkahPhase + Math.PI) * 6 : -4;
-
-  ctx.strokeStyle = "#3E2723";
-  ctx.lineWidth = Math.max(3, ukuran * 0.08);
-  ctx.lineCap = "round";
-
-  // Kaki kiri
-  ctx.beginPath();
-  ctx.moveTo(px - ukuran * 0.14, py - tinggiKaki * 0.85);
-  ctx.lineTo(px - ukuran * 0.14 + ayunKiri, py);
-  ctx.stroke();
-
-  // Kaki kanan
-  ctx.beginPath();
-  ctx.moveTo(px + ukuran * 0.14, py - tinggiKaki * 0.85);
-  ctx.lineTo(px + ukuran * 0.14 + ayunKanan, py);
-  ctx.stroke();
-
-  // Posisikan avatar tepat di atas kaki & hadapkan ke KANAN (arah jalan)
-  const yAvatar = yBadan - tinggiKaki * 0.55;
-  ctx.translate(px, yAvatar);
-  if (IKON_MENGHADAP_KIRI.has(avatar)) {
-    ctx.scale(-1, 1);
-  }
-  if (diTanah) {
-    ctx.rotate(Math.sin(langkahPhase) * 0.05);
-  }
-
-  ctx.font = `${Math.round(ukuran * 0.92)}px serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "bottom";
-  ctx.fillText(avatar, 0, 0);
-  ctx.restore();
-}
-
-function gambarPanel(p) {
-  const { ctx, W, H } = p;
-  ctx.clearRect(0, 0, W, H);
-
-  const tanahY = H * 0.80;
-
-  // Tile latar stiker pilihan pemain (jika ada)
-  if (polaTileCanvas) {
-    ctx.save();
-    ctx.fillStyle = polaTileCanvas;
-    ctx.fillRect(0, 0, W, tanahY);
-    ctx.restore();
-  }
-
-  // Lintasan tanah
-  ctx.fillStyle = temaAktif === "angkasa" ? "#311B92" : (temaAktif === "laut" ? "#0277BD" : "#66BB6A");
-  ctx.fillRect(0, tanahY, W, H - tanahY);
-  ctx.fillStyle = "rgba(0,0,0,0.14)";
-  ctx.fillRect(0, tanahY, W, 5);
-
-  // Objek (batu & bubble)
-  p.objek.forEach(o => {
-    const ox = o.xRatio * W;
-    if (o.tipe === "batu") {
-      const r = Math.max(14, o.radiusRatio * H * 1.4);
-      ctx.save();
-      ctx.fillStyle = "#78909C";
-      ctx.strokeStyle = "#37474F";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(ox, tanahY, r, Math.PI, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    } else {
-      const ayunPx = Math.sin(o.faseAyun) * 4;
-      const oy = tanahY - (o.yRatio * H) - Math.max(22, H * 0.12) + ayunPx;
-      const r = Math.max(22, Math.min(36, H * 0.14));
-      gambarBubbleTema(ctx, ox, oy, r, o.teks, o.adalahTarget);
-    }
-  });
-
-  // Karakter pelari berkaki menghadap ke depan (kanan)
-  const px = (p.pelariXRatio + p.majuOffsetRatio) * W;
-  const py = tanahY - (p.lompatOffsetRatio * H);
-  const ukuranAvatar = Math.max(34, Math.min(54, H * 0.22));
-
-  ctx.save();
-  if (p.kenaBatuCooldown > 0 && Math.floor(p.kenaBatuCooldown * 14) % 2 === 0) {
-    ctx.globalAlpha = 0.45;
-  }
-  gambarKarakterBerjalan(
-    ctx,
-    p.avatar,
-    px,
-    py,
-    ukuranAvatar,
-    p.langkahPhase,
-    p.lompatOffsetRatio > 0.01
-  );
-  ctx.restore();
-}
-
-function loopUtama(timestamp) {
-  if (!lastFrameTime) lastFrameTime = timestamp;
-  const dt = Math.min(0.05, Math.max(0.001, (timestamp - lastFrameTime) / 1000));
-  lastFrameTime = timestamp;
-
-  if (!permainanSelesai) {
-    const { rasioKecepatanPerDetik, rasioJarakSpawn } = ambilParameterKecepatanLevel(levelAktif);
-    daftarPanel.forEach(p => {
-      updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn);
-      gambarPanel(p);
-    });
-  }
-
-  animFrameId = requestAnimationFrame(loopUtama);
-}
-
-async function selesaikanLevel() {
-  if (permainanSelesai) return;
-  permainanSelesai = true;
-
-  if (window.UIAnak) window.UIAnak.rayakanBenar();
-  if (window.AudioAI) window.AudioAI.sfx("menang");
-
-  const levelBerikutnya = Math.min(100, levelAktif + 1);
-  const hasilHtml = [];
-
-  for (const p of daftarPanel) {
-    const bintangDidapat = Math.max(2, Math.round(p.skor / 10));
-    hasilHtml.push(`
-      <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #CBD5E1; font-weight:900; font-size:0.9rem;">
-        <span>${p.avatar} ${p.nama}</span>
-        <span>⭐ +${bintangDidapat} Bintang</span>
-      </div>
-    `);
-
-    if (!p.isBot && p.userKode && window.SistemProfil?.catatHasilKeUsername) {
-      await window.SistemProfil.catatHasilKeUsername(
-        p.userKode,
-        GAME_ID,
-        bintangDidapat,
-        p.benar,
-        p.salah,
-        levelBerikutnya
-      );
-    } else if (!p.isBot && p.index === 0 && window.SistemProfil?.catatHasilGame) {
-      await window.SistemProfil.catatHasilGame(
-        GAME_ID,
-        bintangDidapat,
-        p.benar,
-        p.salah,
-        levelBerikutnya
-      );
-    }
-  }
-
-  if (MODE.startsWith("online") && KODE_RUANG && window.MesinMultiplayer) {
-    const pSaya = daftarPanel[0];
-    await window.MesinMultiplayer.kirimSkorOnline(KODE_RUANG, SLOT_ONLINE, pSaya?.skor || 0, true);
-  }
-
-  document.getElementById("selesai-judul").textContent = `🎉 Level ${levelAktif} Tuntas!`;
-  document.getElementById("selesai-desk").textContent = levelAktif < 100
-    ? `Lanjut ke Level ${levelBerikutnya} dari 100!`
-    : "Luar biasa! Kamu menamatkan semua 100 level!";
-  document.getElementById("daftar-hasil-pemain").innerHTML = hasilHtml.join("");
-  document.getElementById("btn-lanjut-level").style.display = levelAktif < 100 ? "block" : "none";
-  document.getElementById("modal-selesai").style.display = "flex";
-}
-
-function lanjutLevelBerikutnya() {
-  if (levelAktif >= 100) return keluarKeBeranda();
-  PARAMS.set("level", String(levelAktif + 1));
-  window.location.href = `${window.location.pathname}?${PARAMS.toString()}`;
-}
-
-function keluarKeBeranda() {
-  if (window.MesinMultiplayer) window.MesinMultiplayer.hentikanPantauan();
-  window.location.href = "../";
-}
-
-function toggleSuara() {
-  if (!window.AudioAI) return;
-  const muted = window.AudioAI.toggleMute();
-  document.getElementById("btn-suara").textContent = muted ? "🔇" : "🔊";
-}
-
-function pantauMabarOnline() {
-  if (!MODE.startsWith("online") || !KODE_RUANG || !window.MesinMultiplayer) return;
-  const bar = document.getElementById("bar-online-4hp");
-  bar.style.display = "grid";
-
-  window.MesinMultiplayer.pantauRuang(KODE_RUANG, (data) => {
-    const daftar = data.daftarPemain || [];
-    bar.innerHTML = daftar.map((pem, idx) => `
-      <div class="kartu-p-online ${idx === SLOT_ONLINE ? "saya" : ""}">
-        <span>${pem.avatar || "🐰"} ${pem.nama}</span>
-        <span>⭐ ${pem.skor || 0}</span>
-      </div>
-    `).join("");
-  });
-}
-
-function mulaiPermainan() {
-  if (window.AudioAI) {
-    document.getElementById("btn-suara").textContent = window.AudioAI.isMuted() ? "🔇" : "🔊";
-  }
-
-  daftarKataLevel = susunSoalLevel(levelAktif);
-  indeksKata = 0;
-  indeksSukuTarget = 0;
-  permainanSelesai = false;
-
-  buatPanelPemain();
-  terapkanTemaProfil();
-  perbaruiZonaEksplorasi();
-  pantauMabarOnline();
-
-  lastFrameTime = 0;
-  if (animFrameId) cancelAnimationFrame(animFrameId);
-  animFrameId = requestAnimationFrame(loopUtama);
-}
-
-window.addEventListener("profil-siap", terapkanTemaProfil);
-window.addEventListener("DOMContentLoaded", mulaiPermainan);
-</script>
-</body>
-</html>
+        
