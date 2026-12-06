@@ -63,13 +63,14 @@
     .chip-suku.selesai { background: #16A34A; border-color: #15803D; color: #FFF; }
 
     .bar-online-4hp {
-      display: none; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      display: none; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
       gap: 6px; flex-shrink: 0;
     }
     .kartu-p-online {
       background: var(--bg-kartu); border: 2px solid var(--aksen-kedua);
       border-radius: 10px; padding: 4px 8px; display: flex;
-      align-items: center; justify-content: space-between; font-size: 0.82rem; font-weight: 900;
+      align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 0.82rem; font-weight: 900;
     }
     .kartu-p-online.saya { border-color: var(--aksen-utama); background: var(--bg-arena); }
 
@@ -98,8 +99,9 @@
       display: flex; align-items: center; gap: 5px;
     }
     .tag-pemain {
-      background: rgba(15, 23, 42, 0.8); color: #FFF; padding: 3px 9px;
+      background: rgba(15, 23, 42, 0.84); color: #FFF; padding: 3px 10px 3px 4px;
       border-radius: 99px; font-size: 0.78rem; font-weight: 900;
+      display: inline-flex; align-items: center; gap: 6px;
     }
     .nyawa-pemain {
       background: rgba(255, 255, 255, 0.92); color: #DC2626; padding: 2px 8px;
@@ -235,6 +237,13 @@ let daftarPanel = [];
 let permainanSelesai = false;
 let lastFrameTime = 0;
 let animFrameId = null;
+
+function renderAvatarBerbingkai(avatarIkon, ukuran = 28) {
+  if (window.UIAnak?.buatHtmlAvatar) {
+    return window.UIAnak.buatHtmlAvatar(avatarIkon, { ukuran });
+  }
+  return `<span>${avatarIkon || "🐰"}</span>`;
+}
 
 function ambilProfilAman() {
   try {
@@ -399,7 +408,7 @@ function buatPanelPemain() {
   daftarPanel = [];
 
   const profilAktif = ambilProfilAman();
-  const avatarUtama = profilAktif?.avatar || "🐇";
+  const avatarUtama = profilAktif?.avatar || "🐰";
   const namaUtama = profilAktif?.nama || "Pemain 1";
   const daftarAvatarBot = ["🤖", "🦊", "🐼", "🐸"];
 
@@ -424,7 +433,7 @@ function buatPanelPemain() {
     panelEl.className = "panel-pemain";
     panelEl.innerHTML = `
       <div class="hud-pemain">
-        <span class="tag-pemain">${avatar} ${nama}</span>
+        <span class="tag-pemain">${renderAvatarBerbingkai(avatar, 28)}<span>${nama}</span></span>
         <div class="hud-kanan-pemain">
           <span class="nyawa-pemain" id="nyawa-p-${i}">${formatTeksNyawa(MAKS_NYAWA)}</span>
           <span class="skor-pemain" id="skor-p-${i}">⭐ 0</span>
@@ -1182,7 +1191,7 @@ function gambarKarakterBerjalan(ctx, p, geoPelari) {
   ctx.globalAlpha = sedangBerkedip ? 0.55 : 1;
 
   const rasioTinggi = Math.min(1, Math.max(0, (tanahY - pyBottom) / (tanahY * 0.7)));
-  const lebarBayangan = ukuranAvatar * (sedangMati ? 0.55 : 0.42) * (1 - rasioTinggi * 0.5);
+  const lebarBayangan = ukuranAvatar * (sedangMati ? 0.55 : 0.44) * (1 - rasioTinggi * 0.5);
   ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
   ctx.beginPath();
   ctx.ellipse(px, tanahY + 2, lebarBayangan, Math.max(4, ukuranAvatar * 0.1), 0, 0, Math.PI * 2);
@@ -1191,38 +1200,29 @@ function gambarKarakterBerjalan(ctx, p, geoPelari) {
   const diTanah = !sedangMelompat && !sedangMati;
   const pantulBadan = diTanah ? Math.abs(Math.sin(p.langkahPhase)) * 4.5 : 0;
   const yBadan = pyBottom - pantulBadan;
-
-  ctx.fillStyle = sedangMati ? "rgba(254, 202, 202, 0.65)" : "rgba(255, 255, 255, 0.42)";
-  ctx.beginPath();
-  ctx.arc(px, yBadan - ukuranAvatar * 0.46, ukuranAvatar * 0.52, 0, Math.PI * 2);
-  ctx.fill();
+  const radiusLingkaran = ukuranAvatar * 0.50;
+  const pusatY = yBadan - radiusLingkaran;
+  const perluBalik = !IKON_HADAP_DEPAN.has(p.avatar);
 
   ctx.save();
+  ctx.translate(px, pusatY);
   if (sedangMati) {
-    ctx.translate(px, yBadan - ukuranAvatar * 0.35);
     ctx.rotate(-p.rotasiMati);
-    if (!IKON_HADAP_DEPAN.has(p.avatar)) {
-      ctx.scale(-1, 1);
-    }
-    ctx.textBaseline = "middle";
-  } else {
-    ctx.translate(px, yBadan);
-    if (!IKON_HADAP_DEPAN.has(p.avatar)) {
-      ctx.scale(-1, 1);
-    }
-    if (diTanah) {
-      ctx.rotate(Math.sin(p.langkahPhase) * 0.05);
-    }
-    ctx.textBaseline = "bottom";
+  } else if (diTanah) {
+    ctx.rotate(Math.sin(p.langkahPhase) * 0.05);
   }
 
-  ctx.fillStyle = "#000000";
-  ctx.shadowColor = "rgba(15, 23, 42, 0.42)";
-  ctx.shadowBlur = 5;
-  ctx.shadowOffsetY = 2;
-  ctx.font = `${Math.round(ukuranAvatar * 0.98)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", serif`;
-  ctx.textAlign = "center";
-  ctx.fillText(p.avatar, 0, 0);
+  if (window.UIAnak?.gambarAvatarCanvas) {
+    window.UIAnak.gambarAvatarCanvas(ctx, p.avatar, 0, 0, radiusLingkaran, {
+      balikHorizontal: perluBalik
+    });
+  } else {
+    if (perluBalik) ctx.scale(-1, 1);
+    ctx.font = `${Math.round(ukuranAvatar * 0.98)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(p.avatar, 0, 0);
+  }
   ctx.restore();
 
   if (sedangMati) {
@@ -1232,8 +1232,8 @@ function gambarKarakterBerjalan(ctx, p, geoPelari) {
     ctx.textBaseline = "middle";
     for (let k = 0; k < 2; k++) {
       const sudut = t + k * Math.PI;
-      const sx = px + Math.cos(sudut) * (ukuranAvatar * 0.45);
-      const sy = yBadan - ukuranAvatar * 0.85 + Math.sin(sudut) * 6;
+      const sx = px + Math.cos(sudut) * (ukuranAvatar * 0.48);
+      const sy = pusatY - radiusLingkaran * 0.8 + Math.sin(sudut) * 6;
       ctx.fillText("💫", sx, sy);
     }
   }
@@ -1361,7 +1361,7 @@ function tampilkanGameOver() {
 
   const hasilHtml = daftarPanel.map(p => `
     <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px dashed #CBD5E1; font-weight:900; font-size:0.9rem;">
-      <span>${p.avatar} ${p.nama}</span>
+      <span style="display:inline-flex; align-items:center; gap:8px;">${renderAvatarBerbingkai(p.avatar, 32)}<span>${p.nama}</span></span>
       <span>${formatTeksNyawa(p.nyawa)} · ⭐ ${p.skor}</span>
     </div>
   `).join("");
@@ -1390,7 +1390,7 @@ async function selesaikanLevel() {
     const bintangDidapat = Math.max(2, Math.round(p.skor / 10) + bonusNyawa);
     hasilHtml.push(`
       <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px dashed #CBD5E1; font-weight:900; font-size:0.9rem;">
-        <span>${p.avatar} ${p.nama} (${formatTeksNyawa(p.nyawa)})</span>
+        <span style="display:inline-flex; align-items:center; gap:8px;">${renderAvatarBerbingkai(p.avatar, 32)}<span>${p.nama} (${formatTeksNyawa(p.nyawa)})</span></span>
         <span>⭐ +${bintangDidapat} Bintang</span>
       </div>
     `);
@@ -1462,7 +1462,7 @@ function pantauMabarOnline() {
     const daftar = data.daftarPemain || [];
     bar.innerHTML = daftar.map((pem, idx) => `
       <div class="kartu-p-online ${idx === SLOT_ONLINE ? "saya" : ""}">
-        <span>${pem.avatar || "🐇"} ${pem.nama}</span>
+        <span style="display:inline-flex; align-items:center; gap:6px;">${renderAvatarBerbingkai(pem.avatar || "🐰", 24)}<span>${pem.nama}</span></span>
         <span>⭐ ${pem.skor || 0}</span>
       </div>
     `).join("");
