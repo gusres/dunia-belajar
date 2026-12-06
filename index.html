@@ -17,7 +17,7 @@
     .wadah-utama { max-width: 920px; margin: 0 auto; padding-bottom: 24px; }
     .header-profil { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; margin-bottom: 10px; }
     .info-anak { display: flex; align-items: center; gap: 10px; }
-    .avatar-bulat { font-size: 2.2rem; background: var(--bg-arena); width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: var(--border-kartu); }
+    .avatar-bulat { font-size: 2.2rem; background: var(--bg-arena); width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid var(--aksen-utama); }
     .lencana-bintang { background: #FFD54F; color: #3E2723; padding: 6px 14px; border-radius: 99px; font-weight: 900; font-size: 1.05rem; box-shadow: 0 3px 0 #FFA000; }
     .nav-tab { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .tab-btn { background: var(--bg-kartu); color: var(--teks-utama); border: var(--border-kartu); border-radius: 14px; padding: 10px 6px; font-weight: 900; font-size: 0.96rem; cursor: pointer; }
@@ -49,6 +49,12 @@
     .baris-user-split { display: grid; grid-template-columns: 88px 1fr; gap: 6px; align-items: center; margin-bottom: 6px; text-align: left; }
 
     .kontrol-toko { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .ikon-stiker-besar {
+      width: 58px; height: 58px; margin: 0 auto 6px; border-radius: 15px;
+      border: 2px solid rgba(0,0,0,0.1); display: flex; align-items: center;
+      justify-content: center; font-size: 2.35rem; line-height: 1;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.65);
+    }
     .ikon-avatar-besar {
       width: 58px; height: 58px; margin: 0 auto 6px; border-radius: 50%;
       background: rgba(255, 255, 255, 0.72); border: 2.5px solid rgba(0, 0, 0, 0.12);
@@ -64,7 +70,7 @@
       background: rgba(15, 23, 42, 0.08); padding: 1px 6px; border-radius: 99px;
     }
 
-    /* 10 Variasi Bingkai Unik untuk 1.000 Stiker */
+    /* 10 Variasi Bingkai Unik untuk 100 Avatar & 1.000 Stiker */
     .bingkai-s0 { border: 3px solid #60A5FA; }
     .bingkai-s1 { border: 3px dashed #34D399; }
     .bingkai-s2 { border: 3px solid #F59E0B; }
@@ -193,17 +199,20 @@
       <div class="kartu-tema" style="margin-bottom:12px;">
         <div class="kontrol-toko">
           <div>
-            <h3 style="margin:0; font-size:1.12rem;">🏃 Tukar Avatar (100 Karakter)</h3>
-            <div style="font-size:0.82rem; color:var(--teks-sekunder);">Dipakai untuk Foto Profil &amp; Karakter di Game (semakin bagus semakin mahal).</div>
+            <h3 style="margin:0; font-size:1.12rem;">🏃 Tukar Avatar (100 Karakter Unik)</h3>
+            <div style="font-size:0.82rem; color:var(--teks-sekunder);">100 ikon berbeda dengan bingkai &amp; lencana 5 tier (#001–#100) untuk Foto Profil &amp; Karakter Game.</div>
           </div>
-          <select id="filter-tier-avatar" class="select-level" onchange="halamanAvatar = 1; renderTokoAvatar(ambilProfilAman())">
-            <option value="semua">Semua (1–100)</option>
-            <option value="1-20">Tier 1: #1–#20 (5–18 ⭐)</option>
-            <option value="21-40">Tier 2: #21–#40 (20–38 ⭐)</option>
-            <option value="41-60">Tier 3: #41–#60 (40–58 ⭐)</option>
-            <option value="61-80">Tier 4: #61–#80 (60–82 ⭐)</option>
-            <option value="81-100">Tier 5 Legendaris: #81–#100 (85–120 ⭐)</option>
-          </select>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="cari-avatar-input" class="select-level" style="width:145px;" placeholder="Cari #001 / nama..." oninput="halamanAvatar = 1; renderTokoAvatar(ambilProfilAman())">
+            <select id="filter-tier-avatar" class="select-level" onchange="halamanAvatar = 1; renderTokoAvatar(ambilProfilAman())">
+              <option value="semua">Semua (#001–#100)</option>
+              <option value="1-20">Tier 1: #001–#020 (5–24 ⭐)</option>
+              <option value="21-40">Tier 2: #021–#040 (25–44 ⭐)</option>
+              <option value="41-60">Tier 3: #041–#060 (45–64 ⭐)</option>
+              <option value="61-80">Tier 4: #061–#080 (65–84 ⭐)</option>
+              <option value="81-100">Tier 5 Legendaris: #081–#100 (87–144 ⭐)</option>
+            </select>
+          </div>
         </div>
         <div class="grid-toko-item" id="grid-toko-avatar"></div>
         <div id="paginasi-avatar" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px;"></div>
@@ -219,11 +228,11 @@
             <input type="text" id="cari-stiker-input" class="select-level" style="width:145px;" placeholder="Cari #0001 / nama..." oninput="halamanStiker = 1; renderTokoStiker(ambilProfilAman())">
             <select id="filter-tier-stiker" class="select-level" onchange="halamanStiker = 1; renderTokoStiker(ambilProfilAman())">
               <option value="semua">Semua (#0001–#1000)</option>
-              <option value="1-200">Klasik: #0001–#0200 (3–18 ⭐)</option>
-              <option value="201-400">Alam &amp; Ceria: #0201–#0400 (20–34 ⭐)</option>
-              <option value="401-600">Petualangan: #0401–#0600 (36–52 ⭐)</option>
-              <option value="601-800">Fantasi: #0601–#0800 (54–74 ⭐)</option>
-              <option value="801-1000">Mahakarya: #0801–#1000 (76–95 ⭐)</option>
+              <option value="1-200">Klasik: #0001–#0200 (3–20 ⭐)</option>
+              <option value="201-400">Alam &amp; Ceria: #0201–#0400 (20–37 ⭐)</option>
+              <option value="401-600">Petualangan: #0401–#0600 (37–54 ⭐)</option>
+              <option value="601-800">Fantasi: #0601–#0800 (54–71 ⭐)</option>
+              <option value="801-1000">Mahakarya: #0801–#1000 (78–95 ⭐)</option>
             </select>
           </div>
         </div>
@@ -343,43 +352,62 @@ let halamanAvatar = 1;
 let halamanStiker = 1;
 const ITEM_PER_HALAMAN = 12;
 
+// 100 Karakter Avatar Unik (Tanpa Pengulangan Emoji)
 const IKON_AVATAR_DASAR = [
   // #01 - #10 (Tier 1: Pemula)
   "🐰", "🐶", "🐱", "🐻", "🐼", "🐨", "🐸", "🐷", "🐮", "🐔",
-  // #11 - #20 (Tier 2: Ceria)
+  // #11 - #20 (Tier 1: Ceria)
   "🐥", "🐤", "🐧", "🦆", "🐦", "🦉", "🐢", "🦀", "🐙", "🐝",
-  // #21 - #30 (Tier 3: Tangkas)
+  // #21 - #30 (Tier 2: Tangkas)
   "🐞", "🦋", "🐌", "🐛", "🦖", "🦕", "🐉", "🐊", "🦎", "🦊",
-  // #31 - #40 (Tier 4: Petualang)
+  // #31 - #40 (Tier 2: Petualang)
   "🦝", "🐿️", "🦔", "🐹", "🐭", "🦘", "🦡", "🦫", "🦦", "🦨",
-  // #41 - #50 (Tier 5: Ksatria)
+  // #41 - #50 (Tier 3: Ksatria)
   "🐎", "🦓", "🦒", "🦬", "🦣", "🐪", "🐫", "🦙", "🐐", "🐑",
-  // #51 - #60 (Tier 6: Pahlawan)
+  // #51 - #60 (Tier 3: Pahlawan)
   "🦌", "🐕", "🐈", "🐅", "🐆", "🦍", "🦧", "🐘", "🦏", "🦛",
-  // #61 - #70 (Tier 7: Ajaib)
+  // #61 - #70 (Tier 4: Ajaib)
   "🦃", "🐓", "🦚", "🦜", "🦢", "🦩", "🕊️", "🦅", "🦤", "🦭",
-  // #71 - #80 (Tier 8: Bintang)
+  // #71 - #80 (Tier 4: Bintang)
   "🤖", "👾", "👽", "👻", "🤡", "🤠", "🥷", "🧙", "🧚", "🧜",
-  // #81 - #90 (Tier 9: Maha)
+  // #81 - #90 (Tier 5: Maha)
   "🦸", "🦹", "🧑‍🚀", "🧑‍🔬", "🧑‍🎨", "🧑‍🚒", "🤴", "👸", "🐲", "🦄",
-  // #91 - #100 (Tier 10: Legendaris — 10 Ikon Baru Tanpa Pengulangan)
+  // #91 - #100 (Tier 5: Legendaris)
   "🦁", "🐺", "🦈", "🐬", "🐳", "🕵️", "🧑‍✈️", "🧝", "🧞", "👑"
 ];
 
-const GELAR_TIER_AVATAR = [
-  "Pemula", "Ceria", "Tangkas", "Petualang", "Ksatria",
-  "Pahlawan", "Ajaib", "Bintang", "Maha", "Legendaris"
+const GAYA_TIER_AVATAR = [
+  { gelar: "Pemula",     tier: "Tier 1", gayaKode: "s0", bg: "#EFF6FF", border: "#60A5FA", teks: "#1E3A8A", badge: "✨" },
+  { gelar: "Ceria",      tier: "Tier 1", gayaKode: "s1", bg: "#ECFDF5", border: "#34D399", teks: "#065F46", badge: "🌿" },
+  { gelar: "Tangkas",    tier: "Tier 2", gayaKode: "s2", bg: "#FEFCE8", border: "#F59E0B", teks: "#78350F", badge: "☀️" },
+  { gelar: "Petualang",  tier: "Tier 2", gayaKode: "s3", bg: "#FFF1F2", border: "#FB7185", teks: "#881337", badge: "🌺" },
+  { gelar: "Ksatria",    tier: "Tier 3", gayaKode: "s4", bg: "#E0E7FF", border: "#4F46E5", teks: "#312E81", badge: "💠" },
+  { gelar: "Pahlawan",   tier: "Tier 3", gayaKode: "s5", bg: "#F1F5F9", border: "#64748B", teks: "#1E293B", badge: "🥈" },
+  { gelar: "Ajaib",      tier: "Tier 4", gayaKode: "s6", bg: "#F3E8FF", border: "#9333EA", teks: "#581C87", badge: "🔮" },
+  { gelar: "Bintang",    tier: "Tier 4", gayaKode: "s7", bg: "#D1FAE5", border: "#059669", teks: "#064E3B", badge: "💚" },
+  { gelar: "Maha",       tier: "Tier 5", gayaKode: "s8", bg: "#FEF3C7", border: "#D97706", teks: "#78350F", badge: "👑" },
+  { gelar: "Legendaris", tier: "Tier 5", gayaKode: "s9", bg: "#FDF2F8", border: "#E11D48", teks: "#831843", badge: "🌈" }
 ];
 
 function buatAvatarKe(nomor) {
   const idx = Math.min(99, Math.max(0, nomor - 1));
   const ikon = IKON_AVATAR_DASAR[idx];
   const tierIdx = Math.min(9, Math.floor(idx / 10));
+  const gaya = GAYA_TIER_AVATAR[tierIdx];
+  const kodeAngka = String(idx + 1).padStart(3, "0");
   const harga = 5 + idx * 1 + (tierIdx >= 8 ? (idx - 79) * 2 : 0);
   return {
     id: ikon,
     nomor: idx + 1,
-    nama: `${GELAR_TIER_AVATAR[tierIdx]} #${idx + 1}`,
+    kodeAngka,
+    nama: `${gaya.gelar} #${kodeAngka}`,
+    gelar: gaya.gelar,
+    tier: gaya.tier,
+    gayaKode: gaya.gayaKode,
+    badge: gaya.badge,
+    warnaBg: gaya.bg,
+    warnaBorder: gaya.border,
+    warnaTeks: gaya.teks,
     harga
   };
 }
@@ -581,7 +609,13 @@ function inisialisasiBeranda() {
       ? window.HelperKatalog.normalisasiJenjang(profil.jenjang)
       : (profil.jenjang || "PAUD_TK");
 
-    document.getElementById("ui-avatar").textContent = profil.avatar || "🐰";
+    const idxAv = IKON_AVATAR_DASAR.indexOf(profil.avatar);
+    const avAktif = buatAvatarKe(idxAv >= 0 ? idxAv + 1 : 1);
+    const elAvatarHeader = document.getElementById("ui-avatar");
+    elAvatarHeader.textContent = profil.avatar || "🐰";
+    elAvatarHeader.style.background = avAktif.warnaBg;
+    elAvatarHeader.style.borderColor = avAktif.warnaBorder;
+
     document.getElementById("ui-nama").textContent = profil.nama || "Pemain";
     document.getElementById("ui-kode").textContent = profil.kodePemain || "---";
     document.getElementById("ui-bintang").textContent = profil.bintang || 0;
@@ -1084,34 +1118,66 @@ function ambilRentangFilter(nilaiFilter, batasMax) {
 function renderTokoAvatar(profil) {
   if (!profil) return;
   const filterVal = document.getElementById("filter-tier-avatar")?.value || "semua";
+  const kataKunci = (document.getElementById("cari-avatar-input")?.value || "").trim().toLowerCase().replace(/^#/, "");
   const [awal, akhir] = ambilRentangFilter(filterVal, 100);
-  const totalItem = akhir - awal + 1;
+
+  const kandidat = [];
+  for (let n = awal; n <= akhir; n++) {
+    const av = buatAvatarKe(n);
+    if (kataKunci) {
+      const cocok =
+        av.kodeAngka.includes(kataKunci) ||
+        String(av.nomor).includes(kataKunci) ||
+        av.nama.toLowerCase().includes(kataKunci) ||
+        av.gelar.toLowerCase().includes(kataKunci) ||
+        av.tier.toLowerCase().includes(kataKunci);
+      if (!cocok) continue;
+    }
+    kandidat.push(av);
+  }
+
+  const totalItem = kandidat.length;
   const totalHal = Math.max(1, Math.ceil(totalItem / ITEM_PER_HALAMAN));
   halamanAvatar = Math.min(totalHal, Math.max(1, halamanAvatar));
 
-  const startIdx = awal + (halamanAvatar - 1) * ITEM_PER_HALAMAN;
-  const endIdx = Math.min(akhir, startIdx + ITEM_PER_HALAMAN - 1);
+  const mulaiIdx = (halamanAvatar - 1) * ITEM_PER_HALAMAN;
+  const potongan = kandidat.slice(mulaiIdx, mulaiIdx + ITEM_PER_HALAMAN);
   const koleksi = profil.koleksiAvatar || ["🐰"];
 
-  let cards = "";
-  for (let n = startIdx; n <= endIdx; n++) {
-    const av = buatAvatarKe(n);
-    const punya = koleksi.includes(av.id) || profil.avatar === av.id;
-    const dipakai = profil.avatar === av.id;
-    cards += `
-      <div class="kartu-tema kartu-klik ${dipakai ? "kartu-terpilih" : ""}" onclick="prosesKlikAvatar(${av.nomor})">
-        <div style="font-size:2.2rem; line-height:1.1;">${av.id}</div>
-        <div style="font-weight:900; font-size:0.78rem; margin-top:4px;">${av.nama}</div>
-        <div style="font-size:0.82rem; font-weight:900; color:${dipakai ? "#16A34A" : "var(--aksen-utama)"}; margin-top:3px;">
-          ${dipakai ? "✓ Dipakai" : (punya ? "Pakai" : `⭐ ${av.harga}`)}
+  if (!potongan.length) {
+    document.getElementById("grid-toko-avatar").innerHTML =
+      `<div style="grid-column:1/-1; text-align:center; padding:18px; font-weight:900; color:var(--teks-sekunder);">Avatar tidak ditemukan.</div>`;
+  } else {
+    document.getElementById("grid-toko-avatar").innerHTML = potongan.map(av => {
+      const punya = koleksi.includes(av.id) || profil.avatar === av.id;
+      const dipakai = profil.avatar === av.id;
+      return `
+        <div
+          class="kartu-tema kartu-klik bingkai-${av.gayaKode} ${dipakai ? "kartu-terpilih" : ""}"
+          style="background:${av.warnaBg}; color:${av.warnaTeks};"
+          onclick="prosesKlikAvatar(${av.nomor})"
+        >
+          <div class="stiker-lencana-atas">
+            <span class="stiker-pil-nomor">#${av.kodeAngka}</span>
+            <span>${av.badge} ${av.tier}</span>
+          </div>
+          <div class="ikon-avatar-besar" style="border-color:${av.warnaBorder};">${av.id}</div>
+          <div style="font-weight:900; font-size:0.78rem; line-height:1.15;">${av.nama}</div>
+          <div style="font-size:0.8rem; font-weight:900; color:${dipakai ? "#16A34A" : "var(--aksen-utama)"}; margin-top:4px; background:rgba(255,255,255,0.85); border-radius:99px; padding:2px 8px;">
+            ${dipakai ? "✓ Dipakai" : (punya ? "Pakai" : `⭐ ${av.harga}`)}
+          </div>
         </div>
-      </div>
-    `;
+      `;
+    }).join("");
   }
-  document.getElementById("grid-toko-avatar").innerHTML = cards;
+
+  const labelRentang = potongan.length
+    ? `#${potongan[0].kodeAngka}–#${potongan[potongan.length - 1].kodeAngka} dari ${totalItem}`
+    : "0 avatar";
+
   document.getElementById("paginasi-avatar").innerHTML = `
     <button class="tab-btn" style="padding:6px 12px;" onclick="halamanAvatar = Math.max(1, halamanAvatar - 1); renderTokoAvatar(ambilProfilAman())">⬅️ Prev</button>
-    <span style="font-size:0.84rem; font-weight:900;">Hal ${halamanAvatar}/${totalHal} (#${startIdx}–#${endIdx} dari 100)</span>
+    <span style="font-size:0.84rem; font-weight:900;">Hal ${halamanAvatar}/${totalHal} (${labelRentang})</span>
     <button class="tab-btn" style="padding:6px 12px;" onclick="halamanAvatar = Math.min(${totalHal}, halamanAvatar + 1); renderTokoAvatar(ambilProfilAman())">Next ➡️</button>
   `;
 }
