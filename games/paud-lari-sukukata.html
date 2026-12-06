@@ -22,7 +22,6 @@
       padding: 6px 8px; gap: 6px;
     }
 
-    /* HEADER RINGKAS */
     .bar-atas {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       background: var(--bg-kartu); border: var(--border-kartu);
@@ -38,15 +37,12 @@
       font-weight: 900; font-size: 0.86rem; color: var(--teks-utama);
     }
 
-    /* ZONA EKSPLORASI / BELAJAR */
     .zona-eksplorasi {
       background: var(--bg-kartu); border: var(--border-kartu);
       border-radius: 14px; padding: 6px 10px; flex-shrink: 0;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .kartu-kata-target {
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
+    .kartu-kata-target { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .gambar-objek { font-size: 2rem; line-height: 1; }
     .pecahan-sukukata { display: flex; gap: 6px; align-items: center; }
     .chip-suku {
@@ -59,11 +55,8 @@
       background: var(--aksen-utama); color: #FFF;
       box-shadow: 0 3px 0 rgba(0,0,0,0.2); transform: scale(1.06);
     }
-    .chip-suku.selesai {
-      background: #16A34A; border-color: #15803D; color: #FFF;
-    }
+    .chip-suku.selesai { background: #16A34A; border-color: #15803D; color: #FFF; }
 
-    /* PAPAN SKOR ONLINE 4 HP */
     .bar-online-4hp {
       display: none; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 6px; flex-shrink: 0;
@@ -75,7 +68,6 @@
     }
     .kartu-p-online.saya { border-color: var(--aksen-utama); background: var(--bg-arena); }
 
-    /* AREA ARENA (1-4 PEMAIN SIMULTAN) */
     .wadah-arena {
       flex: 1; min-height: 0; display: grid; gap: 6px;
       grid-template-columns: 1fr; grid-template-rows: 1fr;
@@ -112,7 +104,6 @@
     }
     canvas { width: 100%; height: 100%; display: block; }
 
-    /* MODAL SELESAI LEVEL */
     .modal-selesai {
       display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82);
       z-index: 9500; align-items: center; justify-content: center; padding: 14px;
@@ -125,7 +116,6 @@
 </head>
 <body>
 <div class="layar-game">
-  <!-- BAR ATAS -->
   <div class="bar-atas">
     <button class="btn-mini" style="background:#64748B;" onclick="keluarKeBeranda()">⬅️ Beranda</button>
     <div class="info-tengah">
@@ -136,7 +126,6 @@
     <button class="btn-mini" id="btn-suara" onclick="toggleSuara()">🔊</button>
   </div>
 
-  <!-- ZONA EKSPLORASI SUKU KATA -->
   <div class="zona-eksplorasi">
     <div class="kartu-kata-target">
       <span class="gambar-objek" id="eksplor-ikon">🍎</span>
@@ -148,14 +137,10 @@
     <button class="btn-mini" style="background:var(--aksen-kedua); flex-shrink:0;" onclick="bunyikanKataUtuh()">🔊 Ulangi</button>
   </div>
 
-  <!-- PAPAN SKOR REAL-TIME MABAR ONLINE 4 HP -->
   <div class="bar-online-4hp" id="bar-online-4hp"></div>
-
-  <!-- ARENA LARI MULTIPLAYER / SOLO -->
   <div class="wadah-arena" id="wadah-arena"></div>
 </div>
 
-<!-- MODAL SELESAI LEVEL -->
 <div class="modal-selesai" id="modal-selesai">
   <div class="isi-modal-selesai">
     <div style="font-size:3.2rem;" id="selesai-ikon">🎉</div>
@@ -188,7 +173,14 @@ const DAFTAR_USER_SPLIT = (PARAMS.get("users") || "")
   .split(",")
   .map(u => u.trim().toUpperCase());
 
-// BANK KATA PAUD-TK (2 & 3 SUKU KATA)
+// Karakter yang secara bawaan menghadap KIRI -> dibalik horizontal agar menghadap KANAN (ke depan)
+const IKON_MENGHADAP_KIRI = new Set([
+  "🦖", "🦕", "🐉", "🐊", "🦎", "🦊", "🐿️", "🦔", "🐇", "🐢",
+  "🐎", "🦓", "🐪", "🐫", "🐐", "🐑", "🦌", "🐕", "🐈", "🐅",
+  "🐆", "🦍", "🦧", "🐘", "🦏", "🦃", "🐓", "🦢", "🕊️", "🦅",
+  "🦤", "🦭", "🦄"
+]);
+
 const BANK_KATA_PAUD = [
   { kata: "BOLA", suku: ["BO", "LA"], ikon: "⚽" },
   { kata: "BUKU", suku: ["BU", "KU"], ikon: "📘" },
@@ -234,7 +226,6 @@ const BANK_KATA_PAUD = [
 
 const PENGECP_SUKU = ["MA", "MI", "MU", "ME", "MO", "BA", "BI", "BU", "CA", "CI", "CU", "DA", "DI", "DU", "LA", "LI", "LU", "PA", "PI", "PU", "SA", "SI", "SU", "TA", "TI", "TU"];
 
-// KONFIGURASI GAYA BUBBLE BERDASARKAN TEMA AKTIF
 const GAYA_BUBBLE_TEMA = {
   ceria:    { bentuk: "balon",    isi: "#FF7043", tepi: "#BF360C", kilau: "#FFF3E0", teks: "#FFFFFF" },
   hutan:    { bentuk: "daun",     isi: "#43A047", tepi: "#1B5E20", kilau: "#E8F5E9", teks: "#FFFFFF" },
@@ -247,6 +238,7 @@ const GAYA_BUBBLE_TEMA = {
 };
 
 let temaAktif = "ceria";
+let polaTileCanvas = null;
 let daftarKataLevel = [];
 let indeksKata = 0;
 let indeksSukuTarget = 0;
@@ -255,15 +247,9 @@ let permainanSelesai = false;
 let lastFrameTime = 0;
 let animFrameId = null;
 
-// PARAMETER KECEPATAN KONSISTEN BERBASIS WAKTU (DETIK) & LEBAR ARENA
 function ambilParameterKecepatanLevel(lvl) {
-  // Rasio layar yang ditempuh per detik (konsisten di HP sempit maupun Tablet/PC lebar!)
-  // Level 1: 0.21 layar/detik (~4.7 detik melintas penuh) -> sangat ramah PAUD
-  // Level 100: 0.35 layar/detik (~2.85 detik melintas penuh) -> tetap terkejar anak PAUD
   const progres = Math.min(1, Math.max(0, (lvl - 1) / 99));
   const rasioKecepatanPerDetik = 0.21 + progres * 0.14;
-
-  // Jarak spawn antar objek dalam rasio lebar arena (0.56 - 0.68 layar agar tidak menumpuk)
   const rasioJarakSpawn = 0.66 - progres * 0.10;
 
   let label = "🐢 Sangat Santai";
@@ -274,11 +260,35 @@ function ambilParameterKecepatanLevel(lvl) {
   return { rasioKecepatanPerDetik, rasioJarakSpawn, label };
 }
 
+function siapkanTileStikerLatar(profil, ctx) {
+  polaTileCanvas = null;
+  const tile = profil?.tileStiker;
+  if (!tile || !tile.ikon) return;
+
+  const tileC = document.createElement("canvas");
+  tileC.width = 56;
+  tileC.height = 56;
+  const tctx = tileC.getContext("2d");
+  tctx.fillStyle = tile.warna || "rgba(255,255,255,0.22)";
+  tctx.fillRect(0, 0, 56, 56);
+  tctx.font = "22px serif";
+  tctx.textAlign = "center";
+  tctx.textBaseline = "middle";
+  tctx.globalAlpha = 0.34;
+  tctx.fillText(tile.ikon, 28, 28);
+  tctx.globalAlpha = 1;
+
+  polaTileCanvas = ctx.createPattern(tileC, "repeat");
+}
+
 function terapkanTemaProfil() {
   const profil = window.SistemProfil?.ambilProfilAktif?.();
   if (profil?.temaAktif) {
     temaAktif = profil.temaAktif;
     window.UIAnak?.terapkanTema?.(temaAktif);
+  }
+  if (daftarPanel[0]?.ctx) {
+    siapkanTileStikerLatar(profil, daftarPanel[0].ctx);
   }
 }
 
@@ -289,7 +299,6 @@ function susunSoalLevel(lvl) {
     : BANK_KATA_PAUD;
 
   const hasil = [];
-  // Seed deterministik jika online agar semua HP mendapat urutan kata yang identik
   let seed = lvl * 97 + (KODE_RUANG ? Number(KODE_RUANG) : 13);
   const rand = () => {
     seed = (seed * 1664525 + 1013904223) % 4294967296;
@@ -364,14 +373,12 @@ function buatPanelPemain() {
       ctx: canvas.getContext("2d"),
       W: 320,
       H: 200,
-      // Posisi & fisika pelari (dalam satuan rasio & detik)
       pelariXRatio: 0.16,
-      lompatOffsetRatio: 0, // 0 = di tanah, >0 = melayang ke atas (rasio tinggi H)
-      lompatVyRatio: 0,     // kecepatan vertikal dalam rasio H per detik
-      lompatVxRatio: 0,     // dorongan maju ringan saat melompat
+      lompatOffsetRatio: 0,
+      lompatVyRatio: 0,
+      lompatVxRatio: 0,
       majuOffsetRatio: 0,
       langkahPhase: 0,
-      // Objek (batu & bubble suku kata)
       objek: [],
       jarakSejakSpawnRatio: 0.45,
       skor: 0,
@@ -382,6 +389,7 @@ function buatPanelPemain() {
   }
 
   sesuaikanUkuranSemuaCanvas();
+  siapkanTileStikerLatar(profilAktif, daftarPanel[0]?.ctx);
 }
 
 function sesuaikanUkuranSemuaCanvas() {
@@ -403,11 +411,9 @@ function lompatPemain(idx) {
   const p = daftarPanel[idx];
   if (!p) return;
 
-  // Izinkan lompat jika di tanah (atau toleransi sangat dekat tanah agar responsif di HP)
   if (p.lompatOffsetRatio <= 0.02) {
-    // Kecepatan lompat & gravitasi berbasis rasio tinggi H per detik -> identik di semua layar!
-    p.lompatVyRatio = 1.48;   // naik setinggi ~46% tinggi layar
-    p.lompatVxRatio = 0.24;   // maju sedikit ke depan saat melompat agar mudah meraih bubble tinggi
+    p.lompatVyRatio = 1.48;
+    p.lompatVxRatio = 0.24;
     if (window.AudioAI) window.AudioAI.sfx("lompat");
   }
 }
@@ -461,13 +467,12 @@ function buatObjekBaru(p) {
   if (!kataObj) return;
   const sukuBenar = kataObj.suku[indeksSukuTarget];
 
-  // Tentukan jenis objek: 55% bubble target, 25% bubble pengecoh, 20% batu rintangan kecil
   const acak = Math.random();
   if (acak < 0.22) {
     p.objek.push({
       tipe: "batu",
       xRatio: 1.08,
-      yRatio: 0, // menempel tanah
+      yRatio: 0,
       radiusRatio: 0.055
     });
   } else {
@@ -477,7 +482,6 @@ function buatObjekBaru(p) {
       const kandidat = PENGECP_SUKU.filter(x => x !== sukuBenar);
       teks = kandidat[Math.floor(Math.random() * kandidat.length)];
     }
-    // Ketinggian bubble: rendah (0.08) atau melayang (0.28) yang pas diraih saat melompat
     const tinggiMelayang = Math.random() < 0.65 ? 0.27 : 0.07;
     p.objek.push({
       tipe: "bubble",
@@ -492,29 +496,25 @@ function buatObjekBaru(p) {
 }
 
 function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
-  // 1. Animasi langkah kaki konsisten terhadap waktu
-  p.langkahPhase += dt * 11;
+  p.langkahPhase += dt * 13;
   if (p.kenaBatuCooldown > 0) p.kenaBatuCooldown = Math.max(0, p.kenaBatuCooldown - dt);
 
-  // 2. Fisika lompatan berbasis dt (gravitasi = 2.38 rasio H / detik^2)
   const gravitasiRatio = 2.38;
   if (p.lompatOffsetRatio > 0 || p.lompatVyRatio > 0) {
     p.lompatOffsetRatio += p.lompatVyRatio * dt;
     p.lompatVyRatio -= gravitasiRatio * dt;
     p.majuOffsetRatio += p.lompatVxRatio * dt;
-    p.lompatVxRatio *= Math.pow(0.25, dt); // redam dorongan maju secara halus
+    p.lompatVxRatio *= Math.pow(0.25, dt);
 
     if (p.lompatOffsetRatio <= 0) {
       p.lompatOffsetRatio = 0;
       p.lompatVyRatio = 0;
     }
   }
-  // Kembalikan posisi horizontal pelari perlahan ke titik semula saat di tanah
   if (p.lompatOffsetRatio === 0 && p.majuOffsetRatio > 0) {
     p.majuOffsetRatio = Math.max(0, p.majuOffsetRatio - 0.18 * dt);
   }
 
-  // 3. Logika AI Bot (lompat saat ada batu atau bubble target di depan)
   if (p.isBot && p.lompatOffsetRatio === 0) {
     const depan = p.objek.find(o => o.xRatio > p.pelariXRatio + 0.03 && o.xRatio < p.pelariXRatio + 0.22);
     if (depan) {
@@ -524,14 +524,12 @@ function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
     }
   }
 
-  // 4. Spawn objek berdasarkan jarak tempuh rasio layar (bukan frame!)
   p.jarakSejakSpawnRatio += rasioKecepatanPerDetik * dt;
   if (p.jarakSejakSpawnRatio >= rasioJarakSpawn) {
     p.jarakSejakSpawnRatio = 0;
     buatObjekBaru(p);
   }
 
-  // 5. Gerakkan semua objek dengan kecepatan berbasis dt & cek tabrakan
   const pelariX = p.pelariXRatio + p.majuOffsetRatio;
   const pelariY = p.lompatOffsetRatio;
 
@@ -540,7 +538,6 @@ function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
     o.xRatio -= rasioKecepatanPerDetik * dt;
     if (o.tipe === "bubble") o.faseAyun += dt * 4.5;
 
-    // Deteksi tabrakan ternormalisasi
     const dx = Math.abs(o.xRatio - pelariX);
     const dy = Math.abs(o.yRatio - pelariY);
 
@@ -577,17 +574,14 @@ function tanganiBubbleTertangkap(p, bubble) {
     document.getElementById(`skor-p-${p.index}`).textContent = `⭐ ${p.skor}`;
     if (window.AudioAI) window.AudioAI.sfx("benar");
 
-    // Sinkronkan skor real-time jika mode online
     if (MODE.startsWith("online") && KODE_RUANG && window.MesinMultiplayer) {
       window.MesinMultiplayer.kirimSkorOnline(KODE_RUANG, SLOT_ONLINE, p.skor, false);
     }
 
     indeksSukuTarget++;
-    // Bersihkan objek lama agar tidak membingungkan target berikutnya
     daftarPanel.forEach(panel => { panel.objek = []; });
 
     if (indeksSukuTarget >= kataObj.suku.length) {
-      // Kata selesai dirangkai!
       if (window.AudioAI) window.AudioAI.speak(`Hebat! ${kataObj.kata}`);
       indeksKata++;
       indeksSukuTarget = 0;
@@ -612,7 +606,6 @@ function gambarBubbleTema(ctx, x, y, r, teks, adalahTarget) {
   ctx.save();
   ctx.translate(x, y);
 
-  // Efek kilau lembut jika ini suku kata yang sedang dicari
   if (adalahTarget) {
     ctx.beginPath();
     ctx.arc(0, 0, r * 1.18, 0, Math.PI * 2);
@@ -644,7 +637,6 @@ function gambarBubbleTema(ctx, x, y, r, teks, adalahTarget) {
   ctx.fill();
   ctx.stroke();
 
-  // Pantulan cahaya
   ctx.beginPath();
   ctx.arc(-r * 0.32, -r * 0.32, r * 0.22, 0, Math.PI * 2);
   ctx.fillStyle = gaya.kilau;
@@ -652,12 +644,55 @@ function gambarBubbleTema(ctx, x, y, r, teks, adalahTarget) {
   ctx.fill();
   ctx.globalAlpha = 1;
 
-  // Teks suku kata besar & kontras
   ctx.fillStyle = gaya.teks;
   ctx.font = `900 ${Math.round(r * 0.85)}px 'Nunito', sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(teks, 0, 2);
+  ctx.restore();
+}
+
+function gambarKarakterBerjalan(ctx, avatar, px, py, ukuran, langkahPhase, sedangMelompat) {
+  ctx.save();
+  const diTanah = !sedangMelompat;
+  const pantulBadan = diTanah ? Math.abs(Math.sin(langkahPhase)) * 4.5 : 0;
+  const yBadan = py - pantulBadan;
+
+  // Gambar dua kaki berjalan di bawah tubuh karakter
+  const tinggiKaki = Math.max(8, ukuran * 0.22);
+  const ayunKiri = diTanah ? Math.sin(langkahPhase) * 6 : 4;
+  const ayunKanan = diTanah ? Math.sin(langkahPhase + Math.PI) * 6 : -4;
+
+  ctx.strokeStyle = "#3E2723";
+  ctx.lineWidth = Math.max(3, ukuran * 0.08);
+  ctx.lineCap = "round";
+
+  // Kaki kiri
+  ctx.beginPath();
+  ctx.moveTo(px - ukuran * 0.14, py - tinggiKaki * 0.85);
+  ctx.lineTo(px - ukuran * 0.14 + ayunKiri, py);
+  ctx.stroke();
+
+  // Kaki kanan
+  ctx.beginPath();
+  ctx.moveTo(px + ukuran * 0.14, py - tinggiKaki * 0.85);
+  ctx.lineTo(px + ukuran * 0.14 + ayunKanan, py);
+  ctx.stroke();
+
+  // Posisikan avatar tepat di atas kaki & hadapkan ke KANAN (arah jalan)
+  const yAvatar = yBadan - tinggiKaki * 0.55;
+  ctx.translate(px, yAvatar);
+  if (IKON_MENGHADAP_KIRI.has(avatar)) {
+    ctx.scale(-1, 1);
+  }
+  if (diTanah) {
+    ctx.rotate(Math.sin(langkahPhase) * 0.05);
+  }
+
+  ctx.font = `${Math.round(ukuran * 0.92)}px serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "bottom";
+  ctx.fillText(avatar, 0, 0);
   ctx.restore();
 }
 
@@ -667,13 +702,21 @@ function gambarPanel(p) {
 
   const tanahY = H * 0.80;
 
-  // Latar tanah hijau / lintasan sesuai tema
+  // Tile latar stiker pilihan pemain (jika ada)
+  if (polaTileCanvas) {
+    ctx.save();
+    ctx.fillStyle = polaTileCanvas;
+    ctx.fillRect(0, 0, W, tanahY);
+    ctx.restore();
+  }
+
+  // Lintasan tanah
   ctx.fillStyle = temaAktif === "angkasa" ? "#311B92" : (temaAktif === "laut" ? "#0277BD" : "#66BB6A");
   ctx.fillRect(0, tanahY, W, H - tanahY);
   ctx.fillStyle = "rgba(0,0,0,0.14)";
   ctx.fillRect(0, tanahY, W, 5);
 
-  // Gambar objek (batu & bubble)
+  // Objek (batu & bubble)
   p.objek.forEach(o => {
     const ox = o.xRatio * W;
     if (o.tipe === "batu") {
@@ -696,26 +739,29 @@ function gambarPanel(p) {
     }
   });
 
-  // Gambar karakter pelari
+  // Karakter pelari berkaki menghadap ke depan (kanan)
   const px = (p.pelariXRatio + p.majuOffsetRatio) * W;
   const py = tanahY - (p.lompatOffsetRatio * H);
-  const ukuranAvatar = Math.max(32, Math.min(52, H * 0.22));
+  const ukuranAvatar = Math.max(34, Math.min(54, H * 0.22));
 
   ctx.save();
   if (p.kenaBatuCooldown > 0 && Math.floor(p.kenaBatuCooldown * 14) % 2 === 0) {
     ctx.globalAlpha = 0.45;
   }
-  const goyangLari = p.lompatOffsetRatio === 0 ? Math.abs(Math.sin(p.langkahPhase)) * 5 : 0;
-  ctx.font = `${Math.round(ukuranAvatar)}px serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "bottom";
-  ctx.fillText(p.avatar, px, py - goyangLari);
+  gambarKarakterBerjalan(
+    ctx,
+    p.avatar,
+    px,
+    py,
+    ukuranAvatar,
+    p.langkahPhase,
+    p.lompatOffsetRatio > 0.01
+  );
   ctx.restore();
 }
 
 function loopUtama(timestamp) {
   if (!lastFrameTime) lastFrameTime = timestamp;
-  // Delta time dalam detik, dibatasi maksimal 0.05s agar tidak melompat jauh saat pindah tab
   const dt = Math.min(0.05, Math.max(0.001, (timestamp - lastFrameTime) / 1000));
   lastFrameTime = timestamp;
 
@@ -817,7 +863,6 @@ function pantauMabarOnline() {
 }
 
 function mulaiPermainan() {
-  terapkanTemaProfil();
   if (window.AudioAI) {
     document.getElementById("btn-suara").textContent = window.AudioAI.isMuted() ? "🔇" : "🔊";
   }
@@ -828,6 +873,7 @@ function mulaiPermainan() {
   permainanSelesai = false;
 
   buatPanelPemain();
+  terapkanTemaProfil();
   perbaruiZonaEksplorasi();
   pantauMabarOnline();
 
