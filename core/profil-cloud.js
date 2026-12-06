@@ -22,13 +22,13 @@ import {
 // TEMPELKAN firebaseConfig MILIK ANDA DARI FILE LAMA DI SINI
 // =========================================================
 const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  databaseURL: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyDbBEUc6Ou8xm6s3WtPU20BolibaiItZyY",
+  authDomain: "dunia-belajar-anak.firebaseapp.com",
+  databaseURL: "https://dunia-belajar-anak-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "dunia-belajar-anak",
+  storageBucket: "dunia-belajar-anak.firebasestorage.app",
+  messagingSenderId: "281375558721",
+  appId: "1:281375558721:web:15da09a868695d7a93cac0"
 };
 
 const STORAGE_AKTIF = "db_kode_profil_aktif_v1";
