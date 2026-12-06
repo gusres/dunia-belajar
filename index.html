@@ -15,13 +15,32 @@
   <style>
     body { padding: 10px 14px; min-height: 100dvh; }
     .wadah-utama { max-width: 920px; margin: 0 auto; padding-bottom: 24px; }
+
+    /* Proteksi kontras kartu di atas wallpaper stiker */
+    .kartu-tema {
+      background: var(--bg-kartu, #FFFFFF);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
     .header-profil { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; margin-bottom: 10px; }
     .info-anak { display: flex; align-items: center; gap: 10px; }
-    .avatar-bulat { font-size: 2.2rem; background: var(--bg-arena); width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid var(--aksen-utama); }
+    .avatar-bulat {
+      position: relative; font-size: 2.2rem; background: var(--bg-arena);
+      width: 56px; height: 56px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      border: 3px solid var(--aksen-utama); flex-shrink: 0;
+    }
+    .lencana-avatar-header {
+      position: absolute; bottom: -4px; right: -4px;
+      background: #FFFFFF; border: 1.5px solid #CBD5E1;
+      border-radius: 99px; font-size: 0.72rem; padding: 0 4px;
+      line-height: 1.3; box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
     .lencana-bintang { background: #FFD54F; color: #3E2723; padding: 6px 14px; border-radius: 99px; font-weight: 900; font-size: 1.05rem; box-shadow: 0 3px 0 #FFA000; }
     .nav-tab { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
     .tab-btn { background: var(--bg-kartu); color: var(--teks-utama); border: var(--border-kartu); border-radius: 14px; padding: 10px 6px; font-weight: 900; font-size: 0.96rem; cursor: pointer; }
     .tab-btn.aktif { background: var(--aksen-utama); color: #FFF; }
+    .tab-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .grid-jenjang { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
     .grid-kartu { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
@@ -39,16 +58,50 @@
     .input-kecil { width: 100%; padding: 9px 11px; border-radius: 10px; border: 2px solid #CBD5E1; font-size: 0.94rem; font-weight: 800; text-transform: uppercase; }
     .hint-username { font-size: 0.84rem; color: var(--teks-sekunder); margin: -4px 0 10px; font-weight: 800; text-align: left; }
     .badge-kode-klik { cursor: pointer; border-bottom: 2px dashed var(--aksen-utama); padding-bottom: 1px; }
-    .modal-latar { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.8); z-index: 9000; align-items: center; justify-content: center; padding: 12px; }
-    .modal-isi { max-width: 500px; width: 100%; max-height: 94dvh; overflow-y: auto; padding: 14px; }
+    .modal-latar { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82); z-index: 9000; align-items: center; justify-content: center; padding: 12px; }
+    .modal-isi { max-width: 500px; width: 100%; max-height: 94dvh; overflow-y: auto; padding: 16px; }
     .grid-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .badge-jenjang { display: inline-block; padding: 3px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 900; background: var(--aksen-kedua); color: #FFF; }
 
     .kotak-progres-level { background: var(--bg-arena); border-radius: 12px; padding: 8px 10px; margin: 8px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .select-level { padding: 7px 10px; border-radius: 10px; border: 2px solid var(--aksen-utama); background: var(--bg-kartu); color: var(--teks-utama); font-weight: 900; font-size: 0.88rem; }
+    .select-level { padding: 7px 10px; border-radius: 10px; border: 2px solid var(--aksen-utama); background: var(--bg-kartu); color: var(--teks-utama); font-weight: 900; font-size: 0.85rem; }
     .baris-user-split { display: grid; grid-template-columns: 88px 1fr; gap: 6px; align-items: center; margin-bottom: 6px; text-align: left; }
 
-    .kontrol-toko { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .kontrol-toko { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .baris-judul-toko { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .pil-progres-koleksi {
+      background: #DBEAFE; color: #1E40AF; border: 1.5px solid #93C5FD;
+      padding: 4px 10px; border-radius: 99px; font-size: 0.8rem; font-weight: 900;
+    }
+    .baris-filter-toko { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .baris-filter-toko input { flex: 1; min-width: 130px; }
+
+    .tray-latar-aktif {
+      background: var(--bg-arena, #F1F5F9); border: 1.5px dashed #94A3B8;
+      border-radius: 12px; padding: 8px 10px; margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .chip-stiker-latar {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: #FFFFFF; border: 2px solid #CBD5E1; border-radius: 99px;
+      padding: 3px 9px; font-size: 0.8rem; font-weight: 900; color: #0F172A;
+    }
+    .chip-stiker-latar button {
+      border: none; background: #EF4444; color: #FFF; border-radius: 50%;
+      width: 18px; height: 18px; font-size: 0.68rem; font-weight: 900;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;
+    }
+
+    .grid-bonus-set {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 6px; margin-bottom: 10px;
+    }
+    .kartu-set-mini {
+      background: var(--bg-arena, #F8FAFC); border: 1.5px solid #CBD5E1;
+      border-radius: 11px; padding: 7px 9px; font-size: 0.78rem;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+
     .ikon-stiker-besar {
       width: 58px; height: 58px; margin: 0 auto 6px; border-radius: 15px;
       border: 2px solid rgba(0,0,0,0.1); display: flex; align-items: center;
@@ -80,21 +133,48 @@
     .bingkai-s6 { border: 4px solid #9333EA; box-shadow: 0 0 10px rgba(147, 51, 234, 0.25); }
     .bingkai-s7 { border: 4px solid #059669; box-shadow: inset 0 0 0 2px #6EE7B7; }
     .bingkai-s8 {
+      position: relative; overflow: hidden;
       border: 4px solid #D97706;
       background-image: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 50%, #FEF3C7 100%) !important;
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.42);
     }
     .bingkai-s9 {
+      position: relative; overflow: hidden;
       border: 4px solid transparent;
       background-origin: border-box !important;
       background-clip: padding-box, border-box !important;
       background-image:
         linear-gradient(180deg, #FFF1F2, #FEFCE8),
         linear-gradient(135deg, #EF4444, #F59E0B, #10B981, #3B82F6, #8B5CF6) !important;
-      box-shadow: 0 0 14px rgba(236, 72, 153, 0.35);
+      box-shadow: 0 0 14px rgba(236, 72, 153, 0.38);
     }
 
-    .kartu-terpilih { border-color: var(--aksen-utama) !important; box-shadow: 0 0 0 3px var(--aksen-utama) !important; }
+    /* Efek Kilau (Shimmer) Khusus Tier Tertinggi (Tier 5 & Mahakarya) */
+    .bingkai-s8::after, .bingkai-s9::after {
+      content: "";
+      position: absolute;
+      top: -50%; left: -75%;
+      width: 50%; height: 200%;
+      background: linear-gradient(
+        120deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.65) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(22deg);
+      animation: kilauTierIstimewa 3.2s infinite ease-in-out;
+      pointer-events: none;
+    }
+    @keyframes kilauTierIstimewa {
+      0%, 55% { left: -75%; }
+      100% { left: 135%; }
+    }
+
+    .kartu-terpilih { border-color: #16A34A !important; box-shadow: 0 0 0 3px #16A34A !important; }
+    .paginasi-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; margin-top: 10px; gap: 6px;
+    }
   </style>
 </head>
 <body>
@@ -130,11 +210,14 @@
   <div id="aplikasi-utama" style="display:none;">
     <div class="kartu-tema header-profil">
       <div class="info-anak">
-        <div class="avatar-bulat" id="ui-avatar">🚀</div>
+        <div class="avatar-bulat" id="ui-avatar">
+          <span id="ui-avatar-ikon">🚀</span>
+          <span class="lencana-avatar-header" id="ui-avatar-badge">✨</span>
+        </div>
         <div>
           <div style="font-weight:900; font-size:1.2rem;" id="ui-nama">Nama Anak</div>
           <div style="font-size:0.84rem; color:var(--teks-sekunder);">
-            <span class="badge-jenjang" id="ui-jenjang">PAUD &amp; TK</span> • Kode: <strong id="ui-kode" class="badge-kode-klik" onclick="bukaUbahUsername()" title="Ketuk untuk ubah username">---</strong> ✏️ • Stiker Latar: <strong id="ui-stiker-aktif">Bawaan</strong>
+            <span class="badge-jenjang" id="ui-jenjang">PAUD &amp; TK</span> • Kode: <strong id="ui-kode" class="badge-kode-klik" onclick="bukaUbahUsername()" title="Ketuk untuk ubah username">---</strong> ✏️ • Latar: <strong id="ui-stiker-aktif">Bawaan</strong>
           </div>
         </div>
       </div>
@@ -189,23 +272,33 @@
       </div>
     </div>
 
-    <!-- TAB 2: TEMA, 100 AVATAR, DAN 1.000 STIKER LATAR HALAMAN -->
+    <!-- TAB 2: TEMA, 100 AVATAR, DAN 1.000 STIKER LATAR SELANG-SELING -->
     <div id="konten-toko" style="display:none;">
       <div class="kartu-tema" style="margin-bottom:12px;">
         <h3 style="margin:0 0 10px; font-size:1.12rem;">🌍 Pilih Tema Dunia (Gratis)</h3>
         <div class="grid-jenjang" id="grid-tema"></div>
       </div>
 
+      <!-- KATALOG 100 AVATAR -->
       <div class="kartu-tema" style="margin-bottom:12px;">
         <div class="kontrol-toko">
-          <div>
-            <h3 style="margin:0; font-size:1.12rem;">🏃 Tukar Avatar (100 Karakter Unik)</h3>
-            <div style="font-size:0.82rem; color:var(--teks-sekunder);">100 ikon berbeda dengan bingkai &amp; lencana 5 tier (#001–#100) untuk Foto Profil &amp; Karakter Game.</div>
+          <div class="baris-judul-toko">
+            <div>
+              <h3 style="margin:0; font-size:1.12rem;">🏃 Tukar Avatar (100 Karakter Unik)</h3>
+              <div style="font-size:0.82rem; color:var(--teks-sekunder);">Ketuk avatar untuk melihat pratinjau besar sebelum menukar bintang.</div>
+            </div>
+            <span class="pil-progres-koleksi" id="counter-koleksi-avatar">Koleksi: 1 / 100</span>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <input type="text" id="cari-avatar-input" class="select-level" style="width:145px;" placeholder="Cari #001 / nama..." oninput="halamanAvatar = 1; renderTokoAvatar(ambilProfilAman())">
+
+          <div class="baris-filter-toko">
+            <input type="text" id="cari-avatar-input" class="select-level" placeholder="Cari #001 / nama..." oninput="halamanAvatar = 1; renderTokoAvatar(ambilProfilAman())">
+            <select id="status-avatar-filter" class="select-level" onchange="halamanAvatar = 1; renderTokoAvatar(ambilProfilAman())">
+              <option value="semua">Status: Semua</option>
+              <option value="punya">✓ Sudah Punya</option>
+              <option value="belum">🔒 Belum Punya</option>
+            </select>
             <select id="filter-tier-avatar" class="select-level" onchange="halamanAvatar = 1; renderTokoAvatar(ambilProfilAman())">
-              <option value="semua">Semua (#001–#100)</option>
+              <option value="semua">Semua Tier (#001–#100)</option>
               <option value="1-20">Tier 1: #001–#020 (5–24 ⭐)</option>
               <option value="21-40">Tier 2: #021–#040 (25–44 ⭐)</option>
               <option value="41-60">Tier 3: #041–#060 (45–64 ⭐)</option>
@@ -215,19 +308,40 @@
           </div>
         </div>
         <div class="grid-toko-item" id="grid-toko-avatar"></div>
-        <div id="paginasi-avatar" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px;"></div>
+        <div class="paginasi-bar" id="paginasi-avatar"></div>
       </div>
 
+      <!-- KATALOG 1.000 STIKER -->
       <div class="kartu-tema">
         <div class="kontrol-toko">
-          <div>
-            <h3 style="margin:0; font-size:1.12rem;">🧩 Tukar Stiker Latar Halaman (1.000 Stiker Unik)</h3>
-            <div style="font-size:0.82rem; color:var(--teks-sekunder);">100 ikon × 10 bingkai &amp; warna unik (#0001–#1000). Ketuk untuk memasang pola wallpaper halaman!</div>
+          <div class="baris-judul-toko">
+            <div>
+              <h3 style="margin:0; font-size:1.12rem;">🧩 Album 1.000 Stiker &amp; Latar Selang-Seling</h3>
+              <div style="font-size:0.82rem; color:var(--teks-sekunder);">Pilih 1 atau beberapa stiker sekaligus (maks. 8) untuk pola latar belakang selang-seling tanpa bingkai &amp; nama!</div>
+            </div>
+            <span class="pil-progres-koleksi" id="counter-koleksi-stiker">Koleksi: 0 / 1.000</span>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <input type="text" id="cari-stiker-input" class="select-level" style="width:145px;" placeholder="Cari #0001 / nama..." oninput="halamanStiker = 1; renderTokoStiker(ambilProfilAman())">
+
+          <!-- Bilah Stiker Latar Selang-Seling Aktif -->
+          <div class="tray-latar-aktif" id="tray-latar-aktif"></div>
+
+          <!-- Bonus Set Album Kategori -->
+          <details style="background:var(--bg-arena); border-radius:12px; padding:7px 10px;">
+            <summary style="font-weight:900; font-size:0.84rem; cursor:pointer; color:var(--aksen-utama);">
+              🏆 Bonus Set Album Kategori (Klaim +15 ⭐ tiap 20 stiker per kategori)
+            </summary>
+            <div class="grid-bonus-set" id="grid-bonus-set-stiker" style="margin-top:8px;"></div>
+          </details>
+
+          <div class="baris-filter-toko">
+            <input type="text" id="cari-stiker-input" class="select-level" placeholder="Cari #0001 / nama / kategori..." oninput="halamanStiker = 1; renderTokoStiker(ambilProfilAman())">
+            <select id="status-stiker-filter" class="select-level" onchange="halamanStiker = 1; renderTokoStiker(ambilProfilAman())">
+              <option value="semua">Status: Semua</option>
+              <option value="punya">✓ Sudah Punya</option>
+              <option value="belum">🔒 Belum Punya</option>
+            </select>
             <select id="filter-tier-stiker" class="select-level" onchange="halamanStiker = 1; renderTokoStiker(ambilProfilAman())">
-              <option value="semua">Semua (#0001–#1000)</option>
+              <option value="semua">Semua Tier (#0001–#1000)</option>
               <option value="1-200">Klasik: #0001–#0200 (3–20 ⭐)</option>
               <option value="201-400">Alam &amp; Ceria: #0201–#0400 (20–37 ⭐)</option>
               <option value="401-600">Petualangan: #0401–#0600 (37–54 ⭐)</option>
@@ -237,7 +351,7 @@
           </div>
         </div>
         <div class="grid-toko-item" id="grid-toko-stiker"></div>
-        <div id="paginasi-stiker" style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px;"></div>
+        <div class="paginasi-bar" id="paginasi-stiker"></div>
       </div>
     </div>
 
@@ -255,6 +369,38 @@
         <div id="tabel-rapor"></div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- MODAL PRATINJAU & KONFIRMASI TUKAR AVATAR / STIKER -->
+<div id="modal-pratinjau-item" class="modal-latar" onclick="if(event.target.id==='modal-pratinjau-item') tutupModal('modal-pratinjau-item')">
+  <div class="kartu-tema modal-isi" style="text-align:center;" onclick="event.stopPropagation()">
+    <div id="pratinjau-badge-atas" style="font-size:0.84rem; font-weight:900; color:var(--aksen-utama); margin-bottom:8px;"></div>
+    <div id="pratinjau-kartu-besar" style="max-width:190px; margin:0 auto 10px; border-radius:18px; padding:14px 10px;"></div>
+    <h3 id="pratinjau-nama-item" style="margin:4px 0; font-size:1.18rem;"></h3>
+    <p id="pratinjau-desk-item" style="margin:4px 0 10px; font-size:0.86rem; color:var(--teks-sekunder);"></p>
+
+    <!-- Simulasi Pola Wallpaper (Khusus Stiker) -->
+    <div id="box-simulasi-wallpaper" style="display:none; margin-bottom:12px;">
+      <div style="font-size:0.78rem; font-weight:900; color:var(--teks-sekunder); margin-bottom:4px;" id="label-simulasi-wallpaper">
+        Pratinjau Pola Latar Belakang Halaman:
+      </div>
+      <div id="preview-wallpaper-strip" style="height:76px; border-radius:12px; border:2px solid #CBD5E1; background-repeat:repeat;"></div>
+    </div>
+
+    <div id="wadah-tombol-pratinjau" style="display:flex; flex-direction:column; gap:8px;"></div>
+    <button class="tombol-anak" style="margin-top:8px; background:#64748B; width:100%; min-height:42px;" onclick="tutupModal('modal-pratinjau-item')">Tutup</button>
+  </div>
+</div>
+
+<!-- MODAL PETI KEJUTAN KELIPATAN 10 LEVEL -->
+<div id="modal-peti-level" class="modal-latar">
+  <div class="kartu-tema modal-isi" style="text-align:center;">
+    <div style="font-size:3.2rem;">🎁🎉</div>
+    <h3 id="judul-peti-level" style="margin:4px 0; font-size:1.25rem; color:#D97706;">Peti Kejutan Level 10!</h3>
+    <p id="desk-peti-level" style="font-size:0.9rem; color:var(--teks-sekunder); margin-bottom:10px;"></p>
+    <div id="isi-hadiah-peti" style="max-width:190px; margin:0 auto 14px; border-radius:18px; padding:14px 10px;"></div>
+    <button class="tombol-anak" style="width:100%; background:#16A34A;" onclick="tutupModal('modal-peti-level'); inisialisasiBeranda();">✨ Keren! Simpan ke Koleksi</button>
   </div>
 </div>
 
@@ -351,29 +497,30 @@ let jumlahPemainSplit = 2;
 let halamanAvatar = 1;
 let halamanStiker = 1;
 const ITEM_PER_HALAMAN = 12;
+const MAKS_STIKER_LATAR = 8;
 
-// 100 Karakter Avatar Unik (Tanpa Pengulangan Emoji)
+// 100 Karakter Avatar Unik & Kompatibel di Semua Perangkat Android/iOS
 const IKON_AVATAR_DASAR = [
-  // #01 - #10 (Tier 1: Pemula)
+  // #001 - #010 (Tier 1: Pemula)
   "🐰", "🐶", "🐱", "🐻", "🐼", "🐨", "🐸", "🐷", "🐮", "🐔",
-  // #11 - #20 (Tier 1: Ceria)
+  // #011 - #020 (Tier 1: Ceria)
   "🐥", "🐤", "🐧", "🦆", "🐦", "🦉", "🐢", "🦀", "🐙", "🐝",
-  // #21 - #30 (Tier 2: Tangkas)
+  // #021 - #030 (Tier 2: Tangkas)
   "🐞", "🦋", "🐌", "🐛", "🦖", "🦕", "🐉", "🐊", "🦎", "🦊",
-  // #31 - #40 (Tier 2: Petualang)
-  "🦝", "🐿️", "🦔", "🐹", "🐭", "🦘", "🦡", "🦫", "🦦", "🦨",
-  // #41 - #50 (Tier 3: Ksatria)
-  "🐎", "🦓", "🦒", "🦬", "🦣", "🐪", "🐫", "🦙", "🐐", "🐑",
-  // #51 - #60 (Tier 3: Pahlawan)
-  "🦌", "🐕", "🐈", "🐅", "🐆", "🦍", "🦧", "🐘", "🦏", "🦛",
-  // #61 - #70 (Tier 4: Ajaib)
-  "🦃", "🐓", "🦚", "🦜", "🦢", "🦩", "🕊️", "🦅", "🦤", "🦭",
-  // #71 - #80 (Tier 4: Bintang)
-  "🤖", "👾", "👽", "👻", "🤡", "🤠", "🥷", "🧙", "🧚", "🧜",
-  // #81 - #90 (Tier 5: Maha)
+  // #031 - #040 (Tier 2: Petualang)
+  "🦝", "🐿️", "🦔", "🐹", "🐭", "🦘", "🦡", "🦁", "🐺", "🐗",
+  // #041 - #050 (Tier 3: Ksatria)
+  "🐎", "🦓", "🦒", "🐂", "🐃", "🐪", "🐫", "🦙", "🐐", "🐑",
+  // #051 - #060 (Tier 3: Pahlawan)
+  "🦌", "🐕", "🐈", "🐅", "🐆", "🦍", "🐒", "🐘", "🦏", "🦛",
+  // #061 - #070 (Tier 4: Ajaib)
+  "🦃", "🐓", "🦚", "🦜", "🦢", "🦩", "🕊️", "🦅", "🦈", "🐬",
+  // #071 - #080 (Tier 4: Bintang)
+  "🤖", "👾", "👽", "👻", "🤡", "🤠", "🕵️", "🧙", "🧚", "🧜",
+  // #081 - #090 (Tier 5: Maha)
   "🦸", "🦹", "🧑‍🚀", "🧑‍🔬", "🧑‍🎨", "🧑‍🚒", "🤴", "👸", "🐲", "🦄",
-  // #91 - #100 (Tier 5: Legendaris)
-  "🦁", "🐺", "🦈", "🐬", "🐳", "🕵️", "🧑‍✈️", "🧝", "🧞", "👑"
+  // #091 - #100 (Tier 5: Legendaris)
+  "🐳", "🐋", "🐠", "🐡", "🦑", "🦞", "🦐", "🧑‍✈️", "🧑‍🎓", "👑"
 ];
 
 const GAYA_TIER_AVATAR = [
@@ -388,6 +535,19 @@ const GAYA_TIER_AVATAR = [
   { gelar: "Maha",       tier: "Tier 5", gayaKode: "s8", bg: "#FEF3C7", border: "#D97706", teks: "#78350F", badge: "👑" },
   { gelar: "Legendaris", tier: "Tier 5", gayaKode: "s9", bg: "#FDF2F8", border: "#E11D48", teks: "#831843", badge: "🌈" }
 ];
+
+const KATEGORI_SUBJEK_STIKER = [
+  { id: "buah",      nama: "Buah & Sayur",   ikon: "🍎", minIdx: 0,  maxIdx: 19 },
+  { id: "hewan",     nama: "Dunia Hewan",    ikon: "🦁", minIdx: 20, maxIdx: 49 },
+  { id: "alam",      nama: "Alam & Angkasa", ikon: "🪐", minIdx: 50, maxIdx: 69 },
+  { id: "kendaraan", nama: "Kendaraan",      ikon: "🚀", minIdx: 70, maxIdx: 84 },
+  { id: "hobi",      nama: "Hobi & Benda",   ikon: "🏆", minIdx: 85, maxIdx: 99 }
+];
+
+function ambilKategoriDariNomorStiker(nomor) {
+  const idxSubjek = ((Math.max(1, Number(nomor) || 1) - 1) % 100);
+  return KATEGORI_SUBJEK_STIKER.find(k => idxSubjek >= k.minIdx && idxSubjek <= k.maxIdx) || KATEGORI_SUBJEK_STIKER[0];
+}
 
 function buatAvatarKe(nomor) {
   const idx = Math.min(99, Math.max(0, nomor - 1));
@@ -413,8 +573,10 @@ function buatAvatarKe(nomor) {
 }
 
 function buatStikerKe(nomor) {
+  const kat = ambilKategoriDariNomorStiker(nomor);
   if (window.KatalogStiker?.ambilKe) {
-    return window.KatalogStiker.ambilKe(nomor);
+    const item = window.KatalogStiker.ambilKe(nomor);
+    return { ...item, kategoriId: kat.id, kategoriNama: kat.nama };
   }
   const idx = Math.min(999, Math.max(0, nomor - 1));
   const kodeAngka = String(idx + 1).padStart(4, "0");
@@ -431,90 +593,121 @@ function buatStikerKe(nomor) {
     tier: "Klasik",
     badge: "✨",
     nama: `Stiker #${kodeAngka}`,
+    kategoriId: kat.id,
+    kategoriNama: kat.nama,
     harga: 5
   };
 }
 
-function buatDataUrlTileStiker(stiker) {
-  const s = typeof stiker === "object" && stiker.gayaKode
-    ? stiker
-    : (window.KatalogStiker?.cariById ? window.KatalogStiker.cariById(stiker?.id || stiker) : stiker);
+function normalisasiIdStiker(raw) {
+  if (typeof raw === "number") return `STIKER-${String(Math.min(1000, Math.max(1, raw))).padStart(4, "0")}`;
+  const str = String(raw || "").trim().toUpperCase();
+  if (/^STIKER-\d{4}$/.test(str)) return str;
+  const angka = parseInt(str.replace(/\D/g, ""), 10);
+  if (!Number.isNaN(angka) && angka >= 1 && angka <= 1000) {
+    return `STIKER-${String(angka).padStart(4, "0")}`;
+  }
+  return null;
+}
 
-  const ukuran = 72;
+function ambilDaftarStikerLatar(profil) {
+  if (!profil) return [];
+  if (Array.isArray(profil.daftarStikerLatar)) {
+    return profil.daftarStikerLatar.map(normalisasiIdStiker).filter(Boolean);
+  }
+  if (profil.stikerAktif) {
+    const idNorm = normalisasiIdStiker(profil.stikerAktif);
+    return idNorm ? [idNorm] : [];
+  }
+  return [];
+}
+
+/**
+ * Membuat pola wallpaper tile TANPA border dan TANPA teks/nama.
+ * Mendukung 1 stiker (pola selang-seling 2x2) maupun banyak stiker (pola papan catur / diagonal N x N).
+ */
+function buatDataUrlTileStiker(inputStikerAtauDaftar) {
+  const daftarRaw = Array.isArray(inputStikerAtauDaftar)
+    ? inputStikerAtauDaftar
+    : (inputStikerAtauDaftar ? [inputStikerAtauDaftar] : []);
+
+  const daftarObj = daftarRaw
+    .map(item => (typeof item === "object" && item.ikon ? item : buatStikerKe(parseInt(String(item).replace(/\D/g, ""), 10) || 1)))
+    .filter(Boolean);
+
+  if (!daftarObj.length) return { dataUrl: "", ukuranTile: 64 };
+
+  const ukuranSel = 64;
+  const jumlah = daftarObj.length;
+  const gridN = jumlah === 1 ? 2 : jumlah;
+  const ukuranCanvas = gridN * ukuranSel;
+
   const c = document.createElement("canvas");
-  c.width = ukuran;
-  c.height = ukuran;
+  c.width = ukuranCanvas;
+  c.height = ukuranCanvas;
   const ctx = c.getContext("2d");
 
-  // 1. Latar warna khas tiap tier stiker
-  ctx.fillStyle = s.warnaBg || s.warna || "#EFF6FF";
-  ctx.fillRect(0, 0, ukuran, ukuran);
+  for (let baris = 0; baris < gridN; baris++) {
+    for (let kolom = 0; kolom < gridN; kolom++) {
+      const s = jumlah === 1
+        ? daftarObj[0]
+        : daftarObj[(baris + kolom) % jumlah];
 
-  // 2. Bingkai dekoratif unik sesuai gayaKode (s0 - s9)
-  const pad = 5;
-  const box = ukuran - pad * 2;
-  ctx.save();
-  ctx.strokeStyle = s.warnaBorder || "#60A5FA";
-  ctx.lineWidth = (s.gayaKode === "s8" || s.gayaKode === "s9") ? 2.6 : 1.8;
-  ctx.globalAlpha = 0.55;
+      const x = kolom * ukuranSel;
+      const y = baris * ukuranSel;
 
-  if (s.gayaKode === "s1") ctx.setLineDash([5, 3]);
-  else if (s.gayaKode === "s3") ctx.setLineDash([2, 3]);
+      // 1. Warna latar lembut tiap sel (tanpa garis border)
+      ctx.fillStyle = s.warnaBg || s.warna || "#EFF6FF";
+      ctx.fillRect(x, y, ukuranSel, ukuranSel);
 
-  ctx.beginPath();
-  if (typeof ctx.roundRect === "function") {
-    ctx.roundRect(pad, pad, box, box, 12);
-  } else {
-    ctx.rect(pad, pad, box, box);
-  }
-  ctx.stroke();
-
-  if (s.gayaKode === "s4" || s.gayaKode === "s5" || s.gayaKode === "s7") {
-    ctx.beginPath();
-    if (typeof ctx.roundRect === "function") {
-      ctx.roundRect(pad + 3, pad + 3, box - 6, box - 6, 9);
-    } else {
-      ctx.rect(pad + 3, pad + 3, box - 6, box - 6);
+      // 2. Gambar ikon stiker saja dengan rotasi selang-seling halus
+      ctx.save();
+      ctx.translate(x + ukuranSel * 0.5, y + ukuranSel * 0.52);
+      ctx.rotate(((baris + kolom) % 2 === 0) ? -0.08 : 0.08);
+      ctx.font = '32px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.globalAlpha = 0.46;
+      ctx.fillText(s.ikon || "⭐", 0, 0);
+      ctx.restore();
     }
-    ctx.stroke();
   }
-  ctx.restore();
 
-  // 3. Ikon utama stiker di tengah
-  ctx.save();
-  ctx.font = '26px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.globalAlpha = 0.45;
-  ctx.fillText(s.ikon || "⭐", ukuran * 0.5, ukuran * 0.52);
-  ctx.restore();
-
-  // 4. Lencana sudut & nomor seri halus
-  ctx.save();
-  ctx.globalAlpha = 0.42;
-  ctx.font = "10px serif";
-  ctx.textAlign = "right";
-  ctx.fillText(s.badge || "✨", ukuran - 8, 15);
-
-  ctx.fillStyle = s.warnaTeks || "#1E293B";
-  ctx.font = "900 8px sans-serif";
-  ctx.textAlign = "left";
-  ctx.fillText(`#${s.kodeAngka || String(s.nomor || 1).padStart(4, "0")}`, 8, ukuran - 8);
-  ctx.restore();
-
-  return c.toDataURL("image/png");
+  return {
+    dataUrl: c.toDataURL("image/png"),
+    ukuranTile: ukuranCanvas
+  };
 }
 
 function terapkanTileLatarHalaman(profil) {
-  const tileUrl = profil?.tileStiker?.dataUrl;
-  if (tileUrl) {
-    document.body.style.backgroundImage = `url("${tileUrl}")`;
-    document.body.style.backgroundRepeat = "repeat";
-    document.body.style.backgroundSize = "72px 72px";
-  } else {
+  const daftarIds = ambilDaftarStikerLatar(profil);
+  const labelEl = document.getElementById("ui-stiker-aktif");
+
+  if (!daftarIds.length) {
     document.body.style.backgroundImage = "";
     document.body.style.backgroundRepeat = "";
     document.body.style.backgroundSize = "";
+    if (labelEl) labelEl.textContent = "Bawaan";
+    return;
+  }
+
+  // Regenerasi lokal secara otomatis (ringan untuk Cloud sync)
+  const hasilTile = buatDataUrlTileStiker(daftarIds);
+  document.body.style.backgroundImage = `url("${hasilTile.dataUrl}")`;
+  document.body.style.backgroundRepeat = "repeat";
+  document.body.style.backgroundSize = `${hasilTile.ukuranTile}px ${hasilTile.ukuranTile}px`;
+
+  if (labelEl) {
+    if (daftarIds.length === 1) {
+      const stInfo = buatStikerKe(parseInt(daftarIds[0].replace(/\D/g, ""), 10));
+      labelEl.textContent = `${stInfo.ikon} #${stInfo.kodeAngka}`;
+    } else {
+      const ikonGabung = daftarIds
+        .slice(0, 4)
+        .map(id => buatStikerKe(parseInt(id.replace(/\D/g, ""), 10)).ikon)
+        .join("");
+      labelEl.textContent = `${ikonGabung} (${daftarIds.length} Stiker)`;
+    }
   }
 }
 
@@ -544,6 +737,21 @@ function ambilProfilAman() {
     }
   } catch (_) {}
   return null;
+}
+
+async function simpanProfilLengkap(profil) {
+  if (!profil) return;
+  const semua = JSON.parse(localStorage.getItem("db_semua_profil_v1") || "{}");
+  semua[profil.kodePemain] = profil;
+  localStorage.setItem("db_semua_profil_v1", JSON.stringify(semua));
+  if (window.SistemProfil?.simpanKeCloud) {
+    // Kirim salinan ringan tanpa dataUrl base64 besar agar Cloud tetap cepat
+    const salinanCloud = { ...profil };
+    if (salinanCloud.tileStiker?.dataUrl) {
+      salinanCloud.tileStiker = { id: salinanCloud.tileStiker.id };
+    }
+    await window.SistemProfil.simpanKeCloud(salinanCloud);
+  }
 }
 
 function bersihkanFormatUsername(raw) {
@@ -587,6 +795,67 @@ function toggleSuaraBeranda() {
   if (!muted) window.AudioAI.sfx("klik");
 }
 
+/**
+ * Cek otomatis hadiah Peti Kejutan setiap kelipatan 10 level (Level 10, 20, ..., 100)
+ */
+async function cekHadiahKelipatanLevel(profil) {
+  if (!profil?.progresGame) return;
+  profil.petiLevelDiklaim = profil.petiLevelDiklaim || [];
+  profil.koleksiStiker = (profil.koleksiStiker || []).map(normalisasiIdStiker).filter(Boolean);
+
+  for (const [gameId, prog] of Object.entries(profil.progresGame)) {
+    const lvl = Math.min(100, Math.max(1, Number(prog?.levelTertinggi || 1)));
+    const kelipatanMaks = Math.floor(lvl / 10) * 10;
+    for (let m = 10; m <= kelipatanMaks; m += 10) {
+      const kunciPeti = `${gameId}:${m}`;
+      if (!profil.petiLevelDiklaim.includes(kunciPeti)) {
+        profil.petiLevelDiklaim.push(kunciPeti);
+
+        // Cari stiker yang belum dimiliki secara acak
+        const kandidatBelumPunya = [];
+        for (let n = 1; n <= 1000; n++) {
+          const idCek = `STIKER-${String(n).padStart(4, "0")}`;
+          if (!profil.koleksiStiker.includes(idCek)) kandidatBelumPunya.push(n);
+        }
+
+        const nomorHadiah = kandidatBelumPunya.length
+          ? kandidatBelumPunya[Math.floor(Math.random() * kandidatBelumPunya.length)]
+          : Math.floor(1 + Math.random() * 1000);
+
+        const stHadiah = buatStikerKe(nomorHadiah);
+        if (!profil.koleksiStiker.includes(stHadiah.id)) {
+          profil.koleksiStiker.push(stHadiah.id);
+        }
+
+        await simpanProfilLengkap(profil);
+
+        const gInfo = window.HelperKatalog?.cariGame?.(gameId);
+        document.getElementById("judul-peti-level").textContent = `🎁 Peti Kejutan Level ${m}!`;
+        document.getElementById("desk-peti-level").textContent =
+          `Hebat! Kamu mencapai Level ${m} di ${gInfo ? gInfo.judul : gameId} dan mendapatkan stiker gratis:`;
+
+        const boxHadiah = document.getElementById("isi-hadiah-peti");
+        boxHadiah.className = `kartu-tema bingkai-${stHadiah.gayaKode}`;
+        boxHadiah.style.background = stHadiah.warnaBg;
+        boxHadiah.style.color = stHadiah.warnaTeks;
+        boxHadiah.innerHTML = `
+          <div class="stiker-lencana-atas">
+            <span class="stiker-pil-nomor">#${stHadiah.kodeAngka}</span>
+            <span>${stHadiah.badge} ${stHadiah.tier}</span>
+          </div>
+          <div style="font-size:3.6rem; margin:6px 0;">${stHadiah.ikon}</div>
+          <div style="font-weight:900; font-size:0.95rem;">${stHadiah.nama}</div>
+          <div style="font-size:0.78rem; margin-top:3px; opacity:0.85;">Kategori: ${stHadiah.kategoriNama}</div>
+        `;
+        document.getElementById("modal-peti-level").style.display = "flex";
+        if (window.AudioAI) window.AudioAI.sfx("menang");
+        if (window.UIAnak?.rayakanBenar) window.UIAnak.rayakanBenar();
+        return; // Tampilkan satu peti per siklus agar tidak bertumpuk
+      }
+    }
+  }
+}
+
 function inisialisasiBeranda() {
   try {
     segarkanIkonSuara();
@@ -609,29 +878,26 @@ function inisialisasiBeranda() {
       ? window.HelperKatalog.normalisasiJenjang(profil.jenjang)
       : (profil.jenjang || "PAUD_TK");
 
+    // Sinkronisasi bingkai & badge avatar di header
     const idxAv = IKON_AVATAR_DASAR.indexOf(profil.avatar);
     const avAktif = buatAvatarKe(idxAv >= 0 ? idxAv + 1 : 1);
     const elAvatarHeader = document.getElementById("ui-avatar");
-    elAvatarHeader.textContent = profil.avatar || "🐰";
+    elAvatarHeader.className = `avatar-bulat bingkai-${avAktif.gayaKode}`;
     elAvatarHeader.style.background = avAktif.warnaBg;
     elAvatarHeader.style.borderColor = avAktif.warnaBorder;
+    document.getElementById("ui-avatar-ikon").textContent = profil.avatar || "🐰";
+    document.getElementById("ui-avatar-badge").textContent = avAktif.badge;
 
     document.getElementById("ui-nama").textContent = profil.nama || "Pemain";
     document.getElementById("ui-kode").textContent = profil.kodePemain || "---";
     document.getElementById("ui-bintang").textContent = profil.bintang || 0;
-
-    if (profil.stikerAktif && window.KatalogStiker?.cariById) {
-      const stInfo = window.KatalogStiker.cariById(profil.stikerAktif);
-      document.getElementById("ui-stiker-aktif").textContent = `${stInfo.badge} #${stInfo.kodeAngka} ${stInfo.nama}`;
-    } else {
-      document.getElementById("ui-stiker-aktif").textContent = profil.stikerAktif || "Bawaan";
-    }
 
     const infoJenjang = window.DAFTAR_JENJANG?.[jenjangDipilih];
     document.getElementById("ui-jenjang").textContent = infoJenjang ? infoJenjang.nama : jenjangDipilih;
 
     renderJenjang();
     renderTemaDanToko(profil);
+    cekHadiahKelipatanLevel(profil);
   } catch (err) {
     console.error("Error inisialisasiBeranda:", err);
     document.getElementById("layar-profil-awal").style.display = "block";
@@ -678,6 +944,7 @@ async function prosesBuatProfil() {
         temaAktif: "ceria",
         koleksiAvatar: ["🐰"],
         koleksiStiker: [],
+        daftarStikerLatar: [],
         progresGame: {}
       };
       const semua = JSON.parse(localStorage.getItem("db_semua_profil_v1") || "{}");
@@ -1106,6 +1373,8 @@ function renderTemaDanToko(profil) {
   }
 
   renderTokoAvatar(profil);
+  renderTrayLatarSelangSeling(profil);
+  renderBonusSetStiker(profil);
   renderTokoStiker(profil);
 }
 
@@ -1115,15 +1384,32 @@ function ambilRentangFilter(nilaiFilter, batasMax) {
   return [Math.max(1, a), Math.min(batasMax, b)];
 }
 
+function buatOpsiLoncatHalaman(totalHal, halAktif) {
+  let opsi = "";
+  for (let h = 1; h <= totalHal; h++) {
+    opsi += `<option value="${h}" ${h === halAktif ? "selected" : ""}>Hal ${h} / ${totalHal}</option>`;
+  }
+  return opsi;
+}
+
 function renderTokoAvatar(profil) {
   if (!profil) return;
   const filterVal = document.getElementById("filter-tier-avatar")?.value || "semua";
+  const statusVal = document.getElementById("status-avatar-filter")?.value || "semua";
   const kataKunci = (document.getElementById("cari-avatar-input")?.value || "").trim().toLowerCase().replace(/^#/, "");
   const [awal, akhir] = ambilRentangFilter(filterVal, 100);
+
+  const koleksiSet = new Set([...(profil.koleksiAvatar || ["🐰"]), profil.avatar || "🐰"]);
+  const jumlahDimiliki = IKON_AVATAR_DASAR.filter(ik => koleksiSet.has(ik)).length;
+  const elCounterAv = document.getElementById("counter-koleksi-avatar");
+  if (elCounterAv) elCounterAv.textContent = `Koleksi: ${jumlahDimiliki} / 100`;
 
   const kandidat = [];
   for (let n = awal; n <= akhir; n++) {
     const av = buatAvatarKe(n);
+    const punya = koleksiSet.has(av.id);
+    if (statusVal === "punya" && !punya) continue;
+    if (statusVal === "belum" && punya) continue;
     if (kataKunci) {
       const cocok =
         av.kodeAngka.includes(kataKunci) ||
@@ -1142,20 +1428,19 @@ function renderTokoAvatar(profil) {
 
   const mulaiIdx = (halamanAvatar - 1) * ITEM_PER_HALAMAN;
   const potongan = kandidat.slice(mulaiIdx, mulaiIdx + ITEM_PER_HALAMAN);
-  const koleksi = profil.koleksiAvatar || ["🐰"];
 
   if (!potongan.length) {
     document.getElementById("grid-toko-avatar").innerHTML =
-      `<div style="grid-column:1/-1; text-align:center; padding:18px; font-weight:900; color:var(--teks-sekunder);">Avatar tidak ditemukan.</div>`;
+      `<div style="grid-column:1/-1; text-align:center; padding:18px; font-weight:900; color:var(--teks-sekunder);">Avatar tidak ditemukan pada filter ini.</div>`;
   } else {
     document.getElementById("grid-toko-avatar").innerHTML = potongan.map(av => {
-      const punya = koleksi.includes(av.id) || profil.avatar === av.id;
+      const punya = koleksiSet.has(av.id);
       const dipakai = profil.avatar === av.id;
       return `
         <div
           class="kartu-tema kartu-klik bingkai-${av.gayaKode} ${dipakai ? "kartu-terpilih" : ""}"
           style="background:${av.warnaBg}; color:${av.warnaTeks};"
-          onclick="prosesKlikAvatar(${av.nomor})"
+          onclick="bukaPratinjauAvatar(${av.nomor})"
         >
           <div class="stiker-lencana-atas">
             <span class="stiker-pil-nomor">#${av.kodeAngka}</span>
@@ -1163,7 +1448,7 @@ function renderTokoAvatar(profil) {
           </div>
           <div class="ikon-avatar-besar" style="border-color:${av.warnaBorder};">${av.id}</div>
           <div style="font-weight:900; font-size:0.78rem; line-height:1.15;">${av.nama}</div>
-          <div style="font-size:0.8rem; font-weight:900; color:${dipakai ? "#16A34A" : "var(--aksen-utama)"}; margin-top:4px; background:rgba(255,255,255,0.85); border-radius:99px; padding:2px 8px;">
+          <div style="font-size:0.8rem; font-weight:900; color:${dipakai ? "#16A34A" : "var(--aksen-utama)"}; margin-top:4px; background:rgba(255,255,255,0.88); border-radius:99px; padding:2px 8px;">
             ${dipakai ? "✓ Dipakai" : (punya ? "Pakai" : `⭐ ${av.harga}`)}
           </div>
         </div>
@@ -1171,32 +1456,131 @@ function renderTokoAvatar(profil) {
     }).join("");
   }
 
-  const labelRentang = potongan.length
-    ? `#${potongan[0].kodeAngka}–#${potongan[potongan.length - 1].kodeAngka} dari ${totalItem}`
-    : "0 avatar";
-
   document.getElementById("paginasi-avatar").innerHTML = `
-    <button class="tab-btn" style="padding:6px 12px;" onclick="halamanAvatar = Math.max(1, halamanAvatar - 1); renderTokoAvatar(ambilProfilAman())">⬅️ Prev</button>
-    <span style="font-size:0.84rem; font-weight:900;">Hal ${halamanAvatar}/${totalHal} (${labelRentang})</span>
-    <button class="tab-btn" style="padding:6px 12px;" onclick="halamanAvatar = Math.min(${totalHal}, halamanAvatar + 1); renderTokoAvatar(ambilProfilAman())">Next ➡️</button>
+    <button class="tab-btn" style="padding:6px 10px;" ${halamanAvatar <= 1 ? "disabled" : ""} onclick="halamanAvatar = Math.max(1, halamanAvatar - 1); renderTokoAvatar(ambilProfilAman())">⬅️ Prev</button>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <select class="select-level" style="padding:5px 8px;" onchange="halamanAvatar = Number(this.value); renderTokoAvatar(ambilProfilAman())">
+        ${buatOpsiLoncatHalaman(totalHal, halamanAvatar)}
+      </select>
+      <button class="tab-btn" style="padding:6px 10px;" onclick="acakPratinjauAvatar()" title="Lihat Avatar Acak">🎲 Acak</button>
+    </div>
+    <button class="tab-btn" style="padding:6px 10px;" ${halamanAvatar >= totalHal ? "disabled" : ""} onclick="halamanAvatar = Math.min(${totalHal}, halamanAvatar + 1); renderTokoAvatar(ambilProfilAman())">Next ➡️</button>
   `;
+}
+
+function renderTrayLatarSelangSeling(profil) {
+  const wadah = document.getElementById("tray-latar-aktif");
+  if (!wadah) return;
+  const daftarIds = ambilDaftarStikerLatar(profil);
+
+  if (!daftarIds.length) {
+    wadah.innerHTML = `
+      <span style="font-size:0.8rem; font-weight:800; color:var(--teks-sekunder);">
+        🖼️ Latar Selang-Seling: <strong>Belum ada stiker dipasang</strong> (ketuk stiker yang kamu miliki untuk memasang pola latar).
+      </span>
+    `;
+    return;
+  }
+
+  const chipsHtml = daftarIds.map(id => {
+    const nomor = parseInt(id.replace(/\D/g, ""), 10);
+    const st = buatStikerKe(nomor);
+    return `
+      <span class="chip-stiker-latar" style="background:${st.warnaBg}; border-color:${st.warnaBorder};">
+        <span>${st.ikon} #${st.kodeAngka}</span>
+        <button type="button" onclick="hapusSatuStikerLatar('${st.id}')" title="Lepas dari latar">✕</button>
+      </span>
+    `;
+  }).join("");
+
+  wadah.innerHTML = `
+    <span style="font-size:0.78rem; font-weight:900; color:#0F172A;">🖼️ Latar Aktif (${daftarIds.length}/${MAKS_STIKER_LATAR}):</span>
+    ${chipsHtml}
+    <button type="button" onclick="lepasSemuaStikerLatar()" style="margin-left:auto; background:#64748B; color:#FFF; border:none; border-radius:99px; padding:4px 10px; font-size:0.74rem; font-weight:900; cursor:pointer;">
+      🧹 Lepas Semua
+    </button>
+  `;
+}
+
+function renderBonusSetStiker(profil) {
+  const wadah = document.getElementById("grid-bonus-set-stiker");
+  if (!wadah || !profil) return;
+
+  const koleksiIds = (profil.koleksiStiker || []).map(normalisasiIdStiker).filter(Boolean);
+  const diklaimSet = new Set(profil.bonusSetStikerDiklaim || []);
+
+  wadah.innerHTML = KATEGORI_SUBJEK_STIKER.map(kat => {
+    const jumlahSubjek = kat.maxIdx - kat.minIdx + 1;
+    const maksStikerKat = jumlahSubjek * 10;
+    const milikKat = koleksiIds.filter(id => {
+      const no = parseInt(id.replace(/\D/g, ""), 10);
+      return ambilKategoriDariNomorStiker(no).id === kat.id;
+    }).length;
+
+    const milestoneBerikutnya = (Math.floor(milikKat / 20) * 20);
+    const kunciKlaim = milestoneBerikutnya >= 20 ? `${kat.id}:${milestoneBerikutnya}` : "";
+    const siapKlaim = kunciKlaim && !diklaimSet.has(kunciKlaim);
+    const targetTampil = Math.min(maksStikerKat, (Math.floor(milikKat / 20) + 1) * 20);
+
+    return `
+      <div class="kartu-set-mini">
+        <div style="display:flex; justify-content:space-between; font-weight:900;">
+          <span>${kat.ikon} ${kat.nama}</span>
+          <span>${milikKat}/${maksStikerKat}</span>
+        </div>
+        ${siapKlaim
+          ? `<button type="button" onclick="klaimBonusSetKategori('${kunciKlaim}')" style="background:#16A34A; color:#FFF; border:none; border-radius:8px; padding:4px 8px; font-weight:900; font-size:0.75rem; cursor:pointer;">🎁 Klaim +15 ⭐ (Set ${milestoneBerikutnya})</button>`
+          : `<span style="color:var(--teks-sekunder); font-size:0.73rem;">Target bonus berikutnya: ${targetTampil} stiker</span>`
+        }
+      </div>
+    `;
+  }).join("");
+}
+
+async function klaimBonusSetKategori(kunciKlaim) {
+  const profil = ambilProfilAman();
+  if (!profil) return;
+  profil.bonusSetStikerDiklaim = profil.bonusSetStikerDiklaim || [];
+  if (profil.bonusSetStikerDiklaim.includes(kunciKlaim)) return;
+
+  profil.bonusSetStikerDiklaim.push(kunciKlaim);
+  profil.bintang = Number(profil.bintang || 0) + 15;
+  await simpanProfilLengkap(profil);
+
+  if (window.AudioAI) {
+    window.AudioAI.sfx("menang");
+    window.AudioAI.speak("Selamat! Bonus lima belas bintang diklaim");
+  }
+  window.UIAnak?.rayakanBenar?.();
+  inisialisasiBeranda();
 }
 
 function renderTokoStiker(profil) {
   if (!profil) return;
   const filterVal = document.getElementById("filter-tier-stiker")?.value || "semua";
+  const statusVal = document.getElementById("status-stiker-filter")?.value || "semua";
   const kataKunci = (document.getElementById("cari-stiker-input")?.value || "").trim().toLowerCase().replace(/^#/, "");
   const [awal, akhir] = ambilRentangFilter(filterVal, 1000);
+
+  const koleksiSet = new Set((profil.koleksiStiker || []).map(normalisasiIdStiker).filter(Boolean));
+  const latarAktifSet = new Set(ambilDaftarStikerLatar(profil));
+
+  const elCounterSt = document.getElementById("counter-koleksi-stiker");
+  if (elCounterSt) elCounterSt.textContent = `Koleksi: ${koleksiSet.size} / 1.000`;
 
   const kandidat = [];
   for (let n = awal; n <= akhir; n++) {
     const st = buatStikerKe(n);
+    const punya = koleksiSet.has(st.id);
+    if (statusVal === "punya" && !punya) continue;
+    if (statusVal === "belum" && punya) continue;
     if (kataKunci) {
       const cocok =
         st.kodeAngka.includes(kataKunci) ||
         st.id.toLowerCase().includes(kataKunci) ||
         st.nama.toLowerCase().includes(kataKunci) ||
-        st.tier.toLowerCase().includes(kataKunci);
+        st.tier.toLowerCase().includes(kataKunci) ||
+        st.kategoriNama.toLowerCase().includes(kataKunci);
       if (!cocok) continue;
     }
     kandidat.push(st);
@@ -1208,20 +1592,19 @@ function renderTokoStiker(profil) {
 
   const mulaiIdx = (halamanStiker - 1) * ITEM_PER_HALAMAN;
   const potongan = kandidat.slice(mulaiIdx, mulaiIdx + ITEM_PER_HALAMAN);
-  const koleksiStiker = profil.koleksiStiker || [];
 
   if (!potongan.length) {
     document.getElementById("grid-toko-stiker").innerHTML =
-      `<div style="grid-column:1/-1; text-align:center; padding:18px; font-weight:900; color:var(--teks-sekunder);">Stiker tidak ditemukan.</div>`;
+      `<div style="grid-column:1/-1; text-align:center; padding:18px; font-weight:900; color:var(--teks-sekunder);">Stiker tidak ditemukan pada filter ini.</div>`;
   } else {
     document.getElementById("grid-toko-stiker").innerHTML = potongan.map(st => {
-      const punya = koleksiStiker.includes(st.id);
-      const dipakai = profil.stikerAktif === st.id;
+      const punya = koleksiSet.has(st.id);
+      const dipakai = latarAktifSet.has(st.id);
       return `
         <div
           class="kartu-tema kartu-klik bingkai-${st.gayaKode} ${dipakai ? "kartu-terpilih" : ""}"
           style="background:${st.warnaBg || st.warna}; color:${st.warnaTeks || "inherit"};"
-          onclick="prosesKlikStiker(${st.nomor})"
+          onclick="bukaPratinjauStiker(${st.nomor})"
         >
           <div class="stiker-lencana-atas">
             <span class="stiker-pil-nomor">#${st.kodeAngka}</span>
@@ -1229,26 +1612,164 @@ function renderTokoStiker(profil) {
           </div>
           <div class="ikon-stiker-besar" style="background:rgba(255,255,255,0.68); border-color:${st.warnaBorder || "rgba(0,0,0,0.08)"};">${st.ikon}</div>
           <div style="font-weight:900; font-size:0.74rem; line-height:1.15; min-height:2.2em; display:flex; align-items:center; justify-content:center;">${st.nama}</div>
-          <div style="font-size:0.8rem; font-weight:900; color:${dipakai ? "#16A34A" : "var(--aksen-utama)"}; margin-top:4px; background:rgba(255,255,255,0.85); border-radius:99px; padding:2px 8px;">
-            ${dipakai ? "✓ Dipasang" : (punya ? "Pasang" : `⭐ ${st.harga}`)}
+          <div style="font-size:0.8rem; font-weight:900; color:${dipakai ? "#16A34A" : "var(--aksen-utama)"}; margin-top:4px; background:rgba(255,255,255,0.88); border-radius:99px; padding:2px 8px;">
+            ${dipakai ? "✓ Latar Aktif" : (punya ? "Pasang" : `⭐ ${st.harga}`)}
           </div>
         </div>
       `;
     }).join("");
   }
 
-  const labelRentang = potongan.length
-    ? `#${potongan[0].kodeAngka}–#${potongan[potongan.length - 1].kodeAngka} dari ${totalItem}`
-    : "0 stiker";
-
   document.getElementById("paginasi-stiker").innerHTML = `
-    <button class="tab-btn" style="padding:6px 12px;" onclick="halamanStiker = Math.max(1, halamanStiker - 1); renderTokoStiker(ambilProfilAman())">⬅️ Prev</button>
-    <span style="font-size:0.84rem; font-weight:900;">Hal ${halamanStiker}/${totalHal} (${labelRentang})</span>
-    <button class="tab-btn" style="padding:6px 12px;" onclick="halamanStiker = Math.min(${totalHal}, halamanStiker + 1); renderTokoStiker(ambilProfilAman())">Next ➡️</button>
+    <button class="tab-btn" style="padding:6px 10px;" ${halamanStiker <= 1 ? "disabled" : ""} onclick="halamanStiker = Math.max(1, halamanStiker - 1); renderTokoStiker(ambilProfilAman())">⬅️ Prev</button>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <select class="select-level" style="padding:5px 8px;" onchange="halamanStiker = Number(this.value); renderTokoStiker(ambilProfilAman())">
+        ${buatOpsiLoncatHalaman(totalHal, halamanStiker)}
+      </select>
+      <button class="tab-btn" style="padding:6px 10px;" onclick="acakPratinjauStiker()" title="Lihat Stiker Acak">🎲 Acak</button>
+    </div>
+    <button class="tab-btn" style="padding:6px 10px;" ${halamanStiker >= totalHal ? "disabled" : ""} onclick="halamanStiker = Math.min(${totalHal}, halamanStiker + 1); renderTokoStiker(ambilProfilAman())">Next ➡️</button>
   `;
 }
 
-async function prosesKlikAvatar(nomor) {
+function acakPratinjauAvatar() {
+  if (window.AudioAI) window.AudioAI.sfx("klik");
+  const nomorAcak = Math.floor(1 + Math.random() * 100);
+  bukaPratinjauAvatar(nomorAcak);
+}
+
+function acakPratinjauStiker() {
+  if (window.AudioAI) window.AudioAI.sfx("klik");
+  const nomorAcak = Math.floor(1 + Math.random() * 1000);
+  bukaPratinjauStiker(nomorAcak);
+}
+
+function bukaPratinjauAvatar(nomor) {
+  if (window.AudioAI) window.AudioAI.sfx("klik");
+  const av = buatAvatarKe(nomor);
+  const profil = ambilProfilAman();
+  if (!profil) return;
+
+  const koleksi = profil.koleksiAvatar || ["🐰"];
+  const sudahPunya = koleksi.includes(av.id) || profil.avatar === av.id;
+  const sedangDipakai = profil.avatar === av.id;
+  const saldo = Number(profil.bintang || 0);
+
+  document.getElementById("pratinjau-badge-atas").textContent = `${av.badge} AVATAR ${av.tier.toUpperCase()} • #${av.kodeAngka}`;
+  const kartu = document.getElementById("pratinjau-kartu-besar");
+  kartu.className = `kartu-tema bingkai-${av.gayaKode}`;
+  kartu.style.background = av.warnaBg;
+  kartu.style.color = av.warnaTeks;
+  kartu.innerHTML = `
+    <div style="font-size:4.2rem; line-height:1.1; margin:4px 0;">${av.id}</div>
+    <div style="font-weight:900; font-size:0.9rem;">${av.nama}</div>
+  `;
+
+  document.getElementById("pratinjau-nama-item").textContent = av.nama;
+  document.getElementById("pratinjau-desk-item").textContent = sudahPunya
+    ? "Karakter ini sudah ada di koleksimu dan siap digunakan!"
+    : `Bintangmu saat ini: ⭐ ${saldo} • Harga tukar: ⭐ ${av.harga}`;
+
+  document.getElementById("box-simulasi-wallpaper").style.display = "none";
+
+  const wadahBtn = document.getElementById("wadah-tombol-pratinjau");
+  if (!sudahPunya) {
+    const cukup = saldo >= av.harga;
+    wadahBtn.innerHTML = `
+      <button class="tombol-anak" style="width:100%; background:${cukup ? "#16A34A" : "#94A3B8"};" ${cukup ? "" : "disabled"} onclick="eksekusiTukarAvatar(${av.nomor})">
+        ${cukup ? `✨ Tukar ⭐ ${av.harga} &amp; Pakai` : `🔒 Bintang Kurang (Butuh ⭐ ${av.harga})`}
+      </button>
+    `;
+  } else if (sedangDipakai) {
+    wadahBtn.innerHTML = `
+      <button class="tombol-anak" style="width:100%; background:#16A34A;" disabled>✓ Sedang Dipakai Sebagai Avatar</button>
+    `;
+  } else {
+    wadahBtn.innerHTML = `
+      <button class="tombol-anak" style="width:100%; background:var(--aksen-utama);" onclick="eksekusiTukarAvatar(${av.nomor})">
+        😎 Jadikan Avatar Aktif
+      </button>
+    `;
+  }
+
+  document.getElementById("modal-pratinjau-item").style.display = "flex";
+}
+
+function bukaPratinjauStiker(nomor) {
+  if (window.AudioAI) window.AudioAI.sfx("klik");
+  const st = buatStikerKe(nomor);
+  const profil = ambilProfilAman();
+  if (!profil) return;
+
+  const koleksi = (profil.koleksiStiker || []).map(normalisasiIdStiker).filter(Boolean);
+  const sudahPunya = koleksi.includes(st.id);
+  const daftarLatar = ambilDaftarStikerLatar(profil);
+  const sudahDiLatar = daftarLatar.includes(st.id);
+  const saldo = Number(profil.bintang || 0);
+
+  document.getElementById("pratinjau-badge-atas").textContent = `${st.badge} STIKER ${st.tier.toUpperCase()} • #${st.kodeAngka}`;
+  const kartu = document.getElementById("pratinjau-kartu-besar");
+  kartu.className = `kartu-tema bingkai-${st.gayaKode}`;
+  kartu.style.background = st.warnaBg;
+  kartu.style.color = st.warnaTeks;
+  kartu.innerHTML = `
+    <div style="font-size:4.2rem; line-height:1.1; margin:4px 0;">${st.ikon}</div>
+    <div style="font-weight:900; font-size:0.86rem;">${st.nama}</div>
+  `;
+
+  document.getElementById("pratinjau-nama-item").textContent = `#${st.kodeAngka} — ${st.nama}`;
+  document.getElementById("pratinjau-desk-item").textContent = sudahPunya
+    ? `Kategori ${st.kategoriNama} • Siap dipasang tunggal atau selang-seling bersama stiker lain.`
+    : `Kategori ${st.kategoriNama} • Bintangmu: ⭐ ${saldo} • Harga: ⭐ ${st.harga}`;
+
+  // Simulasi pola wallpaper tanpa bingkai & nama (gabungan jika sudah ada latar lain)
+  const daftarSimulasi = sudahDiLatar
+    ? daftarLatar
+    : [...daftarLatar.slice(0, MAKS_STIKER_LATAR - 1), st.id];
+  const simTile = buatDataUrlTileStiker(daftarSimulasi);
+
+  document.getElementById("box-simulasi-wallpaper").style.display = "block";
+  document.getElementById("label-simulasi-wallpaper").textContent = daftarSimulasi.length > 1
+    ? `Simulasi Pola Latar Selang-Seling (${daftarSimulasi.length} Stiker, Tanpa Bingkai & Nama):`
+    : "Simulasi Pola Latar Halaman (Tanpa Bingkai & Nama):";
+  const strip = document.getElementById("preview-wallpaper-strip");
+  strip.style.backgroundImage = `url("${simTile.dataUrl}")`;
+  strip.style.backgroundSize = `${Math.round(simTile.ukuranTile * 0.72)}px ${Math.round(simTile.ukuranTile * 0.72)}px`;
+
+  const wadahBtn = document.getElementById("wadah-tombol-pratinjau");
+  if (!sudahPunya) {
+    const cukup = saldo >= st.harga;
+    wadahBtn.innerHTML = `
+      <button class="tombol-anak" style="width:100%; background:${cukup ? "#16A34A" : "#94A3B8"};" ${cukup ? "" : "disabled"} onclick="eksekusiTukarStiker(${st.nomor}, 'tambah')">
+        ${cukup ? `✨ Tukar ⭐ ${st.harga} &amp; Pasang` : `🔒 Bintang Kurang (Butuh ⭐ ${st.harga})`}
+      </button>
+    `;
+  } else if (sudahDiLatar) {
+    wadahBtn.innerHTML = `
+      <button class="tombol-anak" style="width:100%; background:#DC2626;" onclick="hapusSatuStikerLatar('${st.id}'); tutupModal('modal-pratinjau-item');">
+        ➖ Lepas Stiker Ini dari Latar
+      </button>
+      ${daftarLatar.length > 1 ? `
+        <button class="tombol-anak" style="width:100%; background:var(--aksen-utama);" onclick="eksekusiTukarStiker(${st.nomor}, 'tunggal')">
+          🖼️ Jadikan Latar Tunggal Saja
+        </button>
+      ` : ""}
+    `;
+  } else {
+    wadahBtn.innerHTML = `
+      <button class="tombol-anak" style="width:100%; background:#16A34A;" onclick="eksekusiTukarStiker(${st.nomor}, 'tambah')">
+        ➕ Tambah ke Latar Selang-Seling (${daftarLatar.length}/${MAKS_STIKER_LATAR})
+      </button>
+      <button class="tombol-anak" style="width:100%; background:var(--aksen-utama);" onclick="eksekusiTukarStiker(${st.nomor}, 'tunggal')">
+        🖼️ Jadikan Latar Tunggal
+      </button>
+    `;
+  }
+
+  document.getElementById("modal-pratinjau-item").style.display = "flex";
+}
+
+async function eksekusiTukarAvatar(nomor) {
   const av = buatAvatarKe(nomor);
   const profil = ambilProfilAman();
   if (!profil) return;
@@ -1256,55 +1777,84 @@ async function prosesKlikAvatar(nomor) {
   const sudahPunya = profil.koleksiAvatar.includes(av.id) || profil.avatar === av.id;
 
   if (!sudahPunya) {
-    if ((profil.bintang || 0) < av.harga) {
-      return alert(`Bintang belum cukup! Butuh ⭐ ${av.harga} untuk ${av.nama}.`);
-    }
+    if ((profil.bintang || 0) < av.harga) return;
     profil.bintang -= av.harga;
     profil.koleksiAvatar.push(av.id);
+    if (window.AudioAI) window.AudioAI.sfx("menang");
     window.UIAnak?.rayakanBenar?.();
+  } else if (window.AudioAI) {
+    window.AudioAI.sfx("benar");
   }
 
   profil.avatar = av.id;
-  const semua = JSON.parse(localStorage.getItem("db_semua_profil_v1") || "{}");
-  semua[profil.kodePemain] = profil;
-  localStorage.setItem("db_semua_profil_v1", JSON.stringify(semua));
-  if (window.SistemProfil?.simpanKeCloud) await window.SistemProfil.simpanKeCloud(profil);
+  await simpanProfilLengkap(profil);
+  tutupModal("modal-pratinjau-item");
   inisialisasiBeranda();
 }
 
-async function prosesKlikStiker(nomor) {
+async function eksekusiTukarStiker(nomor, modePasang = "tambah") {
   const st = buatStikerKe(nomor);
   const profil = ambilProfilAman();
   if (!profil) return;
-  profil.koleksiStiker = profil.koleksiStiker || [];
+
+  profil.koleksiStiker = (profil.koleksiStiker || []).map(normalisasiIdStiker).filter(Boolean);
   const sudahPunya = profil.koleksiStiker.includes(st.id);
 
   if (!sudahPunya) {
-    if ((profil.bintang || 0) < st.harga) {
-      return alert(`Bintang belum cukup! Butuh ⭐ ${st.harga} untuk #${st.kodeAngka} (${st.nama}).`);
-    }
+    if ((profil.bintang || 0) < st.harga) return;
     profil.bintang -= st.harga;
     profil.koleksiStiker.push(st.id);
+    if (window.AudioAI) window.AudioAI.sfx("menang");
     window.UIAnak?.rayakanBenar?.();
+  } else if (window.AudioAI) {
+    window.AudioAI.sfx("benar");
   }
 
-  if (profil.stikerAktif === st.id) {
-    profil.stikerAktif = null;
-    profil.tileStiker = null;
+  let daftarBaru = ambilDaftarStikerLatar(profil);
+  if (modePasang === "tunggal") {
+    daftarBaru = [st.id];
   } else {
-    profil.stikerAktif = st.id;
-    profil.tileStiker = {
-      id: st.id,
-      ikon: st.ikon,
-      warna: st.warnaBg || st.warna,
-      dataUrl: buatDataUrlTileStiker(st)
-    };
+    if (!daftarBaru.includes(st.id)) {
+      if (daftarBaru.length >= MAKS_STIKER_LATAR) {
+        daftarBaru.shift(); // Ganti yang paling lama jika sudah 8 stiker
+      }
+      daftarBaru.push(st.id);
+    }
   }
 
-  const semua = JSON.parse(localStorage.getItem("db_semua_profil_v1") || "{}");
-  semua[profil.kodePemain] = profil;
-  localStorage.setItem("db_semua_profil_v1", JSON.stringify(semua));
-  if (window.SistemProfil?.simpanKeCloud) await window.SistemProfil.simpanKeCloud(profil);
+  profil.daftarStikerLatar = daftarBaru;
+  profil.stikerAktif = daftarBaru[0] || null;
+  profil.tileStiker = daftarBaru.length ? { id: daftarBaru[0] } : null;
+
+  await simpanProfilLengkap(profil);
+  tutupModal("modal-pratinjau-item");
+  inisialisasiBeranda();
+}
+
+async function hapusSatuStikerLatar(idStiker) {
+  const profil = ambilProfilAman();
+  if (!profil) return;
+  const idNorm = normalisasiIdStiker(idStiker);
+  const daftarBaru = ambilDaftarStikerLatar(profil).filter(x => x !== idNorm);
+
+  profil.daftarStikerLatar = daftarBaru;
+  profil.stikerAktif = daftarBaru[0] || null;
+  profil.tileStiker = daftarBaru.length ? { id: daftarBaru[0] } : null;
+
+  if (window.AudioAI) window.AudioAI.sfx("klik");
+  await simpanProfilLengkap(profil);
+  inisialisasiBeranda();
+}
+
+async function lepasSemuaStikerLatar() {
+  const profil = ambilProfilAman();
+  if (!profil) return;
+  profil.daftarStikerLatar = [];
+  profil.stikerAktif = null;
+  profil.tileStiker = null;
+
+  if (window.AudioAI) window.AudioAI.sfx("klik");
+  await simpanProfilLengkap(profil);
   inisialisasiBeranda();
 }
 
@@ -1316,9 +1866,7 @@ async function gantiTema(idTema) {
     const profil = ambilProfilAman();
     if (profil) {
       profil.temaAktif = idTema;
-      const semua = JSON.parse(localStorage.getItem("db_semua_profil_v1") || "{}");
-      semua[profil.kodePemain] = profil;
-      localStorage.setItem("db_semua_profil_v1", JSON.stringify(semua));
+      await simpanProfilLengkap(profil);
     }
   }
   inisialisasiBeranda();
