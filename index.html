@@ -458,10 +458,11 @@ function pilihJenjang(idJenjang) {
   if (window.AudioAI) window.AudioAI.sfx("klik");
   jenjangDipilih = idJenjang;
   const j = window.DAFTAR_JENJANG[idJenjang];
-  document.getElementById("jejak-pelajaran").textContent = `${j.ikon} ${j.nama}`;
+  document.getElementById("jejak-pelajaran").textContent = `${j.ikon} ${j.nama} (${j.namaFase})`;
 
-  document.getElementById("grid-pelajaran").innerHTML = window.DAFTAR_PELAJARAN.map(p => {
-    const jumlahTema = window.HelperKatalog.ambilTemaByPelajaran(p.id).length;
+  const daftarPel = window.HelperKatalog.ambilPelajaranByJenjang(idJenjang);
+  document.getElementById("grid-pelajaran").innerHTML = daftarPel.map(p => {
+    const jumlahTema = window.HelperKatalog.ambilTemaByPelajaran(p.id, idJenjang).length;
     return `
       <div class="kartu-tema kartu-klik" onclick="pilihPelajaran('${p.id}')">
         <div class="ikon-besar">${p.ikon}</div>
@@ -480,15 +481,15 @@ function pilihPelajaran(idPel) {
   const j = window.DAFTAR_JENJANG[jenjangDipilih];
   document.getElementById("jejak-tema").textContent = `${j.nama} ➔ ${pelajaranDipilih.nama}`;
 
-  const daftarTema = window.HelperKatalog.ambilTemaByPelajaran(idPel);
+  const daftarTema = window.HelperKatalog.ambilTemaByPelajaran(idPel, jenjangDipilih);
   document.getElementById("grid-tema-materi").innerHTML = daftarTema.map(t => {
-    const jumlahGame = window.HelperKatalog.ambilGameByTema(t.id).length;
+    const jumlahGame = window.HelperKatalog.ambilGameByTema(t.id, jenjangDipilih).length;
     return `
       <div class="kartu-tema kartu-klik" onclick="pilihTemaMateri('${t.id}')">
         <div class="ikon-besar">${t.ikon}</div>
         <div class="judul-kartu">${t.judul}</div>
         <div class="desk-kartu">${t.deskripsi}</div>
-        <span class="badge-jenjang">${jumlahGame} Game Tersedia</span>
+        <span class="badge-jenjang">${jumlahGame} Modul Game</span>
       </div>
     `;
   }).join("");
@@ -497,31 +498,34 @@ function pilihPelajaran(idPel) {
 
 function pilihTemaMateri(idTema) {
   if (window.AudioAI) window.AudioAI.sfx("klik");
-  const daftarTema = window.HelperKatalog.ambilTemaByPelajaran(pelajaranDipilih.id);
+  const daftarTema = window.HelperKatalog.ambilTemaByPelajaran(pelajaranDipilih.id, jenjangDipilih);
   temaDipilih = daftarTema.find(t => t.id === idTema);
   const j = window.DAFTAR_JENJANG[jenjangDipilih];
   document.getElementById("jejak-game").textContent = `${j.nama} ➔ ${temaDipilih.judul}`;
 
-  const daftarGame = window.HelperKatalog.ambilGameByTema(idTema);
+  const daftarGame = window.HelperKatalog.ambilGameByTema(idTema, jenjangDipilih);
   const profil = window.SistemProfil.ambilProfilAktif();
 
   document.getElementById("grid-game").innerHTML = daftarGame.map(g => {
     const prog = profil?.progresGame?.[g.id];
     const bintangGame = prog ? prog.bintang : 0;
-    const jmlPR = window.KurikulumSoal ? window.KurikulumSoal.hitungSoalKustomGame(g.id) : 0;
+    const siap = g.status !== "segera";
     return `
-      <div class="kartu-tema kartu-klik" onclick="pilihGame('${g.id}')">
+      <div class="kartu-tema kartu-klik" style="opacity:${siap ? 1 : 0.72};" onclick="${siap ? `pilihGame('${g.id}')` : `alert('Modul ${g.judul} (${g.genre}) siap dibuat pada tahap berikutnya!')`}">
         <div class="ikon-besar">${g.ikon}</div>
+        <div style="margin-bottom:4px;">
+          <span class="badge-jenjang" style="background:#7E57C2;">🎮 ${g.genre}</span>
+        </div>
         <div class="judul-kartu">${g.judul}</div>
         <div class="desk-kartu">${g.deskripsi}</div>
-        <div style="font-size:0.9rem; font-weight:900; color:var(--aksen-utama);">Level: Mudah–Sulit • ⭐ ${bintangGame}</div>
-        ${jmlPR > 0 ? `<div class="badge-pr">📌 ${jmlPR} Soal PR Aktif</div>` : ""}
+        <div style="font-size:0.88rem; font-weight:900; color:var(--aksen-utama);">
+          ${siap ? `⭐ ${bintangGame} Bintang` : "🚧 Tahap Berikutnya"}
+        </div>
       </div>
     `;
   }).join("");
   tampilLapis("game");
 }
-
 function pilihLevel(lvl) {
   levelDipilih = lvl;
   ["mudah", "sedang", "sulit"].forEach(l => {
