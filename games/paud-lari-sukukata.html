@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Pelari Suku Kata - Dunia Belajar</title>
+  <title>Pelari Suku Kata B-C-D - Dunia Belajar</title>
   <link rel="stylesheet" href="../core/tema.css">
   <script src="../core/katalog-game.js"></script>
   <script src="../core/kurikulum-soal.js"></script>
@@ -32,10 +32,10 @@
       background: var(--aksen-utama); color: #FFF; border: none; border-radius: 10px;
       padding: 6px 10px; font-weight: 900; font-size: 0.85rem; cursor: pointer;
     }
-    .info-tengah { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .info-tengah { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
     .pil-info {
       background: var(--bg-arena); padding: 4px 10px; border-radius: 99px;
-      font-weight: 900; font-size: 0.86rem; color: var(--teks-utama);
+      font-weight: 900; font-size: 0.84rem; color: var(--teks-utama);
     }
 
     .zona-eksplorasi {
@@ -43,11 +43,15 @@
       border-radius: 14px; padding: 6px 10px; flex-shrink: 0;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .kartu-kata-target { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .gambar-objek { font-size: 2rem; line-height: 1; }
-    .pecahan-sukukata { display: flex; gap: 6px; align-items: center; }
+    .kartu-kata-target { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .lencana-target-utama {
+      background: var(--aksen-utama); color: #FFF; border-radius: 12px;
+      padding: 6px 12px; font-size: 1.45rem; font-weight: 900; line-height: 1.1;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.2); text-align: center; min-width: 64px;
+    }
+    .pecahan-sukukata { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
     .chip-suku {
-      padding: 4px 12px; border-radius: 10px; font-weight: 900; font-size: 1.15rem;
+      padding: 4px 10px; border-radius: 10px; font-weight: 900; font-size: 1.02rem;
       border: 2px solid var(--aksen-utama); background: var(--bg-arena);
       color: var(--teks-utama); cursor: pointer; transition: transform 0.1s;
     }
@@ -91,7 +95,7 @@
       pointer-events: none;
     }
     .tag-pemain {
-      background: rgba(15, 23, 42, 0.78); color: #FFF; padding: 3px 9px;
+      background: rgba(15, 23, 42, 0.8); color: #FFF; padding: 3px 9px;
       border-radius: 99px; font-size: 0.78rem; font-weight: 900;
     }
     .skor-pemain {
@@ -121,21 +125,23 @@
     <button class="btn-mini" style="background:#64748B;" onclick="keluarKeBeranda()">⬅️ Beranda</button>
     <div class="info-tengah">
       <span class="pil-info" id="hud-level">🏆 Level 1 / 100</span>
-      <span class="pil-info" id="hud-progres">Kata 1 / 4</span>
-      <span class="pil-info" id="hud-kecepatan">🐢 Santai</span>
+      <span class="pil-info" id="hud-progres">Target 1 / 3</span>
+      <span class="pil-info" id="hud-tahap">Tahap 1: B</span>
     </div>
     <button class="btn-mini" id="btn-suara" onclick="toggleSuara()">🔊</button>
   </div>
 
   <div class="zona-eksplorasi">
     <div class="kartu-kata-target">
-      <span class="gambar-objek" id="eksplor-ikon">🍎</span>
+      <div class="lencana-target-utama" id="eksplor-target-besar">BA</div>
       <div>
-        <div style="font-size:0.75rem; font-weight:800; color:var(--teks-sekunder);">Injak pegas untuk lompat tinggi menangkap suku kata di atas!</div>
+        <div style="font-size:0.76rem; font-weight:800; color:var(--teks-sekunder);" id="eksplor-petunjuk">
+          Tangkap suku kata 2 huruf yang berkilau!
+        </div>
         <div class="pecahan-sukukata" id="eksplor-chips"></div>
       </div>
     </div>
-    <button class="btn-mini" style="background:var(--aksen-kedua); flex-shrink:0;" onclick="bunyikanKataUtuh()">🔊 Ulangi</button>
+    <button class="btn-mini" style="background:var(--aksen-kedua); flex-shrink:0;" onclick="bunyikanSukuTarget()">🔊 Dengar</button>
   </div>
 
   <div class="bar-online-4hp" id="bar-online-4hp"></div>
@@ -182,50 +188,13 @@ const IKON_HADAP_DEPAN = new Set([
   "🐯", "🦁", "🐵", "🐶", "🐱", "🐭", "🐹", "🐰", "🦊"
 ]);
 
-const BANK_KATA_PAUD = [
-  { kata: "BOLA", suku: ["BO", "LA"], ikon: "⚽" },
-  { kata: "BUKU", suku: ["BU", "KU"], ikon: "📘" },
-  { kata: "MATA", suku: ["MA", "TA"], ikon: "👀" },
-  { kata: "KAKI", suku: ["KA", "KI"], ikon: "🦶" },
-  { kata: "TOPI", suku: ["TO", "PI"], ikon: "🧢" },
-  { kata: "BAJU", suku: ["BA", "JU"], ikon: "👕" },
-  { kata: "ROTI", suku: ["RO", "TI"], ikon: "🍞" },
-  { kata: "SUSU", suku: ["SU", "SU"], ikon: "🥛" },
-  { kata: "APEL", suku: ["A", "PEL"], ikon: "🍎" },
-  { kata: "IKAN", suku: ["I", "KAN"], ikon: "🐟" },
-  { kata: "AYAM", suku: ["A", "YAM"], ikon: "🐔" },
-  { kata: "SAPI", suku: ["SA", "PI"], ikon: "🐄" },
-  { kata: "KUDA", suku: ["KU", "DA"], ikon: "🐴" },
-  { kata: "RUSA", suku: ["RU", "SA"], ikon: "🦌" },
-  { kata: "NAGA", suku: ["NA", "GA"], ikon: "🐉" },
-  { kata: "AWAN", suku: ["A", "WAN"], ikon: "☁️" },
-  { kata: "BUMI", suku: ["BU", "MI"], ikon: "🌍" },
-  { kata: "BATU", suku: ["BA", "TU"], ikon: "🪨" },
-  { kata: "KAYU", suku: ["KA", "YU"], ikon: "🪵" },
-  { kata: "DAUN", suku: ["DA", "UN"], ikon: "🍃" },
-  { kata: "BUNGA", suku: ["BU", "NGA"], ikon: "🌸" },
-  { kata: "RODA", suku: ["RO", "DA"], ikon: "🛞" },
-  { kata: "MEJA", suku: ["ME", "JA"], ikon: "🪑" },
-  { kata: "PINTU", suku: ["PIN", "TU"], ikon: "🚪" },
-  { kata: "LAMPU", suku: ["LAM", "PU"], ikon: "💡" },
-  { kata: "KUNCI", suku: ["KUN", "CI"], ikon: "🔑" },
-  { kata: "GARPU", suku: ["GAR", "PU"], ikon: "🍴" },
-  { kata: "PIRING", suku: ["PI", "RING"], ikon: "🍽️" },
-  { kata: "GELAS", suku: ["GE", "LAS"], ikon: "🥤" },
-  { kata: "BALON", suku: ["BA", "LON"], ikon: "🎈" },
-  { kata: "MOBIL", suku: ["MO", "BIL"], ikon: "🚗" },
-  { kata: "KERETA", suku: ["KE", "RE", "TA"], ikon: "🚂" },
-  { kata: "SEPEDA", suku: ["SE", "PE", "DA"], ikon: "🚲" },
-  { kata: "PERAHU", suku: ["PE", "RA", "HU"], ikon: "⛵" },
-  { kata: "KELINCI", suku: ["KE", "LIN", "CI"], ikon: "🐰" },
-  { kata: "GURITA", suku: ["GU", "RI", "TA"], ikon: "🐙" },
-  { kata: "PELANGI", suku: ["PE", "LAN", "GI"], ikon: "🌈" },
-  { kata: "MATAHARI", suku: ["MA", "TA", "HA", "RI"], ikon: "☀️" },
-  { kata: "PEPAYA", suku: ["PE", "PA", "YA"], ikon: "🥭" },
-  { kata: "TOMAT", suku: ["TO", "MAT"], ikon: "🍅" }
-];
-
-const PENGECP_SUKU = ["MA", "MI", "MU", "ME", "MO", "BA", "BI", "BU", "CA", "CI", "CU", "DA", "DI", "DU", "LA", "LI", "LU", "PA", "PI", "PU", "SA", "SI", "SU", "TA", "TI", "TU"];
+// MATERI BAKU: 1 suku kata (2 huruf) dari konsonan B, C, D + vokal A, I, U, E, O
+const KONSONAN_BCD = ["B", "C", "D"];
+const VOKAL_AIUEO = ["A", "I", "U", "E", "O"];
+const SUKU_B = ["BA", "BI", "BU", "BE", "BO"];
+const SUKU_C = ["CA", "CI", "CU", "CE", "CO"];
+const SUKU_D = ["DA", "DI", "DU", "DE", "DO"];
+const SEMUA_SUKU_BCD = [...SUKU_B, ...SUKU_C, ...SUKU_D];
 
 const VARIASI_RINTANGAN = ["batu", "kayu", "semak", "genangan"];
 
@@ -252,9 +221,8 @@ const LATAR_KANVAS_TEMA = {
 };
 
 let temaAktif = "ceria";
-let daftarKataLevel = [];
-let indeksKata = 0;
-let indeksSukuTarget = 0;
+let daftarTargetLevel = [];
+let indeksTarget = 0;
 let daftarPanel = [];
 let permainanSelesai = false;
 let lastFrameTime = 0;
@@ -273,17 +241,129 @@ function ambilProfilAman() {
   return null;
 }
 
-function ambilParameterKecepatanLevel(lvl) {
+function ambilKonfigurasiLevel(lvl) {
   const progres = Math.min(1, Math.max(0, (lvl - 1) / 99));
-  const rasioKecepatanPerDetik = 0.21 + progres * 0.14;
-  const rasioJarakSpawn = 0.66 - progres * 0.10;
+  const rasioKecepatanPerDetik = 0.20 + progres * 0.17;
+  const rasioJarakSpawn = 0.65 - progres * 0.12;
 
-  let label = "🐢 Sangat Santai";
-  if (lvl > 75) label = "🐇 Lincah PAUD";
-  else if (lvl > 45) label = "🐕 Sedang";
-  else if (lvl > 20) label = "🚶 Santai";
+  if (lvl <= 15) {
+    return {
+      tahapLabel: "Tahap 1: Suku Kata B",
+      kolamUtama: SUKU_B,
+      kolamCampuran: SUKU_B,
+      jumlahTarget: 3 + Math.floor((lvl - 1) / 5),
+      modePengecoh: "acak_mudah",
+      peluangRintangan: 0.14,
+      peluangPegas: 0.18,
+      rasioKecepatanPerDetik,
+      rasioJarakSpawn
+    };
+  }
+  if (lvl <= 30) {
+    return {
+      tahapLabel: "Tahap 2: Suku Kata C",
+      kolamUtama: SUKU_C,
+      kolamCampuran: [...SUKU_C, ...SUKU_B],
+      jumlahTarget: 4 + Math.floor((lvl - 16) / 8),
+      modePengecoh: "acak_mudah",
+      peluangRintangan: 0.17,
+      peluangPegas: 0.21,
+      rasioKecepatanPerDetik,
+      rasioJarakSpawn
+    };
+  }
+  if (lvl <= 45) {
+    return {
+      tahapLabel: "Tahap 3: Suku Kata D",
+      kolamUtama: SUKU_D,
+      kolamCampuran: SEMUA_SUKU_BCD,
+      jumlahTarget: 5,
+      modePengecoh: "acak_sedang",
+      peluangRintangan: 0.20,
+      peluangPegas: 0.23,
+      rasioKecepatanPerDetik,
+      rasioJarakSpawn
+    };
+  }
+  if (lvl <= 65) {
+    return {
+      tahapLabel: "Tahap 4: Bedakan B-C-D",
+      kolamUtama: SEMUA_SUKU_BCD,
+      kolamCampuran: SEMUA_SUKU_BCD,
+      jumlahTarget: 5 + Math.floor((lvl - 46) / 10),
+      modePengecoh: "vokal_sama",
+      peluangRintangan: 0.22,
+      peluangPegas: 0.25,
+      rasioKecepatanPerDetik,
+      rasioJarakSpawn
+    };
+  }
+  if (lvl <= 85) {
+    return {
+      tahapLabel: "Tahap 5: Vokal a-i-u-e-o",
+      kolamUtama: SEMUA_SUKU_BCD,
+      kolamCampuran: SEMUA_SUKU_BCD,
+      jumlahTarget: 6 + Math.floor((lvl - 66) / 10),
+      modePengecoh: "konsonan_sama",
+      peluangRintangan: 0.25,
+      peluangPegas: 0.27,
+      rasioKecepatanPerDetik,
+      rasioJarakSpawn
+    };
+  }
+  return {
+    tahapLabel: "Tahap 6: Master B-C-D",
+    kolamUtama: SEMUA_SUKU_BCD,
+    kolamCampuran: SEMUA_SUKU_BCD,
+    jumlahTarget: 7 + Math.floor((lvl - 86) / 8),
+    modePengecoh: "campuran_ketat",
+    peluangRintangan: 0.27,
+    peluangPegas: 0.29,
+    rasioKecepatanPerDetik,
+    rasioJarakSpawn
+  };
+}
 
-  return { rasioKecepatanPerDetik, rasioJarakSpawn, label };
+function susunTargetLevel(lvl) {
+  const cfg = ambilKonfigurasiLevel(lvl);
+  let seed = lvl * 131 + (KODE_RUANG ? Number(KODE_RUANG) : 17);
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+
+  const hasil = [];
+  let sebelumnya = "";
+  for (let i = 0; i < cfg.jumlahTarget; i++) {
+    const sumber = (i % 3 === 2) ? cfg.kolamCampuran : cfg.kolamUtama;
+    const kandidat = sumber.filter(s => s !== sebelumnya);
+    const dipilih = kandidat[Math.floor(rand() * kandidat.length)] || sumber[0];
+    hasil.push(dipilih);
+    sebelumnya = dipilih;
+  }
+  return hasil;
+}
+
+function pilihPengecohSuku(sukuTarget, modePengecoh) {
+  const konsonan = sukuTarget[0];
+  const vokal = sukuTarget[1];
+
+  let kandidat = SEMUA_SUKU_BCD.filter(s => s !== sukuTarget);
+
+  if (modePengecoh === "vokal_sama") {
+    // Misal target BA -> pengecoh CA atau DA (melatih ketelitian konsonan b, c, d)
+    const miripVokal = kandidat.filter(s => s[1] === vokal);
+    if (miripVokal.length > 0 && Math.random() < 0.75) kandidat = miripVokal;
+  } else if (modePengecoh === "konsonan_sama") {
+    // Misal target BI -> pengecoh BA, BU, BE, BO (melatih ketelitian vokal a, i, u, e, o)
+    const miripKonsonan = kandidat.filter(s => s[0] === konsonan);
+    if (miripKonsonan.length > 0 && Math.random() < 0.75) kandidat = miripKonsonan;
+  } else if (modePengecoh === "campuran_ketat") {
+    const ketat = kandidat.filter(s => s[0] === konsonan || s[1] === vokal);
+    if (ketat.length > 0 && Math.random() < 0.85) kandidat = ketat;
+  }
+
+  return kandidat[Math.floor(Math.random() * kandidat.length)];
 }
 
 function terapkanTemaProfil() {
@@ -293,28 +373,6 @@ function terapkanTemaProfil() {
     window.UIAnak?.terapkanTema?.(temaAktif);
   }
   document.body.style.backgroundImage = "";
-}
-
-function susunSoalLevel(lvl) {
-  const jumlahKata = lvl <= 15 ? 3 : (lvl <= 50 ? 4 : 5);
-  const kolam = lvl <= 25
-    ? BANK_KATA_PAUD.filter(k => k.suku.length === 2)
-    : BANK_KATA_PAUD;
-
-  const hasil = [];
-  let seed = lvl * 97 + (KODE_RUANG ? Number(KODE_RUANG) : 13);
-  const rand = () => {
-    seed = (seed * 1664525 + 1013904223) % 4294967296;
-    return seed / 4294967296;
-  };
-
-  const salinan = [...kolam];
-  for (let i = 0; i < jumlahKata; i++) {
-    const idx = Math.floor(rand() * salinan.length);
-    hasil.push(salinan[idx]);
-    if (salinan.length > 1) salinan.splice(idx, 1);
-  }
-  return hasil;
 }
 
 function buatPanelPemain() {
@@ -384,6 +442,7 @@ function buatPanelPemain() {
       langkahPhase: 0,
       objek: [],
       jarakSejakSpawnRatio: 0.45,
+      spawnsTanpaTarget: 0,
       skor: 0,
       benar: 0,
       salah: 0,
@@ -423,7 +482,7 @@ function lompatPemain(idx) {
 }
 
 function lompatTinggiPegas(p) {
-  p.lompatVyRatio = 1.66;
+  p.lompatVyRatio = 1.68;
   p.lompatVxRatio = 0.26;
   p.lompatOffsetRatio = Math.max(p.lompatOffsetRatio, 0.03);
   p.lompatTinggiCooldown = 0.35;
@@ -440,26 +499,28 @@ window.addEventListener("keydown", (e) => {
 });
 
 function perbaruiZonaEksplorasi() {
-  const kataObj = daftarKataLevel[indeksKata];
-  if (!kataObj) return;
+  const sukuTarget = daftarTargetLevel[indeksTarget];
+  if (!sukuTarget) return;
 
+  const cfg = ambilKonfigurasiLevel(levelAktif);
   document.getElementById("hud-level").textContent = `🏆 Level ${levelAktif} / 100`;
-  document.getElementById("hud-progres").textContent = `Kata ${indeksKata + 1} / ${daftarKataLevel.length}`;
-  const paramSpd = ambilParameterKecepatanLevel(levelAktif);
-  document.getElementById("hud-kecepatan").textContent = paramSpd.label;
+  document.getElementById("hud-progres").textContent = `Target ${indeksTarget + 1} / ${daftarTargetLevel.length}`;
+  document.getElementById("hud-tahap").textContent = cfg.tahapLabel;
 
-  document.getElementById("eksplor-ikon").textContent = kataObj.ikon;
+  document.getElementById("eksplor-target-besar").textContent = sukuTarget;
+  document.getElementById("eksplor-petunjuk").textContent =
+    `Tangkap suku kata "${sukuTarget}" (${sukuTarget[0]} + ${sukuTarget[1]}) yang berkilau!`;
+
   const wadahChips = document.getElementById("eksplor-chips");
-  wadahChips.innerHTML = kataObj.suku.map((s, idx) => {
+  wadahChips.innerHTML = daftarTargetLevel.map((s, idx) => {
     let cls = "chip-suku";
-    if (idx < indeksSukuTarget) cls += " selesai";
-    else if (idx === indeksSukuTarget) cls += " aktif";
+    if (idx < indeksTarget) cls += " selesai";
+    else if (idx === indeksTarget) cls += " aktif";
     return `<button class="${cls}" onclick="ucapkanSuku('${s}')">${s}</button>`;
   }).join("");
 
-  const sukuTarget = kataObj.suku[indeksSukuTarget];
-  if (sukuTarget && window.AudioAI) {
-    window.AudioAI.speak(`Tangkap suku kata ${sukuTarget}`);
+  if (window.AudioAI) {
+    window.AudioAI.speak(`Tangkap suku kata ${sukuTarget.toLowerCase()}`);
   }
 }
 
@@ -467,22 +528,25 @@ function ucapkanSuku(suku) {
   if (window.AudioAI) window.AudioAI.speak(suku.toLowerCase());
 }
 
-function bunyikanKataUtuh() {
-  const kataObj = daftarKataLevel[indeksKata];
-  if (!kataObj || !window.AudioAI) return;
-  const sukuTarget = kataObj.suku[indeksSukuTarget];
-  window.AudioAI.speak(`${kataObj.kata}. Cari ${sukuTarget}`);
+function bunyikanSukuTarget() {
+  const sukuTarget = daftarTargetLevel[indeksTarget];
+  if (!sukuTarget || !window.AudioAI) return;
+  window.AudioAI.speak(`Cari suku kata ${sukuTarget.toLowerCase()}`);
 }
 
 function buatObjekBaru(p) {
-  const kataObj = daftarKataLevel[indeksKata];
-  if (!kataObj) return;
-  const sukuBenar = kataObj.suku[indeksSukuTarget];
+  const sukuTarget = daftarTargetLevel[indeksTarget];
+  if (!sukuTarget) return;
+  const cfg = ambilKonfigurasiLevel(levelAktif);
+
+  // Pastikan target tidak terlalu lama absen di layar
+  const adaTargetDiLayar = p.objek.some(o => o.tipe === "bubble" && o.teks === sukuTarget && o.xRatio > 0.25);
+  const wajibSpawnTarget = !adaTargetDiLayar && p.spawnsTanpaTarget >= 2;
 
   const acak = Math.random();
 
-  // 1. Objek Pegas / Trampolin Lompat Tinggi + Bubble Tinggi di atasnya
-  if (acak < 0.24) {
+  // 1. Pegas lompat tinggi + bubble tinggi di atasnya
+  if (!wajibSpawnTarget && acak < cfg.peluangPegas) {
     p.objek.push({
       tipe: "pegas",
       xRatio: 1.08,
@@ -491,8 +555,7 @@ function buatObjekBaru(p) {
       pantulPhase: 0
     });
 
-    // Pasangkan objek tinggi yang hanya bisa dicapai dengan lompatan tinggi dari pegas
-    const taruhBintangTinggi = Math.random() < 0.3;
+    const taruhBintangTinggi = Math.random() < 0.28;
     if (taruhBintangTinggi) {
       p.objek.push({
         tipe: "bintang",
@@ -501,10 +564,11 @@ function buatObjekBaru(p) {
         radiusRatio: 0.065,
         faseAyun: Math.random() * Math.PI * 2
       });
+      p.spawnsTanpaTarget++;
     } else {
       p.objek.push({
         tipe: "bubble",
-        teks: sukuBenar,
+        teks: sukuTarget,
         adalahTarget: true,
         tinggiSpesial: true,
         xRatio: 1.24,
@@ -512,13 +576,14 @@ function buatObjekBaru(p) {
         radiusRatio: 0.082,
         faseAyun: Math.random() * Math.PI * 2
       });
+      p.spawnsTanpaTarget = 0;
     }
     p.jarakSejakSpawnRatio = -0.18;
     return;
   }
 
   // 2. Variasi Rintangan (batu, kayu, semak, genangan)
-  if (acak < 0.46) {
+  if (!wajibSpawnTarget && acak < cfg.peluangPegas + cfg.peluangRintangan) {
     const jenisRintangan = VARIASI_RINTANGAN[Math.floor(Math.random() * VARIASI_RINTANGAN.length)];
     p.objek.push({
       tipe: "rintangan",
@@ -527,11 +592,12 @@ function buatObjekBaru(p) {
       yRatio: 0,
       radiusRatio: 0.055
     });
+    p.spawnsTanpaTarget++;
     return;
   }
 
-  // 3. Bonus Bintang Emas melayang rendah/sedang
-  if (acak < 0.56) {
+  // 3. Bonus Bintang Emas
+  if (!wajibSpawnTarget && acak < cfg.peluangPegas + cfg.peluangRintangan + 0.10) {
     p.objek.push({
       tipe: "bintang",
       xRatio: 1.08,
@@ -539,17 +605,17 @@ function buatObjekBaru(p) {
       radiusRatio: 0.06,
       faseAyun: Math.random() * Math.PI * 2
     });
+    p.spawnsTanpaTarget++;
     return;
   }
 
-  // 4. Bubble Suku Kata (rendah atau sedang)
-  const adalahTarget = acak < 0.84;
-  let teks = sukuBenar;
-  if (!adalahTarget) {
-    const kandidat = PENGECP_SUKU.filter(x => x !== sukuBenar);
-    teks = kandidat[Math.floor(Math.random() * kandidat.length)];
-  }
-  const tinggiMelayang = Math.random() < 0.58 ? 0.24 : 0.06;
+  // 4. Bubble Suku Kata (Target vs Pengecoh B-C-D)
+  const adalahTarget = wajibSpawnTarget || (Math.random() < 0.55);
+  const teks = adalahTarget ? sukuTarget : pilihPengecohSuku(sukuTarget, cfg.modePengecoh);
+  if (adalahTarget) p.spawnsTanpaTarget = 0;
+  else p.spawnsTanpaTarget++;
+
+  const tinggiMelayang = Math.random() < 0.56 ? 0.24 : 0.06;
   p.objek.push({
     tipe: "bubble",
     teks,
@@ -583,7 +649,7 @@ function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
     p.majuOffsetRatio = Math.max(0, p.majuOffsetRatio - 0.18 * dt);
   }
 
-  // AI Bot otomatis melompati rintangan dan mengejar target (atau sengaja menginjak pegas)
+  // AI Bot otomatis melompati rintangan dan mengejar target
   if (p.isBot && p.lompatOffsetRatio === 0) {
     const depan = p.objek.find(o => o.xRatio > p.pelariXRatio + 0.03 && o.xRatio < p.pelariXRatio + 0.22);
     if (depan) {
@@ -647,9 +713,8 @@ function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
 }
 
 function tanganiBubbleTertangkap(p, bubble) {
-  const kataObj = daftarKataLevel[indeksKata];
-  if (!kataObj) return;
-  const sukuTarget = kataObj.suku[indeksSukuTarget];
+  const sukuTarget = daftarTargetLevel[indeksTarget];
+  if (!sukuTarget) return;
 
   if (bubble.teks === sukuTarget) {
     p.benar++;
@@ -661,19 +726,23 @@ function tanganiBubbleTertangkap(p, bubble) {
       window.MesinMultiplayer.kirimSkorOnline(KODE_RUANG, SLOT_ONLINE, p.skor, false);
     }
 
-    indeksSukuTarget++;
-    daftarPanel.forEach(panel => { panel.objek = []; });
-
-    if (indeksSukuTarget >= kataObj.suku.length) {
-      if (window.AudioAI) window.AudioAI.speak(`Hebat! ${kataObj.kata}`);
-      indeksKata++;
-      indeksSukuTarget = 0;
-
-      if (indeksKata >= daftarKataLevel.length) {
-        selesaikanLevel();
-        return;
-      }
+    indeksTarget++;
+    if (indeksTarget >= daftarTargetLevel.length) {
+      selesaikanLevel();
+      return;
     }
+
+    // Perbarui status kilau bubble yang masih ada di layar TANPA menghapus semua objek
+    const sukuTargetBaru = daftarTargetLevel[indeksTarget];
+    daftarPanel.forEach(panel => {
+      panel.spawnsTanpaTarget = 1;
+      panel.objek.forEach(obj => {
+        if (obj.tipe === "bubble") {
+          obj.adalahTarget = (obj.teks === sukuTargetBaru);
+        }
+      });
+    });
+
     perbaruiZonaEksplorasi();
   } else {
     p.salah++;
@@ -733,7 +802,7 @@ function gambarBubbleTema(ctx, x, y, r, teks, adalahTarget, tinggiSpesial) {
   ctx.globalAlpha = 1;
 
   ctx.fillStyle = gaya.teks;
-  ctx.font = `900 ${Math.round(r * 0.85)}px 'Nunito', sans-serif`;
+  ctx.font = `900 ${Math.round(r * 0.88)}px 'Nunito', sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(teks, 0, 2);
@@ -749,11 +818,9 @@ function gambarPegasLompatTinggi(ctx, ox, tanahY, H, pantulPhase) {
   ctx.save();
   ctx.globalAlpha = 1;
 
-  // Alas pegas di tanah
   ctx.fillStyle = "#334155";
   ctx.fillRect(ox - lebar * 0.5, tanahY - 6, lebar, 6);
 
-  // Per spiral kuning
   ctx.strokeStyle = "#FACC15";
   ctx.lineWidth = 3.5;
   ctx.beginPath();
@@ -763,7 +830,6 @@ function gambarPegasLompatTinggi(ctx, ox, tanahY, H, pantulPhase) {
   ctx.lineTo(ox + lebar * 0.24, tanahY - tinggiTotal);
   ctx.stroke();
 
-  // Bantalan atas merah-oranye cerah
   ctx.fillStyle = "#EF4444";
   ctx.strokeStyle = "#991B1B";
   ctx.lineWidth = 2.5;
@@ -776,7 +842,6 @@ function gambarPegasLompatTinggi(ctx, ox, tanahY, H, pantulPhase) {
   ctx.fill();
   ctx.stroke();
 
-  // Panah kecil penanda lompat tinggi di atas bantalan
   ctx.fillStyle = "#FFFFFF";
   ctx.font = "900 11px sans-serif";
   ctx.textAlign = "center";
@@ -792,7 +857,6 @@ function gambarRintanganVariasi(ctx, ox, tanahY, H, jenis) {
   ctx.globalAlpha = 1;
 
   if (jenis === "kayu") {
-    // Batang kayu gelondongan cokelat
     const w = r * 1.8;
     const h = r * 1.05;
     ctx.fillStyle = "#8D6E63";
@@ -807,14 +871,12 @@ function gambarRintanganVariasi(ctx, ox, tanahY, H, jenis) {
     ctx.fill();
     ctx.stroke();
 
-    // Lingkaran ujung kayu
     ctx.fillStyle = "#D7CCC8";
     ctx.beginPath();
     ctx.arc(ox + w * 0.32, tanahY - h * 0.5, h * 0.34, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   } else if (jenis === "semak") {
-    // Semak berduri hijau dengan titik merah
     ctx.fillStyle = "#15803D";
     ctx.strokeStyle = "#14532D";
     ctx.lineWidth = 2.5;
@@ -832,7 +894,6 @@ function gambarRintanganVariasi(ctx, ox, tanahY, H, jenis) {
       ctx.fill();
     });
   } else if (jenis === "genangan") {
-    // Genangan air biru di lintasan
     ctx.fillStyle = "#0284C7";
     ctx.strokeStyle = "#E0F2FE";
     ctx.lineWidth = 2;
@@ -841,7 +902,6 @@ function gambarRintanganVariasi(ctx, ox, tanahY, H, jenis) {
     ctx.fill();
     ctx.stroke();
   } else {
-    // Batu gunung abu-abu
     ctx.fillStyle = "#78909C";
     ctx.strokeStyle = "#37474F";
     ctx.lineWidth = 2.5;
@@ -927,7 +987,6 @@ function gambarLatarTema(ctx, W, H, tanahY) {
   }
   ctx.restore();
 
-  // Lintasan tanah sesuai tema
   ctx.fillStyle = palet.tanah;
   ctx.fillRect(0, tanahY, W, H - tanahY);
   ctx.fillStyle = "rgba(0,0,0,0.14)";
@@ -938,7 +997,6 @@ function gambarKarakterBerjalan(ctx, avatar, px, py, tanahY, ukuran, langkahPhas
   ctx.save();
   ctx.globalAlpha = berkedip ? 0.55 : 1;
 
-  // Bayangan pijakan di atas tanah agar posisi pelari terlihat jelas
   const rasioTinggi = Math.min(1, Math.max(0, (tanahY - py) / (tanahY * 0.7)));
   const lebarBayangan = ukuran * 0.42 * (1 - rasioTinggi * 0.5);
   ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
@@ -950,7 +1008,6 @@ function gambarKarakterBerjalan(ctx, avatar, px, py, tanahY, ukuran, langkahPhas
   const pantulBadan = diTanah ? Math.abs(Math.sin(langkahPhase)) * 4.5 : 0;
   const yBadan = py - pantulBadan;
 
-  // Lingkaran pendaran lembut di belakang karakter agar kontras di semua latar tema
   ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
   ctx.beginPath();
   ctx.arc(px, yBadan - ukuran * 0.46, ukuran * 0.52, 0, Math.PI * 2);
@@ -964,7 +1021,6 @@ function gambarKarakterBerjalan(ctx, avatar, px, py, tanahY, ukuran, langkahPhas
     ctx.rotate(Math.sin(langkahPhase) * 0.05);
   }
 
-  // Kunci fillStyle solid hitam & bayangan tegas agar emoji tidak transparan/pudar
   ctx.fillStyle = "#000000";
   ctx.shadowColor = "rgba(15, 23, 42, 0.42)";
   ctx.shadowBlur = 5;
@@ -983,10 +1039,8 @@ function gambarPanel(p) {
 
   const tanahY = H * 0.80;
 
-  // Latar langit & lintasan sesuai tema (tanpa tile stiker)
   gambarLatarTema(ctx, W, H, tanahY);
 
-  // Semua objek (pegas, rintangan variasi, bintang bonus, & bubble suku kata)
   p.objek.forEach(o => {
     const ox = o.xRatio * W;
     if (o.tipe === "pegas") {
@@ -1006,7 +1060,6 @@ function gambarPanel(p) {
     }
   });
 
-  // Karakter pelari solid & jelas tanpa kaki menghadap ke kanan
   const px = (p.pelariXRatio + p.majuOffsetRatio) * W;
   const py = tanahY - (p.lompatOffsetRatio * H);
   const ukuranAvatar = Math.max(36, Math.min(56, H * 0.23));
@@ -1031,7 +1084,7 @@ function loopUtama(timestamp) {
   lastFrameTime = timestamp;
 
   if (!permainanSelesai) {
-    const { rasioKecepatanPerDetik, rasioJarakSpawn } = ambilParameterKecepatanLevel(levelAktif);
+    const { rasioKecepatanPerDetik, rasioJarakSpawn } = ambilKonfigurasiLevel(levelAktif);
     daftarPanel.forEach(p => {
       updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn);
       gambarPanel(p);
@@ -1133,9 +1186,8 @@ function mulaiPermainan() {
       document.getElementById("btn-suara").textContent = window.AudioAI.isMuted() ? "🔇" : "🔊";
     }
 
-    daftarKataLevel = susunSoalLevel(levelAktif);
-    indeksKata = 0;
-    indeksSukuTarget = 0;
+    daftarTargetLevel = susunTargetLevel(levelAktif);
+    indeksTarget = 0;
     permainanSelesai = false;
 
     buatPanelPemain();
