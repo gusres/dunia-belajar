@@ -10,8 +10,8 @@
   <script src="core/kurikulum-soal.js"></script>
   <script src="core/ui-shell.js"></script>
   <script src="core/audio-ai.js?v=111"></script>
-  <script type="module" src="core/profil-cloud.js"></script>
-  <script type="module" src="core/multiplayer.js"></script>
+  <script type="module" src="core/profil-cloud.js?v=112"></script>
+  <script type="module" src="core/multiplayer.js?v=112"></script>
   <style>
     body { padding: 10px 14px; }
     .wadah-utama { max-width: 920px; margin: 0 auto; padding-bottom: 24px; }
@@ -393,6 +393,28 @@ async function prosesUbahUsername() {
   btn.textContent = "⏳ Menyimpan...";
 
   try {
+    if (!window.SistemProfil || typeof window.SistemProfil.ubahUsername !== "function") {
+      // Cadangan otomatis jika core/profil-cloud.js masih ter-cache versi lama
+      const kodeLama = localStorage.getItem("db_kode_profil_aktif_v1");
+      const semua = JSON.parse(localStorage.getItem("db_semua_profil_v1") || "{}");
+      if (!kodeLama || !semua[kodeLama]) {
+        return alert("Profil aktif tidak ditemukan. Silakan muat ulang halaman.");
+      }
+      if (kodeLama !== usernameBaru && semua[usernameBaru]) {
+        return alert(`Username "${usernameBaru}" sudah dipakai di perangkat ini.`);
+      }
+      const profilBaru = { ...semua[kodeLama], kodePemain: usernameBaru, diperbaruiPada: new Date().toISOString() };
+      semua[usernameBaru] = profilBaru;
+      if (kodeLama !== usernameBaru) delete semua[kodeLama];
+      localStorage.setItem("db_semua_profil_v1", JSON.stringify(semua));
+      localStorage.setItem("db_kode_profil_aktif_v1", usernameBaru);
+      if (window.SistemProfil?.simpanKeCloud) await window.SistemProfil.simpanKeCloud(profilBaru);
+
+      tutupModal("modal-username");
+      inisialisasiBeranda();
+      return alert(`✅ Username berhasil diperbarui menjadi: ${usernameBaru}`);
+    }
+
     const res = await window.SistemProfil.ubahUsername(usernameBaru);
     if (!res.sukses) {
       alert(res.pesan);
@@ -401,6 +423,8 @@ async function prosesUbahUsername() {
     tutupModal("modal-username");
     inisialisasiBeranda();
     alert(`✅ Username berhasil diperbarui menjadi: ${res.kode}`);
+  } catch (err) {
+    alert("Gagal menyimpan username: " + (err?.message || err));
   } finally {
     btn.disabled = false;
     btn.textContent = "💾 Simpan Username Baru";
