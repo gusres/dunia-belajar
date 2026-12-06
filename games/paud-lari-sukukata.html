@@ -91,12 +91,20 @@
     }
     .hud-pemain {
       position: absolute; top: 6px; left: 8px; right: 8px; z-index: 5;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
       pointer-events: none;
+    }
+    .hud-kanan-pemain {
+      display: flex; align-items: center; gap: 5px;
     }
     .tag-pemain {
       background: rgba(15, 23, 42, 0.8); color: #FFF; padding: 3px 9px;
       border-radius: 99px; font-size: 0.78rem; font-weight: 900;
+    }
+    .nyawa-pemain {
+      background: rgba(255, 255, 255, 0.92); color: #DC2626; padding: 2px 8px;
+      border-radius: 99px; font-size: 0.82rem; font-weight: 900; letter-spacing: 1px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.12);
     }
     .skor-pemain {
       background: #FFD54F; color: #3E2723; padding: 3px 9px;
@@ -156,6 +164,7 @@
     <div id="daftar-hasil-pemain" style="background:var(--bg-arena); border-radius:12px; padding:10px; margin-bottom:14px; text-align:left;"></div>
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
       <button class="btn-mini" style="background:#64748B; padding:12px; font-size:0.95rem;" onclick="keluarKeBeranda()">🏠 Beranda</button>
+      <button class="btn-mini" style="background:#EA580C; padding:12px; font-size:0.95rem; display:none;" id="btn-ulangi-level" onclick="ulangiLevelIni()">🔄 Ulangi Level</button>
       <button class="btn-mini" style="background:#16A34A; padding:12px; font-size:0.95rem;" id="btn-lanjut-level" onclick="lanjutLevelBerikutnya()">➡️ Level Berikutnya</button>
     </div>
   </div>
@@ -180,7 +189,6 @@ const DAFTAR_USER_SPLIT = (PARAMS.get("users") || "")
   .split(",")
   .map(u => u.trim().toUpperCase());
 
-// Ikon simetris menghadap depan; selain daftar ini dibalik horizontal agar menghadap KANAN
 const IKON_HADAP_DEPAN = new Set([
   "🤖", "👾", "👽", "👻", "🤡", "🤠", "🥷", "🧙", "🧚", "🧜",
   "🦸", "🦹", "🧑‍🚀", "🧑‍🔬", "🧑‍🎨", "🧑‍🚒", "🤴", "👸", "👑",
@@ -188,7 +196,6 @@ const IKON_HADAP_DEPAN = new Set([
   "🐯", "🦁", "🐵", "🐶", "🐱", "🐭", "🐹", "🐰", "🦊"
 ]);
 
-// MATERI BAKU: 1 suku kata (2 huruf) dari konsonan B, C, D + vokal A, I, U, E, O
 const SUKU_B = ["BA", "BI", "BU", "BE", "BO"];
 const SUKU_C = ["CA", "CI", "CU", "CE", "CO"];
 const SUKU_D = ["DA", "DI", "DU", "DE", "DO"];
@@ -219,6 +226,7 @@ const LATAR_KANVAS_TEMA = {
 };
 
 const DURASI_JEDA_MATI = 1.6;
+const MAKS_NYAWA = 3;
 
 let temaAktif = "ceria";
 let daftarTargetLevel = [];
@@ -373,6 +381,17 @@ function terapkanTemaProfil() {
   document.body.style.backgroundImage = "";
 }
 
+function formatTeksNyawa(nyawa, maks = MAKS_NYAWA) {
+  const penuh = Math.max(0, Math.min(maks, nyawa));
+  const kosong = Math.max(0, maks - penuh);
+  return "❤️".repeat(penuh) + "🖤".repeat(kosong);
+}
+
+function perbaruiHudNyawa(p) {
+  const el = document.getElementById(`nyawa-p-${p.index}`);
+  if (el) el.textContent = formatTeksNyawa(p.nyawa, p.maksNyawa);
+}
+
 function buatPanelPemain() {
   const wadah = document.getElementById("wadah-arena");
   wadah.className = "wadah-arena p" + jumlahPemainLokal;
@@ -406,7 +425,10 @@ function buatPanelPemain() {
     panelEl.innerHTML = `
       <div class="hud-pemain">
         <span class="tag-pemain">${avatar} ${nama}</span>
-        <span class="skor-pemain" id="skor-p-${i}">⭐ 0</span>
+        <div class="hud-kanan-pemain">
+          <span class="nyawa-pemain" id="nyawa-p-${i}">${formatTeksNyawa(MAKS_NYAWA)}</span>
+          <span class="skor-pemain" id="skor-p-${i}">⭐ 0</span>
+        </div>
       </div>
       <canvas id="canvas-p-${i}"></canvas>
       <div class="petunjuk-tap">${isBot ? "🤖 Otomatis" : "👆 Ketuk / Spasi = Lompat"}</div>
@@ -443,6 +465,9 @@ function buatPanelPemain() {
       teksMelayang: [],
       jarakSejakSpawnRatio: 0.45,
       spawnsTanpaTarget: 0,
+      maksNyawa: MAKS_NYAWA,
+      nyawa: MAKS_NYAWA,
+      habisNyawa: false,
       skor: 0,
       benar: 0,
       salah: 0,
@@ -471,7 +496,6 @@ function sesuaikanUkuranSemuaCanvas() {
 
 window.addEventListener("resize", sesuaikanUkuranSemuaCanvas);
 
-// Koordinat & radius visual aktual di layar (dipakai bersama oleh rendering dan deteksi sentuhan)
 function hitungGeometriPelari(p) {
   const tanahY = p.H * 0.80;
   const px = (p.pelariXRatio + p.majuOffsetRatio) * p.W;
@@ -510,7 +534,6 @@ function hitungGeometriObjek(p, o, tanahY) {
     const r = Math.max(16, Math.min(26, p.H * 0.10));
     return { ox, oy, r, radius: r * 0.80 };
   }
-  // Bubble suku kata
   const ayunPx = Math.sin(o.faseAyun) * 4;
   const oy = tanahY - (o.yRatio * p.H) - Math.max(22, p.H * 0.12) + ayunPx;
   const r = Math.max(22, Math.min(36, p.H * 0.14));
@@ -541,14 +564,14 @@ function tambahTeksMelayang(p, x, y, teks, warna = "#16A34A") {
     teks,
     warna,
     umur: 0,
-    durasi: 0.75
+    durasi: 0.85
   });
 }
 
 function lompatPemain(idx) {
   if (permainanSelesai) return;
   const p = daftarPanel[idx];
-  if (!p || p.matiTimer > 0) return;
+  if (!p || p.matiTimer > 0 || p.habisNyawa) return;
 
   if (p.lompatOffsetRatio <= 0.02) {
     p.lompatVyRatio = 1.35;
@@ -574,11 +597,15 @@ function picuMatiNabrak(p, geoPelari, geoRintangan) {
   p.lompatVyRatio = 0.58;
   p.lompatVxRatio = -0.10;
   p.salah++;
+  p.nyawa = Math.max(0, p.nyawa - 1);
   p.skor = Math.max(0, p.skor - 5);
+
+  perbaruiHudNyawa(p);
   document.getElementById(`skor-p-${p.index}`).textContent = `⭐ ${p.skor}`;
 
+  const pesanNabrak = p.nyawa > 0 ? "💔 -1 Nyawa!" : "💔 Nyawa Habis!";
   tambahPartikel(p, geoRintangan.ox, geoRintangan.oy, ["#EF4444", "#F97316", "#FACC15", "#94A3B8"], 18, 170);
-  tambahTeksMelayang(p, geoPelari.px, geoPelari.centerY - 26, "💥 ADUH!", "#DC2626");
+  tambahTeksMelayang(p, geoPelari.px, geoPelari.centerY - 26, pesanNabrak, "#DC2626");
   if (window.AudioAI) window.AudioAI.sfx("salah");
 }
 
@@ -637,7 +664,6 @@ function buatObjekBaru(p) {
 
   const acak = Math.random();
 
-  // 1. Pegas lompat tinggi + bubble/bintang tinggi di puncak parabola pantulan
   if (!wajibSpawnTarget && acak < cfg.peluangPegas) {
     p.objek.push({
       tipe: "pegas",
@@ -672,7 +698,6 @@ function buatObjekBaru(p) {
     return;
   }
 
-  // 2. Variasi Rintangan (batu, kayu, semak, genangan)
   if (!wajibSpawnTarget && acak < cfg.peluangPegas + cfg.peluangRintangan) {
     const jenisRintangan = VARIASI_RINTANGAN[Math.floor(Math.random() * VARIASI_RINTANGAN.length)];
     p.objek.push({
@@ -685,7 +710,6 @@ function buatObjekBaru(p) {
     return;
   }
 
-  // 3. Bonus Bintang Emas
   if (!wajibSpawnTarget && acak < cfg.peluangPegas + cfg.peluangRintangan + 0.10) {
     p.objek.push({
       tipe: "bintang",
@@ -697,7 +721,6 @@ function buatObjekBaru(p) {
     return;
   }
 
-  // 4. Bubble Suku Kata (Target vs Pengecoh B-C-D)
   const adalahTarget = wajibSpawnTarget || (Math.random() < 0.55);
   const teks = adalahTarget ? sukuTarget : pilihPengecohSuku(sukuTarget, cfg.modePengecoh);
   if (adalahTarget) p.spawnsTanpaTarget = 0;
@@ -732,17 +755,24 @@ function updateEfekVisual(p, dt) {
   }
 }
 
+function periksaSemuaPemainHabisNyawa() {
+  const pemainManusia = daftarPanel.filter(panel => !panel.isBot);
+  if (pemainManusia.length > 0 && pemainManusia.every(panel => panel.habisNyawa)) {
+    tampilkanGameOver();
+  }
+}
+
 function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
   updateEfekVisual(p, dt);
+
+  if (p.habisNyawa) return;
 
   if (p.kenaBatuCooldown > 0) p.kenaBatuCooldown = Math.max(0, p.kenaBatuCooldown - dt);
   if (p.lompatTinggiCooldown > 0) p.lompatTinggiCooldown = Math.max(0, p.lompatTinggiCooldown - dt);
 
-  // JEDA SAAT MATI / MENABRAK RINTANGAN
   if (p.matiTimer > 0) {
     p.matiTimer = Math.max(0, p.matiTimer - dt);
 
-    // Gerakan jatuh terguling ke lintasan
     if (p.lompatOffsetRatio > 0 || p.lompatVyRatio > 0) {
       p.lompatOffsetRatio += p.lompatVyRatio * dt;
       p.lompatVyRatio -= 2.5 * dt;
@@ -754,8 +784,12 @@ function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
     p.majuOffsetRatio = Math.max(0, p.majuOffsetRatio - 0.25 * dt);
     p.rotasiMati = Math.min(Math.PI * 0.52, p.rotasiMati + dt * 5.2);
 
-    // Selesai jeda: bangkit lagi dan bersihkan rintangan di dekat pelari
     if (p.matiTimer === 0) {
+      if (p.nyawa <= 0) {
+        p.habisNyawa = true;
+        periksaSemuaPemainHabisNyawa();
+        return;
+      }
       p.rotasiMati = 0;
       p.kenaBatuCooldown = 1.2;
       p.objek = p.objek.filter(o => !(o.tipe === "rintangan" && o.xRatio < 0.45));
@@ -781,7 +815,6 @@ function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
     p.majuOffsetRatio = Math.max(0, p.majuOffsetRatio - 0.18 * dt);
   }
 
-  // AI Bot otomatis melompati rintangan, melompat ke per, dan mengejar bubble target
   if (p.isBot && p.lompatOffsetRatio === 0) {
     const depan = p.objek.find(o => o.xRatio > p.pelariXRatio + 0.02 && o.xRatio < p.pelariXRatio + 0.21);
     if (depan) {
@@ -814,7 +847,6 @@ function updatePemain(p, dt, rasioKecepatanPerDetik, rasioJarakSpawn) {
     const batasSentuh = geoPelari.radius + geoObj.radius;
 
     if (o.tipe === "pegas") {
-      // Karakter menyentuh atau mendarat tepat di atas bantalan per
       const sentuhHorizontal = Math.abs(geoObj.ox - geoPelari.px) <= (geoObj.lebar * 0.52 + geoPelari.radius * 0.45);
       const diAtasPer = geoPelari.pyBottom >= (geoPelari.tanahY - geoObj.tinggi - 12);
       if (sentuhHorizontal && diAtasPer && p.lompatTinggiCooldown === 0) {
@@ -878,7 +910,6 @@ function tanganiBubbleTertangkap(p, bubble, geoObj) {
       return;
     }
 
-    // Perbarui status kilau bubble yang masih ada di layar TANPA menghapus semua objek
     const sukuTargetBaru = daftarTargetLevel[indeksTarget];
     daftarPanel.forEach(panel => {
       panel.spawnsTanpaTarget = 1;
@@ -1143,14 +1174,13 @@ function gambarLatarTema(ctx, W, H, tanahY) {
 
 function gambarKarakterBerjalan(ctx, p, geoPelari) {
   const { tanahY, px, pyBottom, ukuranAvatar } = geoPelari;
-  const sedangMati = p.matiTimer > 0;
+  const sedangMati = p.matiTimer > 0 || p.habisNyawa;
   const sedangMelompat = p.lompatOffsetRatio > 0.01;
   const sedangBerkedip = !sedangMati && p.kenaBatuCooldown > 0 && Math.floor(p.kenaBatuCooldown * 14) % 2 === 0;
 
   ctx.save();
   ctx.globalAlpha = sedangBerkedip ? 0.55 : 1;
 
-  // Bayangan pijakan di atas tanah
   const rasioTinggi = Math.min(1, Math.max(0, (tanahY - pyBottom) / (tanahY * 0.7)));
   const lebarBayangan = ukuranAvatar * (sedangMati ? 0.55 : 0.42) * (1 - rasioTinggi * 0.5);
   ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
@@ -1162,7 +1192,6 @@ function gambarKarakterBerjalan(ctx, p, geoPelari) {
   const pantulBadan = diTanah ? Math.abs(Math.sin(p.langkahPhase)) * 4.5 : 0;
   const yBadan = pyBottom - pantulBadan;
 
-  // Lingkaran pendaran lembut di belakang karakter
   ctx.fillStyle = sedangMati ? "rgba(254, 202, 202, 0.65)" : "rgba(255, 255, 255, 0.42)";
   ctx.beginPath();
   ctx.arc(px, yBadan - ukuranAvatar * 0.46, ukuranAvatar * 0.52, 0, Math.PI * 2);
@@ -1170,7 +1199,6 @@ function gambarKarakterBerjalan(ctx, p, geoPelari) {
 
   ctx.save();
   if (sedangMati) {
-    // Terguling di lintasan saat menabrak rintangan
     ctx.translate(px, yBadan - ukuranAvatar * 0.35);
     ctx.rotate(-p.rotasiMati);
     if (!IKON_HADAP_DEPAN.has(p.avatar)) {
@@ -1197,7 +1225,6 @@ function gambarKarakterBerjalan(ctx, p, geoPelari) {
   ctx.fillText(p.avatar, 0, 0);
   ctx.restore();
 
-  // Efek bintang pusing berputar di atas kepala saat jeda mati
   if (sedangMati) {
     const t = performance.now() * 0.008;
     ctx.font = "16px serif";
@@ -1217,7 +1244,6 @@ function gambarKarakterBerjalan(ctx, p, geoPelari) {
 function gambarEfekPartikelDanOverlay(p) {
   const { ctx, W, H } = p;
 
-  // Partikel percikan
   p.partikel.forEach(pt => {
     const alpha = Math.max(0, 1 - pt.umur / pt.durasi);
     ctx.save();
@@ -1229,7 +1255,6 @@ function gambarEfekPartikelDanOverlay(p) {
     ctx.restore();
   });
 
-  // Teks skor / status melayang
   p.teksMelayang.forEach(tm => {
     const alpha = Math.max(0, 1 - tm.umur / tm.durasi);
     ctx.save();
@@ -1244,19 +1269,18 @@ function gambarEfekPartikelDanOverlay(p) {
     ctx.restore();
   });
 
-  // Indikator jeda saat menabrak rintangan
-  if (p.matiTimer > 0) {
+  if (p.matiTimer > 0 || p.habisNyawa) {
     const sisaRasio = Math.max(0, p.matiTimer / DURASI_JEDA_MATI);
     ctx.save();
-    ctx.fillStyle = "rgba(220, 38, 38, 0.14)";
+    ctx.fillStyle = "rgba(220, 38, 38, 0.16)";
     ctx.fillRect(0, 0, W, H);
 
-    const boxW = Math.min(250, W * 0.78);
-    const boxH = 44;
+    const boxW = Math.min(270, W * 0.82);
+    const boxH = 46;
     const bx = (W - boxW) * 0.5;
     const by = H * 0.24;
 
-    ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+    ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
     ctx.beginPath();
     if (typeof ctx.roundRect === "function") {
       ctx.roundRect(bx, by, boxW, boxH, 12);
@@ -1269,14 +1293,16 @@ function gambarEfekPartikelDanOverlay(p) {
     ctx.font = "900 13px 'Nunito', sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(`💥 Nabrak! Lanjut dalam ${p.matiTimer.toFixed(1)} dtk...`, W * 0.5, by + 17);
+    const teksBanner = (p.nyawa <= 0 || p.habisNyawa)
+      ? "💔 Yah, Semua Nyawa Habis!"
+      : `💔 Sisa ${p.nyawa} Nyawa — Lanjut ${p.matiTimer.toFixed(1)} dtk...`;
+    ctx.fillText(teksBanner, W * 0.5, by + 17);
 
-    // Bilah progres jeda
     const barPad = 14;
     ctx.fillStyle = "rgba(255,255,255,0.22)";
-    ctx.fillRect(bx + barPad, by + 31, boxW - barPad * 2, 5);
-    ctx.fillStyle = "#FACC15";
-    ctx.fillRect(bx + barPad, by + 31, (boxW - barPad * 2) * (1 - sisaRasio), 5);
+    ctx.fillRect(bx + barPad, by + 32, boxW - barPad * 2, 5);
+    ctx.fillStyle = p.nyawa <= 0 ? "#EF4444" : "#FACC15";
+    ctx.fillRect(bx + barPad, by + 32, (boxW - barPad * 2) * (1 - sisaRasio), 5);
     ctx.restore();
   }
 }
@@ -1324,6 +1350,31 @@ function loopUtama(timestamp) {
   animFrameId = requestAnimationFrame(loopUtama);
 }
 
+function tampilkanGameOver() {
+  if (permainanSelesai) return;
+  permainanSelesai = true;
+
+  if (window.AudioAI) {
+    window.AudioAI.sfx("salah");
+    window.AudioAI.speak("Yah, nyawa habis. Ayo coba lagi!");
+  }
+
+  const hasilHtml = daftarPanel.map(p => `
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px dashed #CBD5E1; font-weight:900; font-size:0.9rem;">
+      <span>${p.avatar} ${p.nama}</span>
+      <span>${formatTeksNyawa(p.nyawa)} · ⭐ ${p.skor}</span>
+    </div>
+  `).join("");
+
+  document.getElementById("selesai-ikon").textContent = "💔";
+  document.getElementById("selesai-judul").textContent = "Yah, Nyawa Habis!";
+  document.getElementById("selesai-desk").textContent = `Jangan menyerah! Ayo ulangi Level ${levelAktif} dan kumpulkan semua suku katanya!`;
+  document.getElementById("daftar-hasil-pemain").innerHTML = hasilHtml;
+  document.getElementById("btn-lanjut-level").style.display = "none";
+  document.getElementById("btn-ulangi-level").style.display = "block";
+  document.getElementById("modal-selesai").style.display = "flex";
+}
+
 async function selesaikanLevel() {
   if (permainanSelesai) return;
   permainanSelesai = true;
@@ -1335,10 +1386,11 @@ async function selesaikanLevel() {
   const hasilHtml = [];
 
   for (const p of daftarPanel) {
-    const bintangDidapat = Math.max(2, Math.round(p.skor / 10));
+    const bonusNyawa = Math.max(0, p.nyawa);
+    const bintangDidapat = Math.max(2, Math.round(p.skor / 10) + bonusNyawa);
     hasilHtml.push(`
-      <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #CBD5E1; font-weight:900; font-size:0.9rem;">
-        <span>${p.avatar} ${p.nama}</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px dashed #CBD5E1; font-weight:900; font-size:0.9rem;">
+        <span>${p.avatar} ${p.nama} (${formatTeksNyawa(p.nyawa)})</span>
         <span>⭐ +${bintangDidapat} Bintang</span>
       </div>
     `);
@@ -1368,13 +1420,20 @@ async function selesaikanLevel() {
     await window.MesinMultiplayer.kirimSkorOnline(KODE_RUANG, SLOT_ONLINE, pSaya?.skor || 0, true);
   }
 
+  document.getElementById("selesai-ikon").textContent = "🎉";
   document.getElementById("selesai-judul").textContent = `🎉 Level ${levelAktif} Tuntas!`;
   document.getElementById("selesai-desk").textContent = levelAktif < 100
     ? `Lanjut ke Level ${levelBerikutnya} dari 100!`
     : "Luar biasa! Kamu menamatkan semua 100 level!";
   document.getElementById("daftar-hasil-pemain").innerHTML = hasilHtml.join("");
+  document.getElementById("btn-ulangi-level").style.display = "none";
   document.getElementById("btn-lanjut-level").style.display = levelAktif < 100 ? "block" : "none";
   document.getElementById("modal-selesai").style.display = "flex";
+}
+
+function ulangiLevelIni() {
+  PARAMS.set("level", String(levelAktif));
+  window.location.href = `${window.location.pathname}?${PARAMS.toString()}`;
 }
 
 function lanjutLevelBerikutnya() {
