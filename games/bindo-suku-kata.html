@@ -3,176 +3,197 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pabrik Suku Kata</title>
+  <title>Pabrik Suku Kata - Dunia Belajar</title>
   <link rel="stylesheet" href="../core/tema.css">
   <script src="../core/katalog-game.js"></script>
   <script src="../core/kurikulum-soal.js"></script>
   <script src="../core/ui-shell.js"></script>
-  <script src="../core/audio-ai.js"></script>
+  <script src="../core/audio-ai.js?v=111"></script>
   <script type="module" src="../core/profil-cloud.js"></script>
   <script type="module" src="../core/multiplayer.js"></script>
   <style>
-    .bar-atas { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .meja-rakit { background: var(--bg-arena); border-radius: 12px; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px; text-align: center; }
-    .baris-rakit { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
-    .ikon-produk { font-size: 2.3rem; line-height: 1; }
-    .slot-balok { background: var(--bg-kartu); border: 2px solid var(--teks-utama); border-radius: 10px; padding: 5px 12px; font-size: 1.25rem; font-weight: 900; text-transform: uppercase; }
-    .slot-kosong { border: 2px dashed var(--aksen-utama); color: var(--aksen-utama); background: rgba(255,255,255,0.8); }
-    .grid-suku { flex-shrink: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .btn-suku { font-size: 1.15rem; min-height: 44px; padding: 4px; width: 100%; text-transform: uppercase; touch-action: manipulation; }
-    .pemain-2 .ikon-produk { font-size: 1.7rem; }
-    .pemain-2 .slot-balok { font-size: 1rem; padding: 3px 9px; }
-    .pemain-2 .btn-suku { font-size: 0.98rem; min-height: 32px; height: 34px; padding: 2px; border-radius: 9px; box-shadow: 0 2px 0 #D84315; }
-    .pemain-3 .ikon-produk, .pemain-4 .ikon-produk { font-size: 1.4rem; }
-    .pemain-3 .slot-balok, .pemain-4 .slot-balok { font-size: 0.9rem; padding: 2px 7px; }
-    .pemain-3 .btn-suku, .pemain-4 .btn-suku { font-size: 0.9rem; min-height: 30px; height: 32px; padding: 1px; border-radius: 8px; box-shadow: 0 2px 0 #D84315; }
-    .info-status-zona { flex-shrink: 0; text-align: center; font-size: 0.78rem; font-weight: 800; color: var(--aksen-utama); line-height: 1.2; }
+    * { box-sizing: border-box; user-select: none; }
+    body { margin: 0; padding: 10px; min-height: 100dvh; display: flex; flex-direction: column; }
+    .arena { flex: 1; max-width: 840px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pill { background: var(--bg-kartu); border: var(--border-kartu); padding: 6px 12px; border-radius: 99px; font-weight: 900; font-size: 0.9rem; }
+    .panggung { background: var(--bg-kartu); border: var(--border-kartu); border-radius: 22px; padding: 16px; text-align: center; }
+    .slot-rakit { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 62px; padding: 10px; background: var(--bg-arena); border-radius: 16px; margin: 12px 0; border: 2px dashed #94A3B8; }
+    .balok-terpilih { background: var(--aksen-utama); color: #FFF; padding: 10px 16px; border-radius: 12px; font-weight: 900; font-size: 1.2rem; }
+    .wadah-balok { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .btn-suku { padding: 14px 20px; border-radius: 16px; border: var(--border-kartu); background: var(--bg-kartu); color: var(--teks-utama); font-size: 1.25rem; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,0.12); }
+    .btn-suku:disabled { opacity: 0.35; cursor: default; }
+    .layar-selesai { display: none; text-align: center; padding: 20px; background: var(--bg-kartu); border: var(--border-kartu); border-radius: 22px; margin: auto; max-width: 460px; width: 100%; }
   </style>
 </head>
-<body class="layar-game-penuh">
-  <div class="bar-atas">
-    <button class="tombol-anak" style="background:#64748B; padding:4px 12px; min-height:36px; font-size:0.86rem;" onclick="window.location.href='../'">🏠 Beranda</button>
-    <div id="judul-mode-atas" style="font-weight:900; font-size:0.9rem;">🏭 Pabrik Suku Kata</div>
-    <div id="info-kanan-atas" style="font-weight:900; font-size:0.86rem;">TK • Mudah</div>
+<body>
+<div class="arena" id="layar-main">
+  <div class="topbar">
+    <button class="tombol-anak" style="background:#64748B; padding:6px 12px; min-height:40px; font-size:0.88rem;" onclick="kembaliBeranda()">⬅️ Menu</button>
+    <div class="pill">🧩 Kata <span id="no-soal">1</span>/10</div>
+    <div class="pill" id="info-skor">⭐ 0</div>
+    <button class="tombol-anak" style="background:var(--aksen-kedua); padding:6px 12px; min-height:40px;" onclick="putarSuaraKata()">🔊 Dengar</button>
   </div>
-  <div id="wadah-arena"></div>
-  <div id="layar-menang" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.88); z-index:9500; align-items:center; justify-content:center; padding:16px;">
-    <div class="kartu-tema" style="max-width:440px; width:100%; text-align:center;">
-      <div id="bintang-akhir" style="font-size:2.6rem;">⭐⭐⭐</div>
-      <h2 style="margin:6px 0;">Semua Kata Terakit!</h2>
-      <div id="ringkasan-hasil" style="font-size:0.96rem; margin:8px 0;"></div>
-      <div style="display:flex; gap:10px; justify-content:center; margin-top:10px;">
-        <button class="tombol-anak" style="background:#64748B;" onclick="window.location.href='../'">🏠 Beranda</button>
-        <button class="tombol-anak" onclick="location.reload()">🔄 Main Lagi</button>
-      </div>
+
+  <div class="panggung">
+    <div style="font-size:3.8rem;" id="ikon-kata">👕</div>
+    <div style="font-weight:800; color:var(--teks-sekunder);">Susun balok suku kata menjadi kata yang utuh!</div>
+    <div class="slot-rakit" id="slot-rakit"></div>
+    <div style="display:flex; gap:8px; justify-content:center;">
+      <button class="tombol-anak" style="background:#64748B; padding:8px 14px; min-height:40px; font-size:0.9rem;" onclick="resetSusunan()">↩️ Ulang Susun</button>
+      <button class="tombol-anak" style="background:var(--aksen-kedua); padding:8px 14px; min-height:40px; font-size:0.9rem;" onclick="putarSuaraKata()">🔊 Ucapkan Kata</button>
     </div>
   </div>
+
+  <div class="wadah-balok" id="wadah-balok"></div>
+</div>
+
+<div class="layar-selesai" id="layar-selesai">
+  <div style="font-size:4rem;">🏭</div>
+  <h2>Hebat! Pabrik Suku Kata Selesai!</h2>
+  <p id="ringkasan-akhir" style="font-weight:800; font-size:1.05rem;"></p>
+  <div style="display:flex; gap:10px; justify-content:center; margin-top:14px;">
+    <button class="tombol-anak" onclick="location.reload()">🔄 Main Lagi</button>
+    <button class="tombol-anak" style="background:#64748B;" onclick="kembaliBeranda()">🏠 Beranda</button>
+  </div>
+</div>
+
 <script>
-let paramK = { jenjang: "TK", level: "mudah", ringkasBadge: "TK • Mudah", targetSoal: 5 };
-let infoMode = { mode: "solo", jumlahPemain: 1, tipeTim: "vs", ruang: "" };
-const statePemain = {};
+const GAME_ID = "bindo-suku-kata";
+const Q = new URLSearchParams(location.search);
+const JENJANG = Q.get("jenjang") || "TK";
 
-function inisialisasiGame() {
-  paramK = window.KurikulumSoal.ambilParameter();
-  infoMode = window.MesinMultiplayer ? window.MesinMultiplayer.ambilInfoMode() : infoMode;
-  const profil = window.SistemProfil ? window.SistemProfil.ambilProfilAktif() : null;
-  const namaP1 = profil ? profil.nama : "Pemain 1";
+const BANK_KATA = {
+  awal: [
+    { audioId: "kata_baju", ikon: "👕", suku: ["BA", "JU"], pengecoh: ["JA", "BU"] },
+    { audioId: "kata_buku", ikon: "📘", suku: ["BU", "KU"], pengecoh: ["KU", "BA"] },
+    { audioId: "kata_bola", ikon: "⚽", suku: ["BO", "LA"], pengecoh: ["LO", "BA"] },
+    { audioId: "kata_mata", ikon: "👁️", suku: ["MA", "TA"], pengecoh: ["TA", "MA"] },
+    { audioId: "kata_roti", ikon: "🍞", suku: ["RO", "TI"], pengecoh: ["TO", "RI"] },
+    { audioId: "kata_topi", ikon: "🧢", suku: ["TO", "PI"], pengecoh: ["PO", "TI"] },
+    { audioId: "kata_sapi", ikon: "🐄", suku: ["SA", "PI"], pengecoh: ["PA", "SI"] },
+    { audioId: "kata_kuda", ikon: "🐎", suku: ["KU", "DA"], pengecoh: ["KA", "DU"] }
+  ],
+  sd12: [
+    { audioId: "kata_sepeda", ikon: "🚲", suku: ["SE", "PE", "DA"], pengecoh: ["PA", "DE"] },
+    { audioId: "kata_kelinci", ikon: "🐇", suku: ["KE", "LIN", "CI"], pengecoh: ["LI", "CIN"] },
+    { audioId: "kata_pelangi", ikon: "🌈", suku: ["PE", "LA", "NGI"], pengecoh: ["NA", "GI"] },
+    { audioId: "kata_pisang", ikon: "🍌", suku: ["PI", "SANG"], pengecoh: ["SA", "NGI"] },
+    { audioId: "kata_balon", ikon: "🎈", suku: ["BA", "LON"], pengecoh: ["LO", "BAN"] },
+    { audioId: "kata_belalang", ikon: "🦗", suku: ["BE", "LA", "LANG"], pengecoh: ["LE", "NGANG"] }
+  ],
+  sd36: [
+    { audioId: "kata_fotosintesis", ikon: "🌿", suku: ["FO", "TO", "SIN", "TE", "SIS"], pengecoh: ["SI", "TES"] },
+    { audioId: "kata_ekosistem", ikon: "🌍", suku: ["E", "KO", "SIS", "TEM"], pengecoh: ["SI", "TAM"] },
+    { audioId: "kata_transportasi", ikon: "🚆", suku: ["TRANS", "POR", "TA", "SI"], pengecoh: ["PAR", "TI"] },
+    { audioId: "kata_perpustakaan", ikon: "📚", suku: ["PER", "PUS", "TA", "KA", "AN"], pengecoh: ["PAS", "KAN"] },
+    { audioId: "kata_kebersihan", ikon: "🧹", suku: ["KE", "BER", "SIH", "AN"], pengecoh: ["BAR", "SI"] },
+    { audioId: "kata_lingkungan", ikon: "🏞️", suku: ["LING", "KU", "NGAN"], pengecoh: ["LANG", "KUN"] }
+  ]
+};
 
-  document.getElementById("info-kanan-atas").textContent = paramK.ringkasBadge;
-  if (infoMode.mode === "split") {
-    document.getElementById("judul-mode-atas").textContent = `👥 ${infoMode.jumlahPemain} Pemain (${infoMode.tipeTim === "coop" ? "Tim" : "VS"})`;
-  } else if (infoMode.mode === "bot") {
-    document.getElementById("judul-mode-atas").textContent = `🤖 vs Bot (${paramK.ringkasBadge})`;
-    document.getElementById("info-kanan-atas").textContent = "🤖 Bot: 0";
-    window.MesinMultiplayer.jalankanBotLawan(6, (s) => { document.getElementById("info-kanan-atas").textContent = "🤖 Bot: " + s; });
-  }
+let daftarSoal = [], idx = 0, benar = 0, salah = 0, terkunci = false;
+let pilihanUrut = [], tombolDipakai = [];
 
-  window.MesinMultiplayer.buatArenaSplit("wadah-arena", infoMode.jumlahPemain, namaP1);
-  for (let p = 1; p <= infoMode.jumlahPemain; p++) {
-    statePemain[p] = { id: p, nama: p === 1 ? namaP1 : `Pemain ${p}`, soalKe: 1, itemKata: null, skor: 0, salahDiSoalIni: 0, totalBenar: 0, totalSalah: 0, selesai: false, terkunci: false };
-    buatSoalUntukPemain(p);
-  }
+function siapkanSoal() {
+  let sumber = BANK_KATA.awal;
+  if (JENJANG === "SD1" || JENJANG === "SD2") sumber = [...BANK_KATA.sd12, ...BANK_KATA.awal];
+  else if (["SD3", "SD4", "SD5", "SD6"].includes(JENJANG)) sumber = [...BANK_KATA.sd36, ...BANK_KATA.sd12];
+  daftarSoal = [...sumber].sort(() => Math.random() - 0.5).slice(0, 10);
+  while (daftarSoal.length < 10) daftarSoal.push(sumber[daftarSoal.length % sumber.length]);
 }
 
-function buatSoalUntukPemain(p) {
-  const st = statePemain[p];
-  const wadah = document.getElementById(`isi-zona-${p}`);
-  if (!wadah) return;
-
-  if (st.soalKe > paramK.targetSoal) {
-    st.selesai = true;
-    wadah.innerHTML = `<div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;"><div style="font-size:2.2rem;">📦</div><div style="font-weight:900; color:var(--warna-benar); font-size:1rem;">Selesai!</div><div style="font-size:0.8rem; color:var(--teks-sekunder);">Menunggu teman...</div></div>`;
-    cekSemuaSelesai();
-    return;
-  }
-
-  st.salahDiSoalIni = 0;
-  const item = window.KurikulumSoal.soalSukuKata(paramK.jenjang, paramK.level);
-  st.itemKata = item;
-
-  wadah.innerHTML = `
-    <div class="info-status-zona" id="status-p-${p}">Kata ${st.soalKe}/${paramK.targetSoal}</div>
-    <div class="meja-rakit" id="meja-p-${p}">
-      <div class="baris-rakit">
-        <span class="ikon-produk">${item.ikon}</span>
-        <span class="slot-balok">${item.awal}</span>
-        <span style="font-weight:900;">+</span>
-        <span class="slot-balok slot-kosong" id="slot2-p-${p}">?</span>
-      </div>
-    </div>
-    <div class="grid-suku">
-      ${item.opsi.map(suku => `<button class="tombol-anak btn-suku" id="btn-${p}-${suku}" onpointerdown="event.preventDefault(); tanganiSentuh(${p}, '${suku}', this)">${suku}</button>`).join("")}
-    </div>
-  `;
+function putarSuaraKata() {
+  const s = daftarSoal[idx];
+  if (s) AudioAI.play(s.audioId);
 }
 
-function tanganiSentuh(p, pilihan, tombolEl) {
-  const st = statePemain[p];
-  if (!st || st.selesai || st.terkunci || tombolEl.disabled) return;
-  st.terkunci = true;
-  setTimeout(() => { st.terkunci = false; }, 450);
+function muatSoal() {
+  if (idx >= daftarSoal.length) return selesaikanGame();
+  terkunci = false;
+  pilihanUrut = [];
+  tombolDipakai = [];
+  const s = daftarSoal[idx];
+  document.getElementById("no-soal").textContent = idx + 1;
+  document.getElementById("ikon-kata").textContent = s.ikon;
+  renderSlot();
 
-  const mejaEl = document.getElementById(`meja-p-${p}`);
-  const statusEl = document.getElementById(`status-p-${p}`);
-  const slot2El = document.getElementById(`slot2-p-${p}`);
-  const benar = st.itemKata.benar;
+  const gabungan = [...s.suku, ...s.pengecoh].sort(() => Math.random() - 0.5);
+  document.getElementById("wadah-balok").innerHTML = gabungan.map((txt, i) => `
+    <button class="btn-suku" id="balok-${i}" onclick="pilihBalok(${i}, '${txt}')">${txt}</button>
+  `).join("");
 
-  if (pilihan === benar) {
-    st.totalBenar++;
-    const poin = st.salahDiSoalIni === 0 ? 10 : (st.salahDiSoalIni === 1 ? 7 : 5);
-    st.skor += poin;
-    document.getElementById(`skor-p-${p}`).textContent = st.skor;
-    if (slot2El) {
-      slot2El.textContent = benar;
-      slot2El.classList.remove("slot-kosong");
-      slot2El.style.borderColor = "var(--warna-benar)";
-    }
-    statusEl.textContent = `✅ ${st.itemKata.kataUtuh}`;
-    window.UIAnak.rayakanBenar(mejaEl);
-    if (window.AudioAI) {
-      if (st.itemKata.audioKata) window.AudioAI.putar(st.itemKata.audioKata);
-      else window.AudioAI.pujianAcak();
-    }
-    if (infoMode.mode === "online" && window.MesinMultiplayer) window.MesinMultiplayer.kirimProgresOnline(st.skor, infoMode.tipeTim === "coop" ? poin : 0);
-    st.soalKe++;
-    setTimeout(() => buatSoalUntukPemain(p), 650);
+  if (idx > 0) setTimeout(putarSuaraKata, 250);
+}
+
+function renderSlot() {
+  const s = daftarSoal[idx];
+  const slot = document.getElementById("slot-rakit");
+  if (!pilihanUrut.length) {
+    slot.innerHTML = `<span style="color:var(--teks-sekunder); font-weight:800;">Ketuk ${s.suku.length} balok suku kata di bawah...</span>`;
   } else {
-    st.totalSalah++;
-    st.salahDiSoalIni++;
-    window.UIAnak.efekSalah(mejaEl);
-    tombolEl.style.opacity = "0.3";
-    tombolEl.disabled = true;
-    if (st.salahDiSoalIni === 1) {
-      statusEl.textContent = `💡 Eja pelan-pelan: "${st.itemKata.awal} - ..."`;
-      if (window.AudioAI) window.AudioAI.koreksiAcak();
-    } else {
-      statusEl.textContent = `✨ Pasangannya "${benar}" (${st.itemKata.kataUtuh})!`;
-      const btnBenar = document.getElementById(`btn-${p}-${benar}`);
-      if (btnBenar) btnBenar.style.background = "#4CAF50";
-    }
+    slot.innerHTML = pilihanUrut.map(t => `<span class="balok-terpilih">${t}</span>`).join("");
   }
 }
 
-async function cekSemuaSelesai() {
-  const daftar = Object.values(statePemain);
-  if (!daftar.every(s => s.selesai)) return;
-  if (window.MesinMultiplayer) window.MesinMultiplayer.hentikanBot();
-  if (window.AudioAI) window.AudioAI.putar("selesai_stage");
-
-  const p1 = statePemain[1];
-  const bintang = p1.totalSalah === 0 ? 3 : (p1.totalSalah <= 2 ? 2 : 1);
-  if (window.SistemProfil) await window.SistemProfil.simpanProgresGame("bindo-suku-kata", paramK.level, 2, bintang, p1.totalBenar, p1.totalSalah);
-
-  document.getElementById("bintang-akhir").textContent = "⭐".repeat(bintang);
-  document.getElementById("ringkasan-hasil").innerHTML = infoMode.jumlahPemain > 1
-    ? window.MesinMultiplayer.buatRingkasanPodium(daftar, infoMode.tipeTim) + `<div style="margin-top:8px; font-weight:800;">Profil utama mendapat +${bintang} Bintang!</div>`
-    : `Kamu mendapatkan +${bintang} Bintang! (Benar: ${p1.totalBenar}, Salah: ${p1.totalSalah})`;
-  document.getElementById("layar-menang").style.display = "flex";
+function resetSusunan() {
+  if (terkunci) return;
+  pilihanUrut = [];
+  tombolDipakai.forEach(i => {
+    const b = document.getElementById("balok-" + i);
+    if (b) b.disabled = false;
+  });
+  tombolDipakai = [];
+  renderSlot();
 }
 
-window.addEventListener("DOMContentLoaded", async () => {
-  inisialisasiGame();
-  if (window.AudioAI) await window.AudioAI.audioGate("ins_bindo_suku_kata", "Gabungkan balok suku kata menjadi nama benda yang utuh!", "wadah-arena");
+function pilihBalok(btnIdx, teks) {
+  if (terkunci) return;
+  const s = daftarSoal[idx];
+  document.getElementById("balok-" + btnIdx).disabled = true;
+  tombolDipakai.push(btnIdx);
+  pilihanUrut.push(teks);
+  renderSlot();
+  AudioAI.sfx("klik");
+
+  if (pilihanUrut.length === s.suku.length) {
+    terkunci = true;
+    const cocok = pilihanUrut.join("") === s.suku.join("");
+    if (cocok) {
+      benar++;
+      AudioAI.sfx("benar");
+      AudioAI.playPujian();
+      if (window.UIAnak?.rayakanBenar) window.UIAnak.rayakanBenar();
+    } else {
+      salah++;
+      AudioAI.sfx("salah");
+      AudioAI.playKoreksi();
+    }
+    document.getElementById("info-skor").textContent = `⭐ ${benar}`;
+    setTimeout(() => { idx++; muatSoal(); }, 1500);
+  }
+}
+
+function selesaikanGame() {
+  document.getElementById("layar-main").style.display = "none";
+  document.getElementById("layar-selesai").style.display = "block";
+  AudioAI.playSelesai();
+  try {
+    if (window.SistemProfil?.catatHasilGame) window.SistemProfil.catatHasilGame(GAME_ID, benar, salah, benar);
+  } catch (e) {}
+  document.getElementById("ringkasan-akhir").textContent = `Kamu menyusun ${benar} dari 10 kata dengan benar (+${benar} ⭐)!`;
+}
+
+function kembaliBeranda() { AudioAI.stop(); window.location.href = "../"; }
+
+window.addEventListener("DOMContentLoaded", () => {
+  siapkanSoal();
+  AudioAI.preload(Object.keys(AudioAI.daftar).filter(k => k.startsWith("kata_")));
+  muatSoal();
+  setTimeout(async () => {
+    await AudioAI.playInstruksi("bindo_suku_kata");
+    setTimeout(putarSuaraKata, 250);
+  }, 300);
 });
 </script>
 </body>
