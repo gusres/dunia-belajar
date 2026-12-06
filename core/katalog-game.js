@@ -1,15 +1,11 @@
 /**
- * core/katalog-game.js — Katalog Kurikulum Dunia Belajar (Modular 1-per-1)
+ * core/katalog-game.js — Katalog Kurikulum Dunia Belajar (4 Kelompok Jenjang)
  */
 window.DAFTAR_JENJANG = {
-  PAUD: { id: "PAUD", fase: "FONDASI_AWAL", namaFase: "Fase Fondasi Awal", nama: "PAUD", rentangUsia: "3–4 Tahun", ikon: "🧸", warna: "#FF7043" },
-  TK:   { id: "TK",   fase: "FONDASI_LANJUT", namaFase: "Fase Fondasi Lanjut", nama: "TK A & B", rentangUsia: "5–6 Tahun", ikon: "🎨", warna: "#FFA726" },
-  SD1:  { id: "SD1",  fase: "FASE_A", namaFase: "Fase A", nama: "SD Kelas 1", rentangUsia: "6–7 Tahun", ikon: "🎒", warna: "#26A69A" },
-  SD2:  { id: "SD2",  fase: "FASE_A", namaFase: "Fase A", nama: "SD Kelas 2", rentangUsia: "7–8 Tahun", ikon: "✏️", warna: "#29B6F6" },
-  SD3:  { id: "SD3",  fase: "FASE_B", namaFase: "Fase B", nama: "SD Kelas 3", rentangUsia: "8–9 Tahun", ikon: "📘", warna: "#5C6BC0" },
-  SD4:  { id: "SD4",  fase: "FASE_B", namaFase: "Fase B", nama: "SD Kelas 4", rentangUsia: "9–10 Tahun", ikon: "🔬", warna: "#7E57C2" },
-  SD5:  { id: "SD5",  fase: "FASE_C", namaFase: "Fase C", nama: "SD Kelas 5", rentangUsia: "10–11 Tahun", ikon: "🧭", warna: "#EC407A" },
-  SD6:  { id: "SD6",  fase: "FASE_C", namaFase: "Fase C", nama: "SD Kelas 6", rentangUsia: "11–12 Tahun", ikon: "🎓", warna: "#EF5350" }
+  PAUD_TK: { id: "PAUD_TK", fase: "FONDASI", namaFase: "Fase Fondasi", nama: "PAUD & TK",    rentangUsia: "3–6 Tahun",   ikon: "🧸", warna: "#FF7043" },
+  SD1_2:   { id: "SD1_2",   fase: "FASE_A",  namaFase: "Fase A",       nama: "SD Kelas 1-2", rentangUsia: "6–8 Tahun",   ikon: "🎒", warna: "#26A69A" },
+  SD3_4:   { id: "SD3_4",   fase: "FASE_B",  namaFase: "Fase B",       nama: "SD Kelas 3-4", rentangUsia: "8–10 Tahun",  ikon: "📘", warna: "#5C6BC0" },
+  SD5_6:   { id: "SD5_6",   fase: "FASE_C",  namaFase: "Fase C",       nama: "SD Kelas 5-6", rentangUsia: "10–12 Tahun", ikon: "🎓", warna: "#EC407A" }
 };
 
 window.DAFTAR_TEMA = [
@@ -29,7 +25,7 @@ window.DAFTAR_PELAJARAN = [
     nama: "Pra-Literasi & Suku Kata",
     ikon: "🔤",
     warna: "#FF7043",
-    fase: ["FONDASI_AWAL", "FONDASI_LANJUT"],
+    fase: ["FONDASI"],
     deskripsi: "Bunyi huruf, suku kata dasar, dan kosakata bergambar."
   }
 ];
@@ -38,7 +34,7 @@ window.DAFTAR_TEMA_MATERI = [
   {
     id: "t-paud-sukukata",
     pelajaranId: "fondasi-literasi",
-    fase: ["FONDASI_AWAL", "FONDASI_LANJUT"],
+    fase: ["FONDASI"],
     judul: "Membaca Suku Kata Dasar",
     ikon: "🗣️",
     deskripsi: "Merangkai konsonan b–d dan vokal a, i, u, e, o menjadi bunyi."
@@ -49,7 +45,7 @@ window.DAFTAR_GAME = [
   {
     id: "paud-lari-sukukata",
     temaId: "t-paud-sukukata",
-    fase: ["FONDASI_AWAL", "FONDASI_LANJUT"],
+    fase: ["FONDASI"],
     genre: "Aksi",
     ikon: "🏃",
     judul: "Lari Tangkap Suku Kata",
@@ -60,16 +56,21 @@ window.DAFTAR_GAME = [
 ];
 
 window.HelperKatalog = {
-  _jenjangAktif: "PAUD",
+  _jenjangAktif: "PAUD_TK",
 
   normalisasiJenjang(raw) {
-    const k = String(raw || "PAUD").toUpperCase();
-    return window.DAFTAR_JENJANG[k] ? k : "PAUD";
+    const k = String(raw || "PAUD_TK").toUpperCase();
+    if (window.DAFTAR_JENJANG[k]) return k;
+    if (k === "PAUD" || k === "TK") return "PAUD_TK";
+    if (k === "SD1" || k === "SD2") return "SD1_2";
+    if (k === "SD3" || k === "SD4") return "SD3_4";
+    if (k === "SD5" || k === "SD6") return "SD5_6";
+    return "PAUD_TK";
   },
 
   ambilFaseDariJenjang(idJenjang) {
     const j = window.DAFTAR_JENJANG[this.normalisasiJenjang(idJenjang)];
-    return j ? j.fase : "FONDASI_AWAL";
+    return j ? j.fase : "FONDASI";
   },
 
   ambilPelajaranByJenjang(idJenjang) {
