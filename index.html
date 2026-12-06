@@ -35,6 +35,8 @@
     .jejak-kurikulum { font-size: 0.92rem; font-weight: 900; color: var(--aksen-utama); }
 
     .input-anak { width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #CBD5E1; font-size: 1.05rem; margin-bottom: 10px; font-weight: 800; }
+    .hint-username { font-size: 0.84rem; color: var(--teks-sekunder); margin: -4px 0 10px; font-weight: 800; text-align: left; }
+    .badge-kode-klik { cursor: pointer; border-bottom: 2px dashed var(--aksen-utama); padding-bottom: 1px; }
     .modal-latar { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.8); z-index: 9000; align-items: center; justify-content: center; padding: 12px; }
     .modal-isi { max-width: 500px; width: 100%; max-height: 94dvh; overflow-y: auto; padding: 14px; }
     .grid-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
@@ -53,9 +55,12 @@
   <div id="layar-profil-awal" class="kartu-tema" style="display:none; max-width:480px; margin: 20px auto; text-align:center;">
     <div style="font-size:3.5rem;">🚀</div>
     <h2 style="margin:6px 0; font-size:1.4rem;">Selamat Datang di Dunia Belajar!</h2>
-    <p style="color:var(--teks-sekunder); font-size:0.96rem;">Isi nama dan pilih jenjang kelas untuk mulai bermain sambil belajar.</p>
+    <p style="color:var(--teks-sekunder); font-size:0.96rem;">Isi nama, pilih jenjang, dan buat username unik untuk sinkronisasi antar HP.</p>
 
     <input type="text" id="input-nama-baru" class="input-anak" placeholder="Ketik Nama Panggilan Anak...">
+    <input type="text" id="input-username-baru" class="input-anak" style="text-transform:uppercase; margin-bottom:6px;" maxlength="20" placeholder="Username Sinkronisasi (Contoh: RAKA2026)" oninput="perbaruiPratinjauUsername('input-username-baru', 'pratinjau-username')">
+    <div class="hint-username" id="pratinjau-username">💡 Opsional: kosongkan jika ingin kode otomatis.</div>
+
     <select id="pilih-jenjang-baru" class="input-anak">
       <option value="PAUD">🧸 PAUD (Usia 3–4 Tahun)</option>
       <option value="TK">🎨 TK A &amp; B (Usia 5–6 Tahun)</option>
@@ -66,13 +71,13 @@
       <option value="SD5">🧭 SD Kelas 5</option>
       <option value="SD6">🎓 SD Kelas 6</option>
     </select>
-    <button class="tombol-anak" style="width:100%;" onclick="prosesBuatProfil()">✨ Mulai Petualangan</button>
+    <button class="tombol-anak" id="btn-buat-profil" style="width:100%;" onclick="prosesBuatProfil()">✨ Mulai Petualangan</button>
 
     <hr style="margin:16px 0; border:none; border-top:1px dashed #CBD5E1;">
-    <p style="font-size:0.9rem; margin-bottom:8px;">Sudah punya <strong>Kode Pemain</strong> dari HP lain?</p>
+    <p style="font-size:0.9rem; margin-bottom:8px;">Sudah punya <strong>Username / Kode Pemain</strong> dari HP lain?</p>
     <div style="display:flex; gap:8px;">
-      <input type="text" id="input-kode-cloud" class="input-anak" style="margin:0; text-transform:uppercase;" placeholder="Contoh: RAKA-482">
-      <button class="tombol-anak" style="background:var(--aksen-kedua);" onclick="prosesMuatCloud()">Panggil</button>
+      <input type="text" id="input-kode-cloud" class="input-anak" style="margin:0; text-transform:uppercase;" maxlength="20" placeholder="Contoh: RAKA2026">
+      <button class="tombol-anak" id="btn-panggil-cloud" style="background:var(--aksen-kedua);" onclick="prosesMuatCloud()">Panggil</button>
     </div>
   </div>
 
@@ -84,7 +89,7 @@
         <div>
           <div style="font-weight:900; font-size:1.2rem;" id="ui-nama">Nama Anak</div>
           <div style="font-size:0.86rem; color:var(--teks-sekunder);">
-            <span class="badge-jenjang" id="ui-jenjang">TK</span> • Kode: <strong id="ui-kode">---</strong>
+            <span class="badge-jenjang" id="ui-jenjang">TK</span> • Kode: <strong id="ui-kode" class="badge-kode-klik" onclick="bukaUbahUsername()" title="Ketuk untuk ubah username">---</strong> ✏️
           </div>
         </div>
       </div>
@@ -103,8 +108,6 @@
 
     <!-- TAB 1: KURIKULUM 4 LAPIS -->
     <div id="konten-belajar">
-
-      <!-- LAPIS 1: PILIH JENJANG -->
       <div id="lapis-jenjang">
         <div class="bar-navigasi-lapis">
           <h3 style="margin:0; font-size:1.15rem;">1. Pilih Jenjang Kelas</h3>
@@ -113,7 +116,6 @@
         <div class="grid-jenjang" id="grid-jenjang"></div>
       </div>
 
-      <!-- LAPIS 2: PILIH MATA PELAJARAN -->
       <div id="lapis-pelajaran" style="display:none;">
         <div class="bar-navigasi-lapis">
           <button class="tombol-anak" style="background:#64748B; padding:6px 12px; min-height:40px; font-size:0.88rem;" onclick="tampilLapis('jenjang')">⬅️ Ganti Jenjang</button>
@@ -123,7 +125,6 @@
         <div class="grid-kartu" id="grid-pelajaran"></div>
       </div>
 
-      <!-- LAPIS 3: PILIH TEMA MATERI -->
       <div id="lapis-tema" style="display:none;">
         <div class="bar-navigasi-lapis">
           <button class="tombol-anak" style="background:#64748B; padding:6px 12px; min-height:40px; font-size:0.88rem;" onclick="tampilLapis('pelajaran')">⬅️ Ganti Pelajaran</button>
@@ -133,7 +134,6 @@
         <div class="grid-kartu" id="grid-tema-materi"></div>
       </div>
 
-      <!-- LAPIS 4: PILIH GAME -->
       <div id="lapis-game" style="display:none;">
         <div class="bar-navigasi-lapis">
           <button class="tombol-anak" style="background:#64748B; padding:6px 12px; min-height:40px; font-size:0.88rem;" onclick="tampilLapis('tema')">⬅️ Ganti Tema</button>
@@ -170,6 +170,18 @@
         <div id="tabel-rapor"></div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- MODAL UBAH USERNAME SINKRONISASI -->
+<div id="modal-username" class="modal-latar">
+  <div class="kartu-tema modal-isi" style="text-align:center;">
+    <h3 style="font-size:1.2rem; margin-top:0;">🆔 Username Sinkronisasi</h3>
+    <p style="font-size:0.9rem; color:var(--teks-sekunder);">Gunakan username ini di HP lain untuk memanggil semua bintang dan progres belajarmu.</p>
+    <input type="text" id="input-username-edit" class="input-anak" style="text-transform:uppercase; text-align:center; margin-bottom:6px;" maxlength="20" placeholder="Contoh: RAKA2026" oninput="perbaruiPratinjauUsername('input-username-edit', 'pratinjau-username-edit')">
+    <div class="hint-username" id="pratinjau-username-edit" style="text-align:center;">Minimal 4 karakter (huruf, angka, - atau _).</div>
+    <button class="tombol-anak" id="btn-simpan-username" style="width:100%;" onclick="prosesUbahUsername()">💾 Simpan Username Baru</button>
+    <button class="tombol-anak" style="margin-top:8px; background:#64748B; width:100%; min-height:44px;" onclick="tutupModal('modal-username')">Batal</button>
   </div>
 </div>
 
@@ -242,11 +254,37 @@ const DAFTAR_HADIAH = [
   { id: "🛸", tipe: "stiker", nama: "Stiker UFO", harga: 30 }
 ];
 
-// Penghubung otomatis untuk fungsi suara versi lama
 window.playSuara = window.playSuara || ((idAtauTeks, opt) => window.AudioAI && window.AudioAI.play(idAtauTeks, opt));
 window.ucapkan   = window.ucapkan   || ((teks, opt)       => window.AudioAI && window.AudioAI.speak(teks, opt));
 window.bicara    = window.bicara    || ((teks, opt)       => window.AudioAI && window.AudioAI.speak(teks, opt));
 window.playVoice = window.playVoice || ((idAtauTeks, opt) => window.AudioAI && window.AudioAI.play(idAtauTeks, opt));
+
+function bersihkanFormatUsername(raw) {
+  return String(raw || "")
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, "_")
+    .replace(/[^A-Z0-9_-]/g, "")
+    .slice(0, 20);
+}
+
+function perbaruiPratinjauUsername(inputId, hintId) {
+  const raw = document.getElementById(inputId).value;
+  const bersih = bersihkanFormatUsername(raw);
+  const hint = document.getElementById(hintId);
+  if (!raw.trim()) {
+    hint.textContent = "💡 Opsional: kosongkan jika ingin kode otomatis.";
+    hint.style.color = "var(--teks-sekunder)";
+    return;
+  }
+  if (bersih.length < 4) {
+    hint.textContent = `⚠️ Minimal 4 karakter (saat ini: ${bersih || "-"})`;
+    hint.style.color = "#DC2626";
+  } else {
+    hint.textContent = `✅ Kode sinkronisasi Anda: ${bersih}`;
+    hint.style.color = "#16A34A";
+  }
+}
 
 function segarkanIkonSuara() {
   const btn = document.getElementById("btn-suara-beranda");
@@ -294,17 +332,79 @@ window.addEventListener("DOMContentLoaded", () => setTimeout(inisialisasiBeranda
 async function prosesBuatProfil() {
   const nama = document.getElementById("input-nama-baru").value.trim();
   const jenjang = document.getElementById("pilih-jenjang-baru").value;
+  const username = bersihkanFormatUsername(document.getElementById("input-username-baru").value);
+
   if (!nama) return alert("Ketik nama panggilan anak terlebih dahulu!");
-  await window.SistemProfil.buatProfilBaru(nama, jenjang);
-  inisialisasiBeranda();
+  if (username && username.length < 4) {
+    return alert("Username sinkronisasi minimal 4 karakter (atau kosongkan untuk kode otomatis).");
+  }
+
+  const btn = document.getElementById("btn-buat-profil");
+  btn.disabled = true;
+  btn.textContent = "⏳ Memeriksa & Membuat Profil...";
+
+  try {
+    const res = await window.SistemProfil.buatProfilBaru(nama, jenjang, username);
+    if (res && res.sukses === false) {
+      alert(res.pesan);
+      return;
+    }
+    inisialisasiBeranda();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✨ Mulai Petualangan";
+  }
 }
 
 async function prosesMuatCloud() {
-  const kode = document.getElementById("input-kode-cloud").value.trim();
-  if (!kode) return alert("Masukkan kode pemain!");
-  const res = await window.SistemProfil.muatDariCloud(kode);
-  if (!res.sukses) return alert(res.pesan);
-  inisialisasiBeranda();
+  const kode = bersihkanFormatUsername(document.getElementById("input-kode-cloud").value);
+  if (!kode) return alert("Masukkan username atau kode pemain!");
+
+  const btn = document.getElementById("btn-panggil-cloud");
+  btn.disabled = true;
+  btn.textContent = "⏳...";
+
+  try {
+    const res = await window.SistemProfil.muatDariCloud(kode);
+    if (!res.sukses) return alert(res.pesan);
+    inisialisasiBeranda();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Panggil";
+  }
+}
+
+function bukaUbahUsername() {
+  const profil = window.SistemProfil.ambilProfilAktif();
+  if (!profil) return;
+  document.getElementById("input-username-edit").value = profil.kodePemain;
+  perbaruiPratinjauUsername("input-username-edit", "pratinjau-username-edit");
+  document.getElementById("modal-username").style.display = "flex";
+}
+
+async function prosesUbahUsername() {
+  const usernameBaru = bersihkanFormatUsername(document.getElementById("input-username-edit").value);
+  if (usernameBaru.length < 4) {
+    return alert("Username minimal 4 karakter (huruf, angka, - atau _).");
+  }
+
+  const btn = document.getElementById("btn-simpan-username");
+  btn.disabled = true;
+  btn.textContent = "⏳ Menyimpan...";
+
+  try {
+    const res = await window.SistemProfil.ubahUsername(usernameBaru);
+    if (!res.sukses) {
+      alert(res.pesan);
+      return;
+    }
+    tutupModal("modal-username");
+    inisialisasiBeranda();
+    alert(`✅ Username berhasil diperbarui menjadi: ${res.kode}`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "💾 Simpan Username Baru";
+  }
 }
 
 function bukaGantiProfil() {
@@ -534,6 +634,7 @@ async function beliHadiah(tipe, id, harga, sudahPunya) {
       const semua = window.SistemProfil.ambilSemuaLokal();
       semua[profil.kodePemain] = profil;
       window.SistemProfil.simpanSemuaLokal(semua);
+      if (window.SistemProfil.simpanKeCloud) await window.SistemProfil.simpanKeCloud(profil);
       inisialisasiBeranda();
     }
     return;
