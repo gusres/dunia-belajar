@@ -1,6 +1,5 @@
 /**
  * core/profil-cloud.js — Manajemen Profil Anak, Username Kustom & Sinkronisasi Cloud
- * Otomatis mendukung Firebase Realtime Database maupun Firestore.
  */
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
@@ -18,9 +17,6 @@ import {
   deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// =========================================================
-// TEMPELKAN firebaseConfig MILIK ANDA DARI FILE LAMA DI SINI
-// =========================================================
 const firebaseConfig = {
   apiKey: "AIzaSyDbBEUc6Ou8xm6s3WtPU20BolibaiItZyY",
   authDomain: "dunia-belajar-anak.firebaseapp.com",
@@ -37,17 +33,16 @@ const KOLEKSI_CLOUD = "profil_anak";
 
 let rtdb = null;
 let firestore = null;
+let errorInisialisasi = "";
 
 try {
-  if (firebaseConfig.apiKey && firebaseConfig.projectId) {
-    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-    if (firebaseConfig.databaseURL) {
-      try { rtdb = getDatabase(app); } catch (e) {}
-    }
-    try { firestore = getFirestore(app); } catch (e) {}
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  if (firebaseConfig.databaseURL) {
+    try { rtdb = getDatabase(app); } catch (e) { errorInisialisasi = e.message; }
   }
+  try { firestore = getFirestore(app); } catch (e) {}
 } catch (err) {
-  console.warn("Mode offline lokal aktif:", err.message);
+  errorInisialisasi = err.message;
 }
 
 function normalisasiKode(raw) {
@@ -88,24 +83,36 @@ function ambilProfilAktif() {
   return semua[kode] || null;
 }
 
-async function cekProfilDiCloud(kode) {
-  if (!kode) return null;
+async function bacaCloudDenganStatus(kode) {
+  if (!rtdb && !firestore) {
+    return { data: null, error: errorInisialisasi || "Firebase belum terhubung." };
+  }
+
+  let pesanError = "";
+  let rtdbBerhasilCek = false;
 
   if (rtdb) {
     try {
       const snap = await get(ref(rtdb, `${KOLEKSI_CLOUD}/${kode}`));
-      if (snap.exists()) return snap.val();
-    } catch (e) {}
+      rtdbBerhasilCek = true;
+      if (snap.exists()) return { data: snap.val(), error: "" };
+    } catch (e) {
+      pesanError = `RTDB: ${e.code || e.message}`;
+    }
   }
 
   if (firestore) {
     try {
       const snap = await getDoc(doc(firestore, KOLEKSI_CLOUD, kode));
-      if (snap.exists()) return snap.data();
-    } catch (e) {}
+      if (snap.exists()) return { data: snap.data(), error: "" };
+    } catch (e) {
+      if (!rtdbBerhasilCek) {
+        pesanError = pesanError ? `${pesanError} | Firestore: ${e.code || e.message}` : `Firestore: ${e.code || e.message}`;
+      }
+    }
   }
 
-  return null;
+  return { data: null, error: pesanError };
 }
 
 async function simpanKeCloud(profil) {
@@ -117,14 +124,18 @@ async function simpanKeCloud(profil) {
     try {
       await set(ref(rtdb, `${KOLEKSI_CLOUD}/${profil.kodePemain}`), profil);
       berhasil = true;
-    } catch (e) {}
+    } catch (e) {
+      console.warn("Gagal simpan RTDB:", e.message);
+    }
   }
 
   if (firestore && !berhasil) {
     try {
       await setDoc(doc(firestore, KOLEKSI_CLOUD, profil.kodePemain), profil, { merge: true });
       berhasil = true;
-    } catch (e) {}
+    } catch (e) {
+      console.warn("Gagal simpan Firestore:", e.message);
+    }
   }
 
   return berhasil;
@@ -149,8 +160,8 @@ async function cekUsernameTersedia(kodeRaw) {
   if (semuaLokal[kode]) {
     return { tersedia: false, kode, pesan: `Username "${kode}" sudah ada di perangkat ini.` };
   }
-  const dataCloud = await cekProfilDiCloud(kode);
-  if (dataCloud) {
+  const cekCloud = await bacaCloudDenganStatus(kode);
+  if (cekCloud.data) {
     return {
       tersedia: false,
       kode,
@@ -167,15 +178,10 @@ async function buatProfilBaru(nama, jenjang = "TK", usernameKustom = "") {
   const kustomBersih = normalisasiKode(usernameKustom);
   if (kustomBersih) {
     const cek = await cekUsernameTersedia(kustomBersih);
-    if (!cek.tersedia) {
-      return { sukses: false, pesan: cek.pesan };
-    }
+    if (!cek.tersedia) return { sukses: false, pesan: cek.pesan };
     kodePemain = cek.kode;
   } else {
     kodePemain = buatKodeOtomatis(nama, semua);
-    while (await cekProfilDiCloud(kodePemain)) {
-      kodePemain = buatKodeOtomatis(nama, semua);
-    }
   }
 
   const profil = {
@@ -207,13 +213,12 @@ async function ubahUsername(usernameBaruRaw) {
 
   const kodeBaru = normalisasiKode(usernameBaruRaw);
   if (kodeBaru === profilLama.kodePemain) {
+    await simpanKeCloud(profilLama);
     return { sukses: true, kode: kodeBaru, profil: profilLama };
   }
 
   const cek = await cekUsernameTersedia(kodeBaru);
-  if (!cek.tersedia) {
-    return { sukses: false, pesan: cek.pesan };
-  }
+  if (!cek.tersedia) return { sukses: false, pesan: cek.pesan };
 
   const kodeLama = profilLama.kodePemain;
   const profilBaru = {
@@ -239,13 +244,13 @@ async function muatDariCloud(kodeRaw) {
   if (!kode) return { sukses: false, pesan: "Masukkan username atau kode pemain!" };
 
   const semua = ambilSemuaLokal();
-  const dataCloud = await cekProfilDiCloud(kode);
+  const hasil = await bacaCloudDenganStatus(kode);
 
-  if (dataCloud) {
-    semua[kode] = dataCloud;
+  if (hasil.data) {
+    semua[kode] = hasil.data;
     simpanSemuaLokal(semua);
     localStorage.setItem(STORAGE_AKTIF, kode);
-    return { sukses: true, profil: dataCloud };
+    return { sukses: true, profil: hasil.data };
   }
 
   if (semua[kode]) {
@@ -253,9 +258,16 @@ async function muatDariCloud(kodeRaw) {
     return { sukses: true, profil: semua[kode] };
   }
 
+  if (hasil.error) {
+    return {
+      sukses: false,
+      pesan: `Gagal terhubung ke Cloud (${hasil.error}).`
+    };
+  }
+
   return {
     sukses: false,
-    pesan: `Username/Kode "${kode}" tidak ditemukan. Periksa kembali penulisan huruf atau angkanya.`
+    pesan: `Username "${kode}" belum ada di Cloud. Muat ulang HP pertama dan ganti tema/main 1x untuk mengunggah profil ke Cloud.`
   };
 }
 
