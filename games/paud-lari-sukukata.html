@@ -36,16 +36,25 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
     .lencana-level {
       background: var(--aksen-utama, #FF7043);
       color: #FFF;
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 99px;
       font-weight: 900;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
+    }
+    .lencana-bot-hud {
+      background: #7E57C2;
+      color: #FFF;
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-weight: 900;
+      font-size: 0.84rem;
+      display: none;
     }
 
     /* TAHAP 1: ZONA BELAJAR SUKU KATA */
@@ -132,7 +141,7 @@
       transform: translateY(-2px);
     }
 
-    /* TAHAP 2: ARENA AKSI SINGLE */
+    /* TAHAP 2: ARENA AKSI SINGLE & BOT */
     #layar-aksi {
       flex: 1;
       display: none;
@@ -166,7 +175,6 @@
       border-radius: 18px;
       overflow: hidden;
       border: 3px solid #CBD5E1;
-      background: linear-gradient(180deg, #7DD3FC 0%, #E0F2FE 72%, #86EFAC 72%, #22C55E 100%);
       min-height: 0;
     }
     canvas {
@@ -241,7 +249,6 @@
       border-radius: 16px;
       border: 3px solid #CBD5E1;
       overflow: hidden;
-      background: linear-gradient(180deg, #7DD3FC 0%, #E0F2FE 74%, #86EFAC 74%, #22C55E 100%);
       display: flex;
       flex-direction: column;
       min-height: 0;
@@ -325,9 +332,10 @@
 <div id="wadah-single" class="wadah-utama" style="display:none;">
   <div class="bar-atas">
     <button class="tombol-anak" style="background:#64748B; padding:6px 12px; min-height:40px; font-size:0.86rem;" onclick="kembaliBeranda()">⬅️ Beranda</button>
-    <div style="display:flex; align-items:center; gap:6px;">
-      <span class="lencana-level" id="badge-level-single">Level 1 / 100</span>
-      <span style="font-weight:900; font-size:0.92rem;" id="status-skor-atas">⭐ 0 / 5</span>
+    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center;">
+      <span class="lencana-level" id="badge-level-single">Lvl 1/100</span>
+      <span style="font-weight:900; font-size:0.9rem;" id="status-skor-atas">⭐ 0/5</span>
+      <span class="lencana-bot-hud" id="status-skor-bot">🤖 0/5</span>
     </div>
     <div style="display:flex; gap:6px;">
       <button class="tombol-anak" id="btn-mode-belajar" style="display:none; background:#0288D1; padding:6px 10px; min-height:40px; font-size:0.82rem;" onclick="bukaModeBelajar()">📖 Belajar</button>
@@ -352,17 +360,17 @@
     </div>
 
     <div>
-      <div style="font-size:0.84rem; font-weight:900; color:var(--teks-sekunder);">Pilih Huruf Awal (Konsonan):</div>
+      <div style="font-size:0.84rem; font-weight:900; color:var(--teks-sekunder);">Huruf Awal pada Level Ini (Konsonan):</div>
       <div class="baris-tombol-huruf" id="baris-konsonan"></div>
 
-      <div style="font-size:0.84rem; font-weight:900; color:var(--teks-sekunder);">Pilih Huruf Bunyi (Vokal):</div>
+      <div style="font-size:0.84rem; font-weight:900; color:var(--teks-sekunder);">Huruf Bunyi (Vokal):</div>
       <div class="baris-tombol-huruf" id="baris-vokal"></div>
     </div>
 
     <button class="tombol-anak" style="width:100%; background:#16A34A; font-size:1.08rem;" id="btn-mulai-aksi" onclick="mulaiArenaAksi()">🚀 Mulai Level 1!</button>
   </div>
 
-  <!-- TAHAP 2: ARENA AKSI SINGLE -->
+  <!-- TAHAP 2: ARENA AKSI SINGLE & LAWAN BOT -->
   <div id="layar-aksi">
     <div class="bar-target-aksi">
       <div style="font-weight:900; font-size:0.92rem;">🎯 Tangkap:</div>
@@ -399,7 +407,7 @@
 <!-- MODAL SELESAI & NAIK LEVEL OTOMATIS -->
 <div id="modal-selesai" class="overlay-selesai">
   <div class="kartu-tema" style="max-width:450px; width:100%; text-align:center; padding:20px 16px;">
-    <div style="font-size:3.8rem;">🏆</div>
+    <div style="font-size:3.8rem;" id="ikon-modal-selesai">🏆</div>
     <h2 style="margin:6px 0; font-size:1.42rem;" id="judul-selesai">Level 1 Selesai!</h2>
     <p id="teks-ringkasan" style="font-size:1.02rem; font-weight:800; line-height:1.55; margin:10px 0 16px;"></p>
     <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
@@ -422,6 +430,18 @@ const ME_USER = (Q.get("me") || "").toUpperCase();
 const LAWAN_USER = (Q.get("lawan") || "").toUpperCase();
 
 let levelSaatIni = Math.min(100, Math.max(1, parseInt(Q.get("level") || "1", 10)));
+let temaDuniaAktif = "angkasa";
+
+const PALET_TEMA_KANVAS = {
+  angkasa: { langitAtas: "#0F172A", langitBawah: "#1E3A8A", rumput: "#475569", garis: "#94A3B8", hiasan: ["⭐", "🪐", "✨"], warnaTeks: "#F8FAFC" },
+  hutan:   { langitAtas: "#86EFAC", langitBawah: "#DCFCE7", rumput: "#16A34A", garis: "#14532D", hiasan: ["☁️", "🍃", "🦋"], warnaTeks: "#1E293B" },
+  laut:    { langitAtas: "#0284C7", langitBawah: "#7DD3FC", rumput: "#FDE047", garis: "#EAB308", hiasan: ["🫧", "🐠", "🫧"], warnaTeks: "#0F172A" },
+  permen:  { langitAtas: "#F9A8D4", langitBawah: "#FCE7F3", rumput: "#F472B6", garis: "#DB2777", hiasan: ["🍭", "🍬", "☁️"], warnaTeks: "#831843" },
+  dino:    { langitAtas: "#FDE68A", langitBawah: "#FEF3C7", rumput: "#65A30D", garis: "#3F6212", hiasan: ["☁️", "🌋", "🌿"], warnaTeks: "#1E293B" },
+  robot:   { langitAtas: "#334155", langitBawah: "#64748B", rumput: "#0EA5E9", garis: "#0369A1", hiasan: ["⚙️", "⚡", "🛰️"], warnaTeks: "#F8FAFC" },
+  sawah:   { langitAtas: "#38BDF8", langitBawah: "#E0F2FE", rumput: "#84CC16", garis: "#4D7C0F", hiasan: ["☁️", "🌤️", "🐦"], warnaTeks: "#1E293B" },
+  pelangi: { langitAtas: "#93C5FD", langitBawah: "#F5D0FE", rumput: "#34D399", garis: "#059669", hiasan: ["🌈", "☁️", "✨"], warnaTeks: "#1E293B" }
+};
 
 const BANK_SUKUKATA = {
   BA: { kata: "BALON", ikon: "🎈", lafal: "ba" },
@@ -444,24 +464,43 @@ const BANK_SUKUKATA = {
 const VOKAL_LIST = ["A", "I", "U", "E", "O"];
 const AVATAR_MULTI = ["🐰", "🦊", "🐼", "🐯"];
 
-// Hitung parameter kesulitan otomatis berdasarkan Level 1..100
+// Kurva Kurikulum 100 Level:
+// Lvl 1-3: Huruf B | Lvl 4-6: Huruf C | Lvl 7-9: Huruf D
+// Lvl 10-20: Gabungan B & C | Lvl 21-100: Gabungan Lengkap B, C, & D
 function ambilKonfigurasiLevel(lvl) {
   const n = Math.min(100, Math.max(1, Number(lvl || 1)));
   let konsonan = ["B"];
-  if (n >= 16 && n <= 35) konsonan = ["B", "C"];
-  else if (n >= 36) konsonan = ["B", "C", "D"];
+  let labelMateri = "Huruf B (BA–BO)";
+
+  if (n >= 1 && n <= 3) {
+    konsonan = ["B"];
+    labelMateri = "Huruf B (BA–BO)";
+  } else if (n >= 4 && n <= 6) {
+    konsonan = ["C"];
+    labelMateri = "Huruf C (CA–CO)";
+  } else if (n >= 7 && n <= 9) {
+    konsonan = ["D"];
+    labelMateri = "Huruf D (DA–DO)";
+  } else if (n >= 10 && n <= 20) {
+    konsonan = ["B", "C"];
+    labelMateri = "Gabungan B & C";
+  } else {
+    konsonan = ["B", "C", "D"];
+    labelMateri = "Lengkap B, C, & D";
+  }
 
   const daftarSukuKata = [];
   konsonan.forEach(k => VOKAL_LIST.forEach(v => daftarSukuKata.push(k + v)));
 
-  const kecepatan = Number((2.7 + Math.min(2.6, (n - 1) * 0.026)).toFixed(2));
-  const targetBalon = n <= 15 ? 5 : (n <= 40 ? 6 : (n <= 75 ? 8 : 10));
-  const peluangBatu = n <= 5 ? 0 : Math.min(0.32, 0.1 + (n - 5) * 0.0025);
-  const peluangTarget = Math.max(0.45, 0.72 - (n - 1) * 0.0025);
+  const kecepatan = Number((2.5 + Math.min(2.7, (n - 1) * 0.027)).toFixed(2));
+  const targetBalon = n <= 9 ? 5 : (n <= 20 ? 6 : (n <= 40 ? 7 : (n <= 70 ? 8 : 10)));
+  const peluangBatu = n <= 6 ? 0 : Math.min(0.28, 0.08 + (n - 7) * 0.0022);
+  const peluangTarget = Math.max(0.48, 0.74 - (n - 1) * 0.0025);
 
   return {
     level: n,
     konsonan,
+    labelMateri,
     daftarSukuKata,
     kecepatan,
     targetBalon,
@@ -474,24 +513,28 @@ let cfgLevel = ambilKonfigurasiLevel(levelSaatIni);
 let konsonanPilih = cfgLevel.konsonan[0];
 let vokalPilih = "A";
 
-// Variabel Arena Aksi Single
+// Variabel Arena Aksi Single & Lawan Bot
 let skorBenar = 0;
+let skorBot = 0;
 let jumlahSalah = 0;
 let targetSaatIni = cfgLevel.daftarSukuKata[0];
 let avatarPemain = "🐰";
 let animasiId = null;
 let gameAktif = false;
+let hitungMundurFrame = 0;
+let waktuTerakhirTangkap = 0;
 let pesanPop = { teks: "", warna: "#16A34A", sisa: 0 };
 
 let canvas, ctx;
 let lebar = 600, tinggi = 320;
-let pemain = { x: 80, y: 0, vy: 0, r: 24, lompatSisa: 2 };
+let pemain = { x: 92, y: 0, vy: 0, r: 23, lompatSisa: 2 };
+let botPemain = { x: 46, y: 0, vy: 0, r: 21, lompatSisa: 2, jedaReaksi: 0 };
 let objekArena = [];
 let partikel = [];
-let awan = [
-  { x: 120, y: 40, s: 0.4 },
-  { x: 360, y: 62, s: 0.3 },
-  { x: 560, y: 34, s: 0.5 }
+let dekorasiLatar = [
+  { x: 110, y: 42, s: 0.4, idx: 0 },
+  { x: 340, y: 66, s: 0.3, idx: 1 },
+  { x: 540, y: 36, s: 0.5, idx: 2 }
 ];
 let jedaSpawn = 0;
 
@@ -500,6 +543,22 @@ let arenaSplit = [];
 let targetSplitBersama = "BA";
 let animasiSplitId = null;
 let splitAktif = false;
+let hitungMundurSplitFrame = 0;
+let waktuTerakhirSplit = 0;
+
+function ambilPaletTema() {
+  return PALET_TEMA_KANVAS[temaDuniaAktif] || PALET_TEMA_KANVAS.angkasa;
+}
+
+function terapkanLatarWadahKanvas() {
+  const pal = ambilPaletTema();
+  const bg = `linear-gradient(180deg, ${pal.langitAtas} 0%, ${pal.langitBawah} 73%, ${pal.rumput} 73%, ${pal.garis} 100%)`;
+  const wadahSingle = document.getElementById("wadah-kanvas");
+  if (wadahSingle) wadahSingle.style.background = bg;
+  document.querySelectorAll(".zona-aksi-pemain").forEach(z => {
+    z.style.background = bg;
+  });
+}
 
 function bicara(teks) {
   if (window.AudioAI?.isMuted?.()) return;
@@ -554,8 +613,15 @@ function perbaruiKonfigurasiKeLevel(lvlBaru) {
   if (!cfgLevel.konsonan.includes(konsonanPilih)) {
     konsonanPilih = cfgLevel.konsonan[0];
   }
-  document.getElementById("badge-level-single").textContent = `Level ${levelSaatIni} / 100`;
-  document.getElementById("status-skor-atas").textContent = `⭐ 0 / ${cfgLevel.targetBalon}`;
+  document.getElementById("badge-level-single").textContent = `Lvl ${levelSaatIni}/100`;
+  document.getElementById("status-skor-atas").textContent = `⭐ 0/${cfgLevel.targetBalon}`;
+  if (MODE === "bot") {
+    const hudBot = document.getElementById("status-skor-bot");
+    hudBot.style.display = "inline-block";
+    hudBot.textContent = `🤖 0/${cfgLevel.targetBalon}`;
+  }
+  document.getElementById("judul-zona-belajar").textContent =
+    `Level ${levelSaatIni}: ${cfgLevel.labelMateri}`;
   document.getElementById("btn-mulai-aksi").textContent = `🚀 Mulai Level ${levelSaatIni}!`;
 }
 
@@ -607,27 +673,40 @@ function bukaModeBelajar() {
 }
 
 // =========================================================
-// TAHAP 2: ARENA AKSI SINGLE / BOT / ONLINE
+// TAHAP 2: ARENA AKSI SINGLE & LAWAN BOT
 // =========================================================
 function mulaiArenaAksi() {
   skorBenar = 0;
+  skorBot = 0;
   jumlahSalah = 0;
-  document.getElementById("status-skor-atas").textContent = `⭐ 0 / ${cfgLevel.targetBalon}`;
+  document.getElementById("status-skor-atas").textContent = `⭐ 0/${cfgLevel.targetBalon}`;
+  if (MODE === "bot") {
+    document.getElementById("status-skor-bot").textContent = `🤖 0/${cfgLevel.targetBalon}`;
+  }
   document.getElementById("layar-belajar").style.display = "none";
   document.getElementById("layar-aksi").style.display = "flex";
   document.getElementById("btn-mode-belajar").style.display = "inline-block";
 
+  terapkanLatarWadahKanvas();
   canvas = document.getElementById("kanvas-aksi");
   ctx = canvas.getContext("2d");
   aturUkuranKanvas();
 
-  const lantaiY = tinggi * 0.72;
+  const lantaiY = tinggi * 0.73;
   pemain.y = lantaiY - pemain.r;
   pemain.vy = 0;
   pemain.lompatSisa = 2;
+
+  botPemain.y = lantaiY - botPemain.r;
+  botPemain.vy = 0;
+  botPemain.lompatSisa = 2;
+  botPemain.jedaReaksi = 0;
+
   objekArena = [];
   partikel = [];
-  jedaSpawn = 18;
+  jedaSpawn = 15;
+  hitungMundurFrame = 135; // ~2.2 detik jeda aman 3..2..1
+  waktuTerakhirTangkap = Date.now();
   gameAktif = true;
 
   pilihTargetBaru(true);
@@ -656,6 +735,7 @@ function pilihTargetBaru(ucapkan = true) {
   const info = BANK_SUKUKATA[targetSaatIni];
   document.getElementById("target-sukukata-hud").textContent = targetSaatIni;
   document.getElementById("hint-kata-hud").textContent = `${info.ikon} ${info.kata}`;
+  waktuTerakhirTangkap = Date.now();
   if (ucapkan) ucapkanTarget();
 }
 
@@ -667,7 +747,8 @@ function ucapkanTarget() {
 function lompatKarakter() {
   if (!gameAktif) return;
   if (pemain.lompatSisa > 0) {
-    pemain.vy = pemain.lompatSisa === 2 ? -11.5 : -10.2;
+    // Lompatan lebih tinggi & ringan agar mudah melompati batu dan meraih balon
+    pemain.vy = pemain.lompatSisa === 2 ? -13.8 : -12.2;
     pemain.lompatSisa -= 1;
     bunyiSfx("klik");
     for (let i = 0; i < 6; i++) {
@@ -701,13 +782,13 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function spawnObjekSingle() {
-  const lantaiY = tinggi * 0.72;
+  const lantaiY = tinggi * 0.73;
   if (Math.random() < cfgLevel.peluangBatu) {
     objekArena.push({
       tipe: "batu",
       x: lebar + 30,
-      y: lantaiY - 15,
-      r: 16,
+      y: lantaiY - 13,
+      r: 14,
       teks: "🪨"
     });
     return;
@@ -722,9 +803,9 @@ function spawnObjekSingle() {
   }
 
   const tingkatTinggi = Math.random();
-  const yBalon = tingkatTinggi < 0.45
-    ? lantaiY - 42
-    : (tingkatTinggi < 0.82 ? lantaiY - 106 : lantaiY - 160);
+  const yBalon = tingkatTinggi < 0.48
+    ? lantaiY - 40
+    : (tingkatTinggi < 0.85 ? lantaiY - 102 : lantaiY - 154);
 
   const warnaBalon = ["#FF7043", "#29B6F6", "#AB47BC", "#FFA726", "#26A69A"];
   objekArena.push({
@@ -753,12 +834,55 @@ function ledakkanPartikel(x, y, warna) {
   }
 }
 
+function perbaruiLogikaBot(lantaiY) {
+  botPemain.vy += 0.48;
+  botPemain.y += botPemain.vy;
+  if (botPemain.y >= lantaiY - botPemain.r) {
+    botPemain.y = lantaiY - botPemain.r;
+    botPemain.vy = 0;
+    botPemain.lompatSisa = 2;
+  }
+
+  if (botPemain.jedaReaksi > 0) {
+    botPemain.jedaReaksi -= 1;
+    return;
+  }
+
+  // Bot menghindari batu di depannya
+  const batuDekat = objekArena.find(
+    o => o.tipe === "batu" && o.x > botPemain.x && o.x - botPemain.x < 105
+  );
+  if (batuDekat && botPemain.lompatSisa === 2) {
+    botPemain.vy = -12.5;
+    botPemain.lompatSisa = 1;
+    botPemain.jedaReaksi = 24;
+    return;
+  }
+
+  // Bot melompat mengejar balon target (peluang bereaksi mengikuti level agar ramah anak PAUD)
+  const balonTargetDekat = objekArena.find(
+    o => o.tipe === "balon" && o.teks === targetSaatIni && o.x > botPemain.x && o.x - botPemain.x < 115
+  );
+  if (balonTargetDekat && botPemain.lompatSisa > 0) {
+    const peluangBotSadar = Math.min(0.65, 0.22 + levelSaatIni * 0.004);
+    if (Math.random() < peluangBotSadar && balonTargetDekat.y < botPemain.y - 16) {
+      botPemain.vy = botPemain.lompatSisa === 2 ? -13.4 : -11.8;
+      botPemain.lompatSisa -= 1;
+      botPemain.jedaReaksi = Math.max(22, 48 - Math.floor(levelSaatIni * 0.2));
+    } else {
+      botPemain.jedaReaksi = 28;
+    }
+  }
+}
+
 function loopAksi() {
   if (!gameAktif) return;
-  const lantaiY = tinggi * 0.72;
+  const pal = ambilPaletTema();
+  const lantaiY = tinggi * 0.73;
   const kecepatan = cfgLevel.kecepatan;
 
-  pemain.vy += 0.52;
+  // Fisika pemain (gravitasi lebih lembut 0.48 agar lompatan melayang nyaman)
+  pemain.vy += 0.48;
   pemain.y += pemain.vy;
   if (pemain.y >= lantaiY - pemain.r) {
     pemain.y = lantaiY - pemain.r;
@@ -766,30 +890,47 @@ function loopAksi() {
     pemain.lompatSisa = 2;
   }
 
-  jedaSpawn -= 1;
-  if (jedaSpawn <= 0) {
-    spawnObjekSingle();
-    jedaSpawn = Math.max(48, Math.round(82 - levelSaatIni * 0.25 + Math.random() * 24));
+  if (MODE === "bot") perbaruiLogikaBot(lantaiY);
+
+  // Hitungan mundur aman 3..2..1 di awal level
+  if (hitungMundurFrame > 0) {
+    hitungMundurFrame -= 1;
+    waktuTerakhirTangkap = Date.now();
+  } else {
+    // Ulangi suara target secara otomatis jika 6 detik belum ada balon tertangkap
+    if (Date.now() - waktuTerakhirTangkap > 6000) {
+      waktuTerakhirTangkap = Date.now();
+      ucapkanTarget();
+    }
+
+    jedaSpawn -= 1;
+    if (jedaSpawn <= 0) {
+      spawnObjekSingle();
+      jedaSpawn = Math.max(50, Math.round(84 - levelSaatIni * 0.25 + Math.random() * 24));
+    }
   }
 
   ctx.clearRect(0, 0, lebar, tinggi);
 
-  ctx.font = "32px sans-serif";
-  awan.forEach(a => {
-    a.x -= a.s;
-    if (a.x < -50) a.x = lebar + 50;
-    ctx.fillText("☁️", a.x, a.y);
+  // Dekorasi latar sesuai tema profil
+  ctx.font = "30px sans-serif";
+  dekorasiLatar.forEach(d => {
+    d.x -= d.s;
+    if (d.x < -50) d.x = lebar + 50;
+    ctx.fillText(pal.hiasan[d.idx % pal.hiasan.length], d.x, d.y);
   });
 
-  ctx.fillStyle = "#15803D";
+  // Garis lantai
+  ctx.fillStyle = pal.garis;
   ctx.fillRect(0, lantaiY, lebar, 6);
 
+  // Gambar & cek tabrakan objek
   for (let i = objekArena.length - 1; i >= 0; i--) {
     const obj = objekArena[i];
     obj.x -= kecepatan;
 
     if (obj.tipe === "batu") {
-      ctx.font = "28px sans-serif";
+      ctx.font = "26px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("🪨", obj.x, obj.y);
@@ -819,22 +960,23 @@ function loopAksi() {
       ctx.fillText(obj.teks, obj.x, yRender);
     }
 
-    const jarak = Math.hypot(pemain.x - obj.x, pemain.y - obj.y);
-    if (jarak < pemain.r + obj.r - 4) {
+    // Tabrakan dengan pemain utama
+    const jarakPemain = Math.hypot(pemain.x - obj.x, pemain.y - obj.y);
+    if (jarakPemain < pemain.r + obj.r - 4) {
       objekArena.splice(i, 1);
       if (obj.tipe === "batu") {
         bunyiSfx("salah");
-        pemain.vy = -7;
+        pemain.vy = -8;
         pesanPop = { teks: "Hop! Lompati batunya!", warna: "#DC2626", sisa: 45 };
       } else if (obj.teks === targetSaatIni) {
         skorBenar += 1;
-        document.getElementById("status-skor-atas").textContent = `⭐ ${skorBenar} / ${cfgLevel.targetBalon}`;
+        document.getElementById("status-skor-atas").textContent = `⭐ ${skorBenar}/${cfgLevel.targetBalon}`;
         bunyiSfx("benar");
         ledakkanPartikel(obj.x, obj.y, "#FFD54F");
         pesanPop = { teks: `🎉 Hebat! ${obj.teks}!`, warna: "#16A34A", sisa: 50 };
 
         if (skorBenar >= cfgLevel.targetBalon) {
-          selesaikanLevelSingle();
+          selesaikanLevelSingle(true);
           return;
         }
         pilihTargetBaru(true);
@@ -850,14 +992,48 @@ function loopAksi() {
       continue;
     }
 
+    // Tabrakan dengan Bot pada mode Lawan Bot
+    if (MODE === "bot") {
+      const jarakBot = Math.hypot(botPemain.x - obj.x, botPemain.y - obj.y);
+      if (jarakBot < botPemain.r + obj.r - 4) {
+        if (obj.tipe === "balon" && obj.teks === targetSaatIni) {
+          objekArena.splice(i, 1);
+          skorBot += 1;
+          document.getElementById("status-skor-bot").textContent = `🤖 ${skorBot}/${cfgLevel.targetBalon}`;
+          ledakkanPartikel(obj.x, obj.y, "#A855F7");
+          pesanPop = { teks: `🤖 Bot menangkap ${obj.teks}!`, warna: "#7E57C2", sisa: 45 };
+
+          if (skorBot >= cfgLevel.targetBalon) {
+            selesaikanLevelSingle(false);
+            return;
+          }
+          pilihTargetBaru(true);
+          continue;
+        }
+      }
+    }
+
     if (obj.x < -50) objekArena.splice(i, 1);
   }
 
+  // Gambar Bot (jika mode Lawan Bot)
+  if (MODE === "bot") {
+    ctx.font = "36px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🤖", botPemain.x, botPemain.y);
+    ctx.fillStyle = "#7E57C2";
+    ctx.font = "900 11px sans-serif";
+    ctx.fillText("Bot", botPemain.x, botPemain.y - 26);
+  }
+
+  // Gambar karakter pemain utama
   ctx.font = "42px sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(avatarPemain, pemain.x, pemain.y);
 
+  // Gambar partikel
   for (let i = partikel.length - 1; i >= 0; i--) {
     const pt = partikel[i];
     pt.x += pt.vx;
@@ -870,7 +1046,17 @@ function loopAksi() {
     if (pt.umur <= 0) partikel.splice(i, 1);
   }
 
-  if (pesanPop.sisa > 0) {
+  // Tampilan hitungan mundur 3..2..1..LARI!
+  if (hitungMundurFrame > 0) {
+    const angka = hitungMundurFrame > 90 ? "3" : (hitungMundurFrame > 45 ? "2" : (hitungMundurFrame > 15 ? "1" : "LARI!"));
+    ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
+    ctx.fillRect(0, 0, lebar, tinggi);
+    ctx.fillStyle = "#FFD54F";
+    ctx.font = "900 54px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(angka, lebar / 2, tinggi / 2);
+  } else if (pesanPop.sisa > 0) {
     pesanPop.sisa -= 1;
     ctx.fillStyle = pesanPop.warna;
     ctx.font = "900 19px sans-serif";
@@ -881,11 +1067,25 @@ function loopAksi() {
   animasiId = requestAnimationFrame(loopAksi);
 }
 
-async function selesaikanLevelSingle() {
+async function selesaikanLevelSingle(pemainMenang = true) {
   gameAktif = false;
   if (animasiId) cancelAnimationFrame(animasiId);
-  bunyiSfx("selesai");
 
+  if (!pemainMenang) {
+    bunyiSfx("salah");
+    if (window.SistemProfil?.catatHasilGame && skorBenar > 0) {
+      await window.SistemProfil.catatHasilGame(GAME_ID, skorBenar, jumlahSalah, skorBenar, levelSaatIni);
+    }
+    tampilkanModalNaikLevel(
+      `🤖 Bot Lebih Cepat di Level ${levelSaatIni}!`,
+      `Skor Kamu: ⭐ ${skorBenar} | Skor Bot: 🤖 ${skorBot}<br>Ayo ulangi Level ${levelSaatIni} dan kalahkan Bot!`,
+      levelSaatIni,
+      false
+    );
+    return;
+  }
+
+  bunyiSfx("selesai");
   const levelBerikutnya = Math.min(100, levelSaatIni + 1);
   if (window.SistemProfil?.catatHasilGame) {
     await window.SistemProfil.catatHasilGame(GAME_ID, skorBenar, jumlahSalah, skorBenar, levelBerikutnya);
@@ -895,7 +1095,8 @@ async function selesaikanLevelSingle() {
     `Level ${levelSaatIni} Selesai!`,
     `Kamu menangkap ${skorBenar} balon suku kata (+${skorBenar} ⭐)!` +
     (levelSaatIni < 100 ? `<br>Progres tersimpan: <strong>Level ${levelBerikutnya}</strong> terbuka!` : `<br>🏆 Selamat! Semua 100 Level telah tamat!`),
-    levelBerikutnya
+    levelBerikutnya,
+    true
   );
 }
 
@@ -967,6 +1168,8 @@ function inisialisasiMultiplayerAksi() {
   barisAtas.innerHTML = indeksAtas.map(i => buatZonaHtml(i, true)).join("");
   barisBawah.innerHTML = indeksBawah.map(i => buatZonaHtml(i, false)).join("");
 
+  terapkanLatarWadahKanvas();
+
   arenaSplit.forEach(p => {
     p.canvas = document.getElementById(`kanvas-split-${p.indeks}`);
     p.ctx = p.canvas.getContext("2d");
@@ -975,6 +1178,8 @@ function inisialisasiMultiplayerAksi() {
   aturUkuranSemuaKanvasSplit();
   pilihTargetSplitBaru(true);
 
+  hitungMundurSplitFrame = 120;
+  waktuTerakhirSplit = Date.now();
   splitAktif = true;
   if (animasiSplitId) cancelAnimationFrame(animasiSplitId);
   loopMultiplayerAksi();
@@ -989,7 +1194,7 @@ function aturUkuranSemuaKanvasSplit() {
     p.h = Math.max(120, rect.height);
     p.canvas.width = p.w;
     p.canvas.height = p.h;
-    const lantai = p.h * 0.74;
+    const lantai = p.h * 0.73;
     if (p.py === 0 || p.py > lantai - 18) p.py = lantai - 18;
   });
 }
@@ -1004,7 +1209,7 @@ function lompatPemainSplit(idx) {
   const p = arenaSplit[idx];
   if (!p) return;
   if (p.lompatSisa > 0) {
-    p.pvy = p.lompatSisa === 2 ? -9.5 : -8.5;
+    p.pvy = p.lompatSisa === 2 ? -11.4 : -10.0;
     p.lompatSisa -= 1;
     bunyiSfx("klik");
   }
@@ -1012,6 +1217,7 @@ function lompatPemainSplit(idx) {
 
 function pilihTargetSplitBaru(ucapkan = true) {
   const pool = cfgLevel.daftarSukuKata;
+  waktuTerakhirSplit = Date.now();
   if (TIM === "vs") {
     const kandidat = pool.filter(s => s !== targetSplitBersama);
     targetSplitBersama = kandidat[Math.floor(Math.random() * kandidat.length)] || pool[0];
@@ -1045,13 +1251,13 @@ function ucapkanTargetSplit() {
 }
 
 function spawnObjekZonaSplit(p) {
-  const lantai = p.h * 0.74;
+  const lantai = p.h * 0.73;
   if (Math.random() < cfgLevel.peluangBatu) {
     p.objek.push({
       tipe: "batu",
       x: p.w + 22,
-      y: lantai - 12,
-      r: 12
+      y: lantai - 11,
+      r: 11
     });
     return;
   }
@@ -1065,7 +1271,7 @@ function spawnObjekZonaSplit(p) {
   }
 
   const tinggiAcak = Math.random();
-  const yPos = tinggiAcak < 0.5 ? lantai - 32 : Math.max(42, lantai - 82);
+  const yPos = tinggiAcak < 0.5 ? lantai - 30 : Math.max(42, lantai - 78);
   const warnaBalon = ["#FF7043", "#29B6F6", "#AB47BC", "#FFA726", "#26A69A"];
 
   p.objek.push({
@@ -1080,14 +1286,23 @@ function spawnObjekZonaSplit(p) {
 
 function loopMultiplayerAksi() {
   if (!splitAktif) return;
-  const kec = Math.max(2.4, cfgLevel.kecepatan * 0.85);
+  const pal = ambilPaletTema();
+  const kec = Math.max(2.3, cfgLevel.kecepatan * 0.85);
   const targetTimTotal = cfgLevel.targetBalon * JML_PEMAIN;
+
+  if (hitungMundurSplitFrame > 0) {
+    hitungMundurSplitFrame -= 1;
+    waktuTerakhirSplit = Date.now();
+  } else if (TIM === "vs" && Date.now() - waktuTerakhirSplit > 6500) {
+    waktuTerakhirSplit = Date.now();
+    ucapkanTargetSplit();
+  }
 
   for (const p of arenaSplit) {
     const c = p.ctx;
-    const lantai = p.h * 0.74;
+    const lantai = p.h * 0.73;
 
-    p.pvy += 0.48;
+    p.pvy += 0.45;
     p.py += p.pvy;
     if (p.py >= lantai - 18) {
       p.py = lantai - 18;
@@ -1095,14 +1310,16 @@ function loopMultiplayerAksi() {
       p.lompatSisa = 2;
     }
 
-    p.jedaSpawn -= 1;
-    if (p.jedaSpawn <= 0) {
-      spawnObjekZonaSplit(p);
-      p.jedaSpawn = Math.max(44, Math.round(74 + Math.random() * 24));
+    if (hitungMundurSplitFrame <= 0) {
+      p.jedaSpawn -= 1;
+      if (p.jedaSpawn <= 0) {
+        spawnObjekZonaSplit(p);
+        p.jedaSpawn = Math.max(46, Math.round(76 + Math.random() * 24));
+      }
     }
 
     c.clearRect(0, 0, p.w, p.h);
-    c.fillStyle = "#15803D";
+    c.fillStyle = pal.garis;
     c.fillRect(0, lantai, p.w, 5);
 
     const px = 46;
@@ -1111,7 +1328,7 @@ function loopMultiplayerAksi() {
       obj.x -= kec;
 
       if (obj.tipe === "batu") {
-        c.font = "22px sans-serif";
+        c.font = "21px sans-serif";
         c.textAlign = "center";
         c.textBaseline = "middle";
         c.fillText("🪨", obj.x, obj.y);
@@ -1135,7 +1352,7 @@ function loopMultiplayerAksi() {
         p.objek.splice(i, 1);
         if (obj.tipe === "batu") {
           bunyiSfx("salah");
-          p.pvy = -5.5;
+          p.pvy = -6.5;
           p.pop = { teks: "Hop!", warna: "#DC2626", sisa: 30 };
         } else if (obj.teks === p.target) {
           p.benar += 1;
@@ -1177,7 +1394,13 @@ function loopMultiplayerAksi() {
     c.textBaseline = "middle";
     c.fillText(p.avatar, px, p.py);
 
-    if (p.pop.sisa > 0) {
+    if (hitungMundurSplitFrame > 0) {
+      const angka = hitungMundurSplitFrame > 80 ? "3" : (hitungMundurSplitFrame > 40 ? "2" : "1");
+      c.fillStyle = "#FFD54F";
+      c.font = "900 38px sans-serif";
+      c.textAlign = "center";
+      c.fillText(angka, p.w / 2, p.h / 2);
+    } else if (p.pop.sisa > 0) {
       p.pop.sisa -= 1;
       c.fillStyle = p.pop.warna;
       c.font = "900 15px sans-serif";
@@ -1214,7 +1437,8 @@ async function selesaikanLevelSplit() {
   tampilkanModalNaikLevel(
     `Level ${levelSaatIni} Selesai!`,
     `${TIM === "coop" ? "🤝 Kerja Sama Tim Hebat!<br>" : ""}${daftarSkor}`,
-    levelBerikutnya
+    levelBerikutnya,
+    true
   );
 }
 
@@ -1223,13 +1447,14 @@ async function selesaikanLevelSplit() {
 // =========================================================
 let targetLevelBerikutnya = 2;
 
-function tampilkanModalNaikLevel(judul, ringkasanHtml, nextLvl) {
+function tampilkanModalNaikLevel(judul, ringkasanHtml, nextLvl, bolehLanjut = true) {
   targetLevelBerikutnya = nextLvl;
+  document.getElementById("ikon-modal-selesai").textContent = bolehLanjut ? "🏆" : "🤖";
   document.getElementById("judul-selesai").textContent = judul;
   document.getElementById("teks-ringkasan").innerHTML = ringkasanHtml;
 
   const btnLanjut = document.getElementById("btn-lanjut-level");
-  if (levelSaatIni >= 100) {
+  if (!bolehLanjut || levelSaatIni >= 100) {
     btnLanjut.style.display = "none";
   } else {
     btnLanjut.style.display = "block";
@@ -1249,7 +1474,12 @@ function lanjutKeLevelBerikutnya() {
   if (MODE === "split") {
     inisialisasiMultiplayerAksi();
   } else {
-    mulaiArenaAksi();
+    // Jika masuk transisi huruf baru (Level 4 -> C, Level 7 -> D, Level 10 -> B&C, Level 21 -> B,C,D), buka zona belajar dulu
+    if ([4, 7, 10, 21].includes(levelSaatIni)) {
+      bukaModeBelajar();
+    } else {
+      mulaiArenaAksi();
+    }
   }
 }
 
@@ -1264,8 +1494,10 @@ function ulangLevelIni() {
 
 window.addEventListener("profil-siap", () => {
   const profil = window.SistemProfil?.ambilProfilAktif?.();
-  if (profil?.temaAktif && window.UIAnak?.terapkanTema) {
-    window.UIAnak.terapkanTema(profil.temaAktif);
+  if (profil?.temaAktif) {
+    temaDuniaAktif = profil.temaAktif;
+    if (window.UIAnak?.terapkanTema) window.UIAnak.terapkanTema(profil.temaAktif);
+    terapkanLatarWadahKanvas();
   }
   if (profil?.avatar) avatarPemain = profil.avatar;
 
@@ -1282,6 +1514,7 @@ window.addEventListener("DOMContentLoaded", () => {
     document.getElementById("btn-suara-split").textContent = ikon;
   }
 
+  terapkanLatarWadahKanvas();
   perbaruiKonfigurasiKeLevel(levelSaatIni);
 
   if (MODE === "split") {
