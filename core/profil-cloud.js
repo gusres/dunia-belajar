@@ -151,6 +151,19 @@ async function hapusDariCloud(kode) {
   }
 }
 
+async function ambilProfilByUsername(kodeRaw) {
+  const kode = normalisasiKode(kodeRaw);
+  if (!kode) return null;
+  const semua = ambilSemuaLokal();
+  const hasilCloud = await bacaCloudDenganStatus(kode);
+  if (hasilCloud.data) {
+    semua[kode] = hasilCloud.data;
+    simpanSemuaLokal(semua);
+    return hasilCloud.data;
+  }
+  return semua[kode] || null;
+}
+
 async function cekUsernameTersedia(kodeRaw) {
   const kode = normalisasiKode(kodeRaw);
   if (kode.length < 4) {
@@ -271,9 +284,12 @@ async function muatDariCloud(kodeRaw) {
   };
 }
 
-async function catatHasilGame(gameId, benar = 0, salah = 0, bintangTambahan = 0) {
-  const profil = ambilProfilAktif();
-  if (!profil) return;
+async function catatHasilKeUsername(usernameRaw, gameId, benar = 0, salah = 0, bintangTambahan = 0) {
+  const kode = normalisasiKode(usernameRaw);
+  if (!kode) return false;
+
+  const profil = await ambilProfilByUsername(kode);
+  if (!profil) return false;
 
   profil.bintang = (profil.bintang || 0) + bintangTambahan;
   profil.progresGame = profil.progresGame || {};
@@ -285,9 +301,38 @@ async function catatHasilGame(gameId, benar = 0, salah = 0, bintangTambahan = 0)
   };
 
   const semua = ambilSemuaLokal();
-  semua[profil.kodePemain] = profil;
+  semua[kode] = profil;
   simpanSemuaLokal(semua);
   await simpanKeCloud(profil);
+  return true;
+}
+
+async function catatHasilGame(gameId, benar = 0, salah = 0, bintangTambahan = 0) {
+  if (window.__progresMabarTercatat) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const mode = params.get("mode") || "solo";
+  const meUser = normalisasiKode(params.get("me"));
+  const splitUsers = (params.get("users") || "")
+    .split(",")
+    .map(normalisasiKode)
+    .filter(Boolean);
+
+  if (mode.startsWith("online") && meUser) {
+    const tersimpan = await catatHasilKeUsername(meUser, gameId, benar, salah, bintangTambahan);
+    if (tersimpan) return;
+  }
+
+  if (mode === "split" && splitUsers.length > 0) {
+    for (const u of splitUsers) {
+      await catatHasilKeUsername(u, gameId, benar, salah, bintangTambahan);
+    }
+    return;
+  }
+
+  const profil = ambilProfilAktif();
+  if (!profil) return;
+  await catatHasilKeUsername(profil.kodePemain, gameId, benar, salah, bintangTambahan);
 }
 
 async function ubahTema(idTema) {
@@ -324,11 +369,13 @@ const SistemProfil = {
   ambilSemuaLokal,
   simpanSemuaLokal,
   ambilProfilAktif,
+  ambilProfilByUsername,
   cekUsernameTersedia,
   buatProfilBaru,
   ubahUsername,
   muatDariCloud,
   simpanKeCloud,
+  catatHasilKeUsername,
   catatHasilGame,
   ubahTema,
   tukarHadiah
