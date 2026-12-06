@@ -568,7 +568,7 @@ function tutupModal(id) {
   if (window.MesinMultiplayer) window.MesinMultiplayer.hentikanPantauan();
 }
 
-function mulaiGame(mode, kodeRuang = "", meUser = "", lawanUser = "") {
+function mulaiGame(mode, kodeRuang = "", meUser = "", slotPemain = 0) {
   if (!gameDipilih) return;
   const profilAktif = window.SistemProfil?.ambilProfilAktif?.();
   const param = new URLSearchParams({
@@ -579,7 +579,7 @@ function mulaiGame(mode, kodeRuang = "", meUser = "", lawanUser = "") {
   if (kodeRuang) param.set("ruang", kodeRuang);
   const meFinal = meUser || profilAktif?.kodePemain || "";
   if (meFinal) param.set("me", meFinal);
-  if (lawanUser) param.set("lawan", lawanUser);
+  if (mode.startsWith("online")) param.set("slot", String(slotPemain));
 
   const pathBersih = gameDipilih.file.replace(/\.html$/, "");
   window.location.href = `${pathBersih}?${param.toString()}`;
@@ -657,46 +657,53 @@ async function buatRuangMabar() {
 
   const box = document.getElementById("info-ruang-online");
   box.style.display = "block";
-  box.innerHTML = "⏳ Membuat ruang mabar...";
+  box.innerHTML = "⏳ Membuat ruang mabar 4 HP...";
 
   const res = await window.MesinMultiplayer.buatRuangOnline(
     gameDipilih.id,
     "online-vs",
     hostUser,
     jenjangDipilih,
-    String(levelDipilih)
+    String(levelDipilih),
+    4
   );
   if (!res.sukses) {
     box.innerHTML = "❌ " + res.pesan;
     return;
   }
 
-  box.innerHTML = `
-    <div style="font-size:0.86rem;">Pemain 1: <strong>${hostUser || "Tamu"}</strong> (Level ${levelDipilih})</div>
-    <div style="font-size:0.9rem; margin-top:4px;">Bagikan Kode Ruang ini ke teman:</div>
-    <div style="font-size:2.1rem; font-weight:900; letter-spacing:4px; margin:4px 0;">${res.kode}</div>
-    <div style="font-size:0.85rem;">Menunggu teman bergabung...</div>
-  `;
-
   window.MesinMultiplayer.pantauRuang(res.kode, (data) => {
-    if (data.status === "main" && data.pemain2) {
-      mulaiGame(
-        data.tipeMode || "online-vs",
-        res.kode,
-        hostUser,
-        data.pemain2.username || "Pemain 2"
-      );
+    const daftar = data.daftarPemain || [];
+    if (data.status === "main") {
+      mulaiGame(data.tipeMode || "online-vs", res.kode, hostUser, 0);
+      return;
     }
+
+    const listHtml = daftar.map((p, idx) =>
+      `<div style="font-size:0.86rem; font-weight:900;">${p.avatar || "🐰"} P${idx + 1}: ${p.nama}</div>`
+    ).join("");
+
+    const tombolMulai = daftar.length >= 2
+      ? `<button class="tombol-anak" style="width:100%; margin-top:8px; background:#16A34A; min-height:42px; font-size:0.95rem;" onclick="window.MesinMultiplayer.mulaiPertandinganOnline('${res.kode}')">🚀 Mulai Mabar (${daftar.length}/4 Pemain)</button>`
+      : `<div style="font-size:0.82rem; color:var(--teks-sekunder); margin-top:6px;">Menunggu minimal 1 teman lagi bergabung...</div>`;
+
+    box.innerHTML = `
+      <div style="font-size:0.88rem;">Kode Ruang (Maks. <strong>4 HP</strong> • Level ${levelDipilih}):</div>
+      <div style="font-size:2.1rem; font-weight:900; letter-spacing:4px; margin:2px 0; color:var(--aksen-utama);">${res.kode}</div>
+      <div style="text-align:left; background:var(--bg-kartu); padding:8px; border-radius:10px; margin-top:6px;">
+        ${listHtml}
+      </div>
+      ${tombolMulai}
+    `;
   });
 }
-
 function bukaModalGabungMabar() {
   const profilAktif = window.SistemProfil?.ambilProfilAktif?.();
   document.getElementById("input-username-gabung").value = profilAktif?.kodePemain || "";
   document.getElementById("modal-gabung").style.display = "flex";
 }
 
-async function prosesGabungRuang() {
+aasync function prosesGabungRuang() {
   const kode = document.getElementById("input-kode-ruang").value.trim();
   const usernameTamu = bersihkanFormatUsername(document.getElementById("input-username-gabung").value);
   if (!kode || !window.MesinMultiplayer) return;
@@ -715,10 +722,10 @@ async function prosesGabungRuang() {
       mode: res.tipeMode,
       ruang: res.kode,
       jenjang: res.jenjang || "PAUD_TK",
-      level: String(res.level || 1)
+      level: String(res.level || 1),
+      slot: String(res.slot ?? 1)
     });
     if (res.me) param.set("me", res.me);
-    if (res.lawan) param.set("lawan", res.lawan);
 
     const pathBersih = g.file.replace(/\.html$/, "");
     window.location.href = `${pathBersih}?${param.toString()}`;
