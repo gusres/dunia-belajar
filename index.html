@@ -240,10 +240,16 @@
 <div id="modal-gabung" class="modal-latar">
   <div class="kartu-tema modal-isi" style="text-align:center;">
     <h3 style="font-size:1.2rem; margin-top:0;">🔑 Gabung Ruang Mabar</h3>
-    <p style="font-size:0.88rem; color:var(--teks-sekunder); margin-bottom:8px;">Masukkan <strong>Username</strong> Anda agar bintang masuk ke profil Anda, lalu ketik 4 angka kode ruang:</p>
-    <input type="text" id="input-username-gabung" class="input-anak" style="text-align:center; text-transform:uppercase; margin-bottom:8px;" maxlength="20" placeholder="Username Pemain (Misal: RAKA)">
-    <input type="number" id="input-kode-ruang" class="input-anak" style="text-align:center; font-size:1.5rem;" placeholder="1234">
-    <button class="tombol-anak" id="btn-gabung-ruang" style="width:100%;" onclick="prosesGabungRuang()">🚀 Masuk ke Ruang</button>
+
+    <div id="form-gabung-ruang">
+      <p style="font-size:0.88rem; color:var(--teks-sekunder); margin-bottom:8px;">Masukkan <strong>Username</strong> Anda agar bintang masuk ke profil Anda, lalu ketik 4 angka kode ruang:</p>
+      <input type="text" id="input-username-gabung" class="input-anak" style="text-align:center; text-transform:uppercase; margin-bottom:8px;" maxlength="20" placeholder="Username Pemain (Misal: RAKA)">
+      <input type="number" id="input-kode-ruang" class="input-anak" style="text-align:center; font-size:1.5rem;" placeholder="1234">
+      <button class="tombol-anak" id="btn-gabung-ruang" style="width:100%;" onclick="prosesGabungRuang()">🚀 Masuk ke Lobi</button>
+    </div>
+
+    <div id="info-lobi-tamu" style="display:none; margin-top:6px; padding:10px; background:var(--bg-arena); border-radius:12px;"></div>
+
     <button class="tombol-anak" style="margin-top:8px; background:#64748B; width:100%;" onclick="tutupModal('modal-gabung')">Tutup</button>
   </div>
 </div>
@@ -701,6 +707,8 @@ async function buatRuangMabar() {
 function bukaModalGabungMabar() {
   const profilAktif = window.SistemProfil?.ambilProfilAktif?.();
   document.getElementById("input-username-gabung").value = profilAktif?.kodePemain || "";
+  document.getElementById("form-gabung-ruang").style.display = "block";
+  document.getElementById("info-lobi-tamu").style.display = "none";
   document.getElementById("modal-gabung").style.display = "flex";
 }
 
@@ -719,20 +727,48 @@ async function prosesGabungRuang() {
     const g = window.HelperKatalog.cariGame(res.gameId);
     if (!g) return alert("Game tidak ditemukan di katalog.");
 
-    const param = new URLSearchParams({
-      mode: res.tipeMode,
-      ruang: res.kode,
-      jenjang: res.jenjang || "PAUD_TK",
-      level: String(res.level || 1),
-      slot: String(res.slot ?? 1)
-    });
-    if (res.me) param.set("me", res.me);
+    const pindahKeArena = (dataRuang) => {
+      const param = new URLSearchParams({
+        mode: dataRuang.tipeMode || res.tipeMode || "online-vs",
+        ruang: res.kode,
+        jenjang: dataRuang.jenjang || res.jenjang || "PAUD_TK",
+        level: String(dataRuang.level || res.level || 1),
+        slot: String(res.slot ?? 1)
+      });
+      if (res.me) param.set("me", res.me);
 
-    const pathBersih = g.file.replace(/\.html$/, "");
-    window.location.href = `${pathBersih}?${param.toString()}`;
+      const pathBersih = g.file.replace(/\.html$/, "");
+      window.location.href = `${pathBersih}?${param.toString()}`;
+    };
+
+    document.getElementById("form-gabung-ruang").style.display = "none";
+    const boxLobi = document.getElementById("info-lobi-tamu");
+    boxLobi.style.display = "block";
+    boxLobi.innerHTML = "⏳ Masuk ke ruang lobi...";
+
+    window.MesinMultiplayer.pantauRuang(res.kode, (data) => {
+      if (data.status === "main") {
+        pindahKeArena(data);
+        return;
+      }
+
+      const daftar = data.daftarPemain || [];
+      const listHtml = daftar.map((p, idx) =>
+        `<div style="font-size:0.86rem; font-weight:900;">${p.avatar || "🐰"} P${idx + 1}: ${p.nama}${idx === res.slot ? " (Kamu)" : ""}</div>`
+      ).join("");
+
+      boxLobi.innerHTML = `
+        <div style="font-size:0.95rem; font-weight:900; color:#16A34A;">✅ Berhasil Bergabung ke Ruang ${res.kode}</div>
+        <div style="font-size:0.84rem; color:var(--teks-sekunder); margin:2px 0 8px;">Game: <strong>${g.judul}</strong> • Level ${data.level || res.level || 1}</div>
+        <div style="text-align:left; background:var(--bg-kartu); padding:8px; border-radius:10px; margin-bottom:8px;">
+          ${listHtml}
+        </div>
+        <div style="font-size:0.85rem; font-weight:900; color:var(--aksen-utama);">⏳ Menunggu Pembuat Ruang menekan "Mulai Mabar"...</div>
+      `;
+    });
   } finally {
     btn.disabled = false;
-    btn.textContent = "🚀 Masuk ke Ruang";
+    btn.textContent = "🚀 Masuk ke Lobi";
   }
 }
 
