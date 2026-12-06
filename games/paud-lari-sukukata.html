@@ -8,18 +8,21 @@
   <script src="../core/katalog-game.js"></script>
   <script src="../core/ui-shell.js"></script>
   <script src="../core/audio-ai.js?v=111"></script>
-  <script type="module" src="../core/profil-cloud.js?v=113"></script>
+  <script type="module" src="../core/profil-cloud.js?v=114"></script>
   <script type="module" src="../core/multiplayer.js?v=113"></script>
-  <script src="../core/split-screen.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
       padding: 0;
       height: 100dvh;
+      width: 100vw;
       overflow: hidden;
       user-select: none;
+      touch-action: manipulation;
     }
+
+    /* TATA LETAK SINGLE / BOT / ONLINE */
     .wadah-utama {
       max-width: 820px;
       height: 100dvh;
@@ -35,6 +38,14 @@
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
+    }
+    .lencana-level {
+      background: var(--aksen-utama, #FF7043);
+      color: #FFF;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-weight: 900;
+      font-size: 0.9rem;
     }
 
     /* TAHAP 1: ZONA BELAJAR SUKU KATA */
@@ -68,13 +79,13 @@
       font-weight: 900;
     }
     .kotak-huruf {
-      width: 58px;
-      height: 58px;
+      width: 56px;
+      height: 56px;
       border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 2rem;
+      font-size: 1.9rem;
       color: #FFF;
       box-shadow: 0 4px 0 rgba(0,0,0,0.18);
     }
@@ -83,14 +94,14 @@
       border-radius: 18px;
       background: #FFD54F;
       color: #3E2723;
-      font-size: 2.5rem;
+      font-size: 2.4rem;
       font-weight: 900;
       box-shadow: 0 5px 0 #FFA000;
       transition: transform 0.15s;
     }
     .hasil-sukukata:active { transform: scale(0.94); }
     .contoh-kata {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 900;
       color: var(--aksen-utama, #FF7043);
     }
@@ -99,18 +110,18 @@
       display: flex;
       justify-content: center;
       gap: 8px;
-      margin: 6px 0;
+      margin: 5px 0;
       flex-shrink: 0;
     }
     .btn-huruf {
       flex: 1;
       max-width: 72px;
-      height: 52px;
+      height: 50px;
       border-radius: 14px;
       border: 3px solid #CBD5E1;
       background: var(--bg-kartu, #FFF);
       color: var(--teks-utama, #1E293B);
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 900;
       cursor: pointer;
     }
@@ -121,7 +132,7 @@
       transform: translateY(-2px);
     }
 
-    /* TAHAP 2: ARENA AKSI LARI & LOMPAT */
+    /* TAHAP 2: ARENA AKSI SINGLE */
     #layar-aksi {
       flex: 1;
       display: none;
@@ -145,7 +156,7 @@
       color: #3E2723;
       padding: 4px 16px;
       border-radius: 12px;
-      font-size: 1.55rem;
+      font-size: 1.5rem;
       font-weight: 900;
       letter-spacing: 1px;
     }
@@ -184,11 +195,122 @@
     }
     .btn-aksi-sentuh:active { transform: translateY(2px); }
 
-    /* MODAL SELESAI */
+    /* TATA LETAK MULTIPLAYER SPLIT-SCREEN AKSI (2 - 4 PEMAIN SIMULTAN) */
+    #wadah-split-aksi {
+      height: 100dvh;
+      width: 100vw;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .baris-split {
+      flex: 1;
+      display: grid;
+      gap: 6px;
+      min-height: 0;
+    }
+    .baris-split.kolom-1 { grid-template-columns: 1fr; }
+    .baris-split.kolom-2 { grid-template-columns: 1fr 1fr; }
+
+    .bilah-tengah-split {
+      height: 38px;
+      flex-shrink: 0;
+      background: var(--bg-kartu, #FFF);
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+    .btn-mini-split {
+      border: none;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-weight: 900;
+      font-size: 0.8rem;
+      color: #FFF;
+      cursor: pointer;
+    }
+
+    .zona-aksi-pemain {
+      position: relative;
+      border-radius: 16px;
+      border: 3px solid #CBD5E1;
+      overflow: hidden;
+      background: linear-gradient(180deg, #7DD3FC 0%, #E0F2FE 74%, #86EFAC 74%, #22C55E 100%);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .zona-aksi-pemain.terbalik { transform: rotate(180deg); }
+
+    .hud-zona-aksi {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .pill-nama-zona {
+      background: rgba(255, 255, 255, 0.92);
+      color: #1E293B;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-weight: 900;
+      font-size: 0.78rem;
+      max-width: 45%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pill-target-zona {
+      background: #FFD54F;
+      color: #3E2723;
+      padding: 3px 11px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 1rem;
+      box-shadow: 0 2px 0 #FFA000;
+    }
+    .pill-skor-zona {
+      background: #16A34A;
+      color: #FFF;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-weight: 900;
+      font-size: 0.78rem;
+    }
+    .btn-lompat-zona {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      z-index: 3;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 16px;
+      background: #FF7043;
+      color: #FFF;
+      font-weight: 900;
+      font-size: 0.95rem;
+      box-shadow: 0 3px 0 #C2410C;
+      cursor: pointer;
+    }
+    .btn-lompat-zona:active { transform: translateY(2px); }
+
+    /* MODAL SELESAI LEVEL */
     .overlay-selesai {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.86);
       z-index: 9500;
       display: none;
       align-items: center;
@@ -198,21 +320,24 @@
   </style>
 </head>
 <body>
-<div class="wadah-utama">
 
-  <!-- BAR ATAS -->
+<!-- MODE SINGLE / BOT / ONLINE -->
+<div id="wadah-single" class="wadah-utama" style="display:none;">
   <div class="bar-atas">
-    <button class="tombol-anak" style="background:#64748B; padding:6px 12px; min-height:40px; font-size:0.88rem;" onclick="window.location.href='../'">⬅️ Beranda</button>
-    <div style="font-weight:900; font-size:0.95rem;" id="status-skor-atas">⭐ 0 / 8</div>
+    <button class="tombol-anak" style="background:#64748B; padding:6px 12px; min-height:40px; font-size:0.86rem;" onclick="kembaliBeranda()">⬅️ Beranda</button>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <span class="lencana-level" id="badge-level-single">Level 1 / 100</span>
+      <span style="font-weight:900; font-size:0.92rem;" id="status-skor-atas">⭐ 0 / 5</span>
+    </div>
     <div style="display:flex; gap:6px;">
-      <button class="tombol-anak" id="btn-mode-belajar" style="display:none; background:#0288D1; padding:6px 10px; min-height:40px; font-size:0.84rem;" onclick="bukaModeBelajar()">📖 Belajar</button>
-      <button class="tombol-anak" id="btn-suara" style="background:var(--aksen-kedua, #0288D1); padding:6px 12px; min-height:40px; font-size:0.95rem;" onclick="toggleSuara()">🔊</button>
+      <button class="tombol-anak" id="btn-mode-belajar" style="display:none; background:#0288D1; padding:6px 10px; min-height:40px; font-size:0.82rem;" onclick="bukaModeBelajar()">📖 Belajar</button>
+      <button class="tombol-anak" id="btn-suara" style="background:var(--aksen-kedua, #0288D1); padding:6px 12px; min-height:40px; font-size:0.94rem;" onclick="toggleSuara()">🔊</button>
     </div>
   </div>
 
   <!-- TAHAP 1: ZONA BELAJAR SUKU KATA -->
   <div id="layar-belajar" class="kartu-tema">
-    <div style="font-weight:900; font-size:1.05rem;">1️⃣ Ketuk Huruf untuk Mendengar Bunyi Suku Kata</div>
+    <div style="font-weight:900; font-size:1.02rem;" id="judul-zona-belajar">1️⃣ Ketuk Huruf untuk Mendengar Bunyi Suku Kata</div>
 
     <div class="panggung-gabung" onclick="bunyikanSukuKataSaatIni()">
       <div class="rumus-sukukata">
@@ -222,7 +347,7 @@
         <span style="font-size:1.6rem;">=</span>
         <div class="hasil-sukukata" id="box-hasil">BA</div>
       </div>
-      <div class="contoh-kata" id="teks-contoh-kata">🎈 BA - LON</div>
+      <div class="contoh-kata" id="teks-contoh-kata">🎈 BA — BALON</div>
       <div style="font-size:0.82rem; font-weight:800; color:var(--teks-sekunder);">🔊 Ketuk kotak kuning untuk mengulang suara</div>
     </div>
 
@@ -234,15 +359,15 @@
       <div class="baris-tombol-huruf" id="baris-vokal"></div>
     </div>
 
-    <button class="tombol-anak" style="width:100%; background:#16A34A; font-size:1.1rem;" onclick="mulaiArenaAksi()">🚀 Mulai Petualangan Aksi!</button>
+    <button class="tombol-anak" style="width:100%; background:#16A34A; font-size:1.08rem;" id="btn-mulai-aksi" onclick="mulaiArenaAksi()">🚀 Mulai Level 1!</button>
   </div>
 
-  <!-- TAHAP 2: ARENA AKSI LARI & LOMPAT -->
+  <!-- TAHAP 2: ARENA AKSI SINGLE -->
   <div id="layar-aksi">
     <div class="bar-target-aksi">
-      <div style="font-weight:900; font-size:0.95rem;">🎯 Tangkap Suku Kata:</div>
+      <div style="font-weight:900; font-size:0.92rem;">🎯 Tangkap:</div>
       <div class="lencana-target" id="target-sukukata-hud">BA</div>
-      <div style="font-size:0.85rem; font-weight:900; color:#16A34A;" id="hint-kata-hud">🎈 BALON</div>
+      <div style="font-size:0.84rem; font-weight:900; color:#16A34A;" id="hint-kata-hud">🎈 BALON</div>
     </div>
 
     <div class="wadah-kanvas" id="wadah-kanvas">
@@ -253,18 +378,34 @@
       </div>
     </div>
   </div>
-
 </div>
 
-<!-- MODAL SELESAI -->
+<!-- MODE MULTIPLAYER 1 LAYAR: GENRE AKSI SIMULTAN (2 - 4 PEMAIN) -->
+<div id="wadah-split-aksi">
+  <div id="baris-atas-split" class="baris-split kolom-1"></div>
+
+  <div class="bilah-tengah-split">
+    <button class="btn-mini-split" style="background:#64748B;" onclick="kembaliBeranda()">⬅️ Keluar</button>
+    <span id="status-tengah-split">🏆 Level 1/100 • Target 5</span>
+    <div style="display:flex; gap:5px;">
+      <button class="btn-mini-split" style="background:#0288D1;" onclick="ucapkanTargetSplit()">🔊</button>
+      <button class="btn-mini-split" id="btn-suara-split" style="background:#16A34A;" onclick="toggleSuara()">🔊</button>
+    </div>
+  </div>
+
+  <div id="baris-bawah-split" class="baris-split kolom-1"></div>
+</div>
+
+<!-- MODAL SELESAI & NAIK LEVEL OTOMATIS -->
 <div id="modal-selesai" class="overlay-selesai">
-  <div class="kartu-tema" style="max-width:440px; width:100%; text-align:center; padding:20px 16px;">
+  <div class="kartu-tema" style="max-width:450px; width:100%; text-align:center; padding:20px 16px;">
     <div style="font-size:3.8rem;">🏆</div>
-    <h2 style="margin:6px 0; font-size:1.45rem;">Petualangan Hebat!</h2>
-    <p id="teks-ringkasan" style="font-size:1.05rem; font-weight:800; line-height:1.6; margin:12px 0 18px;"></p>
-    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-      <button class="tombol-anak" onclick="window.location.reload()">🔄 Main Lagi</button>
-      <button class="tombol-anak" style="background:var(--aksen-kedua, #0288D1);" onclick="window.location.href='../'">🏠 Beranda</button>
+    <h2 style="margin:6px 0; font-size:1.42rem;" id="judul-selesai">Level 1 Selesai!</h2>
+    <p id="teks-ringkasan" style="font-size:1.02rem; font-weight:800; line-height:1.55; margin:10px 0 16px;"></p>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+      <button class="tombol-anak" id="btn-lanjut-level" style="background:#16A34A; width:100%; font-size:1.08rem;" onclick="lanjutKeLevelBerikutnya()">➡️ Lanjut Level 2</button>
+      <button class="tombol-anak" style="background:#64748B; flex:1;" onclick="ulangLevelIni()">🔄 Ulangi</button>
+      <button class="tombol-anak" style="background:var(--aksen-kedua, #0288D1); flex:1;" onclick="kembaliBeranda()">🏠 Beranda</button>
     </div>
   </div>
 </div>
@@ -272,7 +413,15 @@
 <script>
 const GAME_ID = "paud-lari-sukukata";
 const Q = new URLSearchParams(window.location.search);
-const LEVEL = (Q.get("level") || "mudah").toLowerCase();
+const MODE = Q.get("mode") || "solo";
+const JENJANG = Q.get("jenjang") || "PAUD_TK";
+const JML_PEMAIN = Math.min(4, Math.max(2, parseInt(Q.get("pemain") || "2", 10)));
+const TIM = Q.get("tim") || "vs";
+const RUANG = Q.get("ruang") || "";
+const ME_USER = (Q.get("me") || "").toUpperCase();
+const LAWAN_USER = (Q.get("lawan") || "").toUpperCase();
+
+let levelSaatIni = Math.min(100, Math.max(1, parseInt(Q.get("level") || "1", 10)));
 
 const BANK_SUKUKATA = {
   BA: { kata: "BALON", ikon: "🎈", lafal: "ba" },
@@ -293,35 +442,64 @@ const BANK_SUKUKATA = {
 };
 
 const VOKAL_LIST = ["A", "I", "U", "E", "O"];
-const KONSONAN_LIST = LEVEL === "mudah" ? ["B"] : (LEVEL === "sedang" ? ["B", "C"] : ["B", "C", "D"]);
-const DAFTAR_AKTIF = [];
-KONSONAN_LIST.forEach(k => VOKAL_LIST.forEach(v => DAFTAR_AKTIF.push(k + v)));
+const AVATAR_MULTI = ["🐰", "🦊", "🐼", "🐯"];
 
-let konsonanPilih = KONSONAN_LIST[0];
+// Hitung parameter kesulitan otomatis berdasarkan Level 1..100
+function ambilKonfigurasiLevel(lvl) {
+  const n = Math.min(100, Math.max(1, Number(lvl || 1)));
+  let konsonan = ["B"];
+  if (n >= 16 && n <= 35) konsonan = ["B", "C"];
+  else if (n >= 36) konsonan = ["B", "C", "D"];
+
+  const daftarSukuKata = [];
+  konsonan.forEach(k => VOKAL_LIST.forEach(v => daftarSukuKata.push(k + v)));
+
+  const kecepatan = Number((2.7 + Math.min(2.6, (n - 1) * 0.026)).toFixed(2));
+  const targetBalon = n <= 15 ? 5 : (n <= 40 ? 6 : (n <= 75 ? 8 : 10));
+  const peluangBatu = n <= 5 ? 0 : Math.min(0.32, 0.1 + (n - 5) * 0.0025);
+  const peluangTarget = Math.max(0.45, 0.72 - (n - 1) * 0.0025);
+
+  return {
+    level: n,
+    konsonan,
+    daftarSukuKata,
+    kecepatan,
+    targetBalon,
+    peluangBatu,
+    peluangTarget
+  };
+}
+
+let cfgLevel = ambilKonfigurasiLevel(levelSaatIni);
+let konsonanPilih = cfgLevel.konsonan[0];
 let vokalPilih = "A";
 
-// Variabel Arena Aksi
-const TARGET_BINTANG = 8;
+// Variabel Arena Aksi Single
 let skorBenar = 0;
 let jumlahSalah = 0;
-let targetSaatIni = DAFTAR_AKTIF[0];
+let targetSaatIni = cfgLevel.daftarSukuKata[0];
 let avatarPemain = "🐰";
 let animasiId = null;
 let gameAktif = false;
 let pesanPop = { teks: "", warna: "#16A34A", sisa: 0 };
 
-// Fisika Canvas
 let canvas, ctx;
 let lebar = 600, tinggi = 320;
-let pemain = { x: 85, y: 0, vy: 0, r: 24, lompatSisa: 2 };
+let pemain = { x: 80, y: 0, vy: 0, r: 24, lompatSisa: 2 };
 let objekArena = [];
 let partikel = [];
 let awan = [
-  { x: 120, y: 42, s: 0.4 },
-  { x: 360, y: 65, s: 0.3 },
-  { x: 560, y: 35, s: 0.5 }
+  { x: 120, y: 40, s: 0.4 },
+  { x: 360, y: 62, s: 0.3 },
+  { x: 560, y: 34, s: 0.5 }
 ];
 let jedaSpawn = 0;
+
+// Variabel Arena Aksi Multiplayer Split-Screen (2 - 4 Pemain)
+let arenaSplit = [];
+let targetSplitBersama = "BA";
+let animasiSplitId = null;
+let splitAktif = false;
 
 function bicara(teks) {
   if (window.AudioAI?.isMuted?.()) return;
@@ -355,15 +533,37 @@ function bunyiSfx(jenis) {
 function toggleSuara() {
   if (!window.AudioAI) return;
   const muted = window.AudioAI.toggleMute();
-  document.getElementById("btn-suara").textContent = muted ? "🔇" : "🔊";
+  const ikon = muted ? "🔇" : "🔊";
+  document.getElementById("btn-suara").textContent = ikon;
+  document.getElementById("btn-suara-split").textContent = ikon;
   if (!muted) bunyiSfx("klik");
+}
+
+function kembaliBeranda() {
+  gameAktif = false;
+  splitAktif = false;
+  if (animasiId) cancelAnimationFrame(animasiId);
+  if (animasiSplitId) cancelAnimationFrame(animasiSplitId);
+  if (window.MesinMultiplayer?.hentikanPantauan) window.MesinMultiplayer.hentikanPantauan();
+  window.location.href = "../";
+}
+
+function perbaruiKonfigurasiKeLevel(lvlBaru) {
+  levelSaatIni = Math.min(100, Math.max(1, Number(lvlBaru || 1)));
+  cfgLevel = ambilKonfigurasiLevel(levelSaatIni);
+  if (!cfgLevel.konsonan.includes(konsonanPilih)) {
+    konsonanPilih = cfgLevel.konsonan[0];
+  }
+  document.getElementById("badge-level-single").textContent = `Level ${levelSaatIni} / 100`;
+  document.getElementById("status-skor-atas").textContent = `⭐ 0 / ${cfgLevel.targetBalon}`;
+  document.getElementById("btn-mulai-aksi").textContent = `🚀 Mulai Level ${levelSaatIni}!`;
 }
 
 // =========================================================
 // TAHAP 1: ZONA BELAJAR INTERAKTIF
 // =========================================================
 function renderZonaBelajar() {
-  document.getElementById("baris-konsonan").innerHTML = KONSONAN_LIST.map(k => `
+  document.getElementById("baris-konsonan").innerHTML = cfgLevel.konsonan.map(k => `
     <button class="btn-huruf ${k === konsonanPilih ? "aktif" : ""}" onclick="pilihKonsonan('${k}')">${k}</button>
   `).join("");
 
@@ -407,9 +607,12 @@ function bukaModeBelajar() {
 }
 
 // =========================================================
-// TAHAP 2: ARENA AKSI LARI & LOMPAT
+// TAHAP 2: ARENA AKSI SINGLE / BOT / ONLINE
 // =========================================================
 function mulaiArenaAksi() {
+  skorBenar = 0;
+  jumlahSalah = 0;
+  document.getElementById("status-skor-atas").textContent = `⭐ 0 / ${cfgLevel.targetBalon}`;
   document.getElementById("layar-belajar").style.display = "none";
   document.getElementById("layar-aksi").style.display = "flex";
   document.getElementById("btn-mode-belajar").style.display = "inline-block";
@@ -424,7 +627,7 @@ function mulaiArenaAksi() {
   pemain.lompatSisa = 2;
   objekArena = [];
   partikel = [];
-  jedaSpawn = 20;
+  jedaSpawn = 18;
   gameAktif = true;
 
   pilihTargetBaru(true);
@@ -441,11 +644,15 @@ function aturUkuranKanvas() {
   canvas.height = tinggi;
 }
 
-window.addEventListener("resize", aturUkuranKanvas);
+window.addEventListener("resize", () => {
+  aturUkuranKanvas();
+  if (MODE === "split") aturUkuranSemuaKanvasSplit();
+});
 
 function pilihTargetBaru(ucapkan = true) {
-  const kandidat = DAFTAR_AKTIF.filter(s => s !== targetSaatIni);
-  targetSaatIni = kandidat[Math.floor(Math.random() * kandidat.length)] || DAFTAR_AKTIF[0];
+  const pool = cfgLevel.daftarSukuKata;
+  const kandidat = pool.filter(s => s !== targetSaatIni);
+  targetSaatIni = kandidat[Math.floor(Math.random() * kandidat.length)] || pool[0];
   const info = BANK_SUKUKATA[targetSaatIni];
   document.getElementById("target-sukukata-hud").textContent = targetSaatIni;
   document.getElementById("hint-kata-hud").textContent = `${info.ikon} ${info.kata}`;
@@ -479,7 +686,8 @@ function lompatKarakter() {
 window.addEventListener("keydown", (e) => {
   if (e.code === "Space" || e.code === "ArrowUp") {
     e.preventDefault();
-    lompatKarakter();
+    if (MODE === "split" && arenaSplit[0]) lompatPemainSplit(0);
+    else lompatKarakter();
   }
 });
 
@@ -492,12 +700,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-function spawnObjek() {
+function spawnObjekSingle() {
   const lantaiY = tinggi * 0.72;
-  const acak = Math.random();
-
-  // 22% kemungkinan muncul batu kecil di tanah sebagai variasi aksi lompat
-  if (acak < 0.22) {
+  if (Math.random() < cfgLevel.peluangBatu) {
     objekArena.push({
       tipe: "batu",
       x: lebar + 30,
@@ -508,24 +713,24 @@ function spawnObjek() {
     return;
   }
 
-  // Munculkan balon suku kata (60% target benar, 40% pengecoh)
-  const adalahTarget = Math.random() < 0.6;
+  const pool = cfgLevel.daftarSukuKata;
+  const adalahTarget = Math.random() < cfgLevel.peluangTarget;
   let teks = targetSaatIni;
-  if (!adalahTarget) {
-    const lain = DAFTAR_AKTIF.filter(s => s !== targetSaatIni);
-    teks = lain[Math.floor(Math.random() * lain.length)] || "BI";
+  if (!adalahTarget && pool.length > 1) {
+    const lain = pool.filter(s => s !== targetSaatIni);
+    teks = lain[Math.floor(Math.random() * lain.length)];
   }
 
   const tingkatTinggi = Math.random();
   const yBalon = tingkatTinggi < 0.45
     ? lantaiY - 42
-    : (tingkatTinggi < 0.82 ? lantaiY - 108 : lantaiY - 165);
+    : (tingkatTinggi < 0.82 ? lantaiY - 106 : lantaiY - 160);
 
   const warnaBalon = ["#FF7043", "#29B6F6", "#AB47BC", "#FFA726", "#26A69A"];
   objekArena.push({
     tipe: "balon",
     x: lebar + 35,
-    y: Math.max(42, yBalon),
+    y: Math.max(40, yBalon),
     r: 26,
     teks,
     warna: warnaBalon[Math.floor(Math.random() * warnaBalon.length)],
@@ -551,9 +756,8 @@ function ledakkanPartikel(x, y, warna) {
 function loopAksi() {
   if (!gameAktif) return;
   const lantaiY = tinggi * 0.72;
-  const kecepatan = LEVEL === "sulit" ? 4.4 : (LEVEL === "sedang" ? 3.7 : 3.1);
+  const kecepatan = cfgLevel.kecepatan;
 
-  // Fisika pemain
   pemain.vy += 0.52;
   pemain.y += pemain.vy;
   if (pemain.y >= lantaiY - pemain.r) {
@@ -562,35 +766,30 @@ function loopAksi() {
     pemain.lompatSisa = 2;
   }
 
-  // Spawn objek berkala
   jedaSpawn -= 1;
   if (jedaSpawn <= 0) {
-    spawnObjek();
-    jedaSpawn = Math.round(78 + Math.random() * 32);
+    spawnObjekSingle();
+    jedaSpawn = Math.max(48, Math.round(82 - levelSaatIni * 0.25 + Math.random() * 24));
   }
 
-  // Bersihkan & gambar latar
   ctx.clearRect(0, 0, lebar, tinggi);
 
-  // Awan bergerak
-  ctx.font = "34px sans-serif";
+  ctx.font = "32px sans-serif";
   awan.forEach(a => {
     a.x -= a.s;
     if (a.x < -50) a.x = lebar + 50;
     ctx.fillText("☁️", a.x, a.y);
   });
 
-  // Garis rumput lantai
   ctx.fillStyle = "#15803D";
   ctx.fillRect(0, lantaiY, lebar, 6);
 
-  // Gambar & cek tabrakan objek
   for (let i = objekArena.length - 1; i >= 0; i--) {
     const obj = objekArena[i];
     obj.x -= kecepatan;
 
     if (obj.tipe === "batu") {
-      ctx.font = "30px sans-serif";
+      ctx.font = "28px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("🪨", obj.x, obj.y);
@@ -598,15 +797,13 @@ function loopAksi() {
       obj.faseAyun += 0.08;
       const yRender = obj.y + Math.sin(obj.faseAyun) * 4;
 
-      // Tali balon
       ctx.strokeStyle = "#64748B";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(obj.x, yRender + obj.r);
-      ctx.lineTo(obj.x, yRender + obj.r + 14);
+      ctx.lineTo(obj.x, yRender + obj.r + 13);
       ctx.stroke();
 
-      // Lingkaran balon
       ctx.fillStyle = obj.warna;
       ctx.beginPath();
       ctx.arc(obj.x, yRender, obj.r, 0, Math.PI * 2);
@@ -615,19 +812,14 @@ function loopAksi() {
       ctx.strokeStyle = "#FFF";
       ctx.stroke();
 
-      // Teks suku kata
       ctx.fillStyle = "#FFF";
-      ctx.font = "900 20px sans-serif";
+      ctx.font = "900 19px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(obj.teks, obj.x, yRender);
     }
 
-    // Cek tabrakan dengan pemain
-    const dx = pemain.x - obj.x;
-    const dy = pemain.y - obj.y;
-    const jarak = Math.hypot(dx, dy);
-
+    const jarak = Math.hypot(pemain.x - obj.x, pemain.y - obj.y);
     if (jarak < pemain.r + obj.r - 4) {
       objekArena.splice(i, 1);
       if (obj.tipe === "batu") {
@@ -636,13 +828,13 @@ function loopAksi() {
         pesanPop = { teks: "Hop! Lompati batunya!", warna: "#DC2626", sisa: 45 };
       } else if (obj.teks === targetSaatIni) {
         skorBenar += 1;
-        document.getElementById("status-skor-atas").textContent = `⭐ ${skorBenar} / ${TARGET_BINTANG}`;
+        document.getElementById("status-skor-atas").textContent = `⭐ ${skorBenar} / ${cfgLevel.targetBalon}`;
         bunyiSfx("benar");
         ledakkanPartikel(obj.x, obj.y, "#FFD54F");
-        pesanPop = { teks: `🎉 Hebat! ${obj.teks}!`, warna: "#16A34A", sisa: 55 };
+        pesanPop = { teks: `🎉 Hebat! ${obj.teks}!`, warna: "#16A34A", sisa: 50 };
 
-        if (skorBenar >= TARGET_BINTANG) {
-          selesaikanGame();
+        if (skorBenar >= cfgLevel.targetBalon) {
+          selesaikanLevelSingle();
           return;
         }
         pilihTargetBaru(true);
@@ -652,7 +844,7 @@ function loopAksi() {
         ledakkanPartikel(obj.x, obj.y, "#EF4444");
         const infoSalah = BANK_SUKUKATA[obj.teks];
         const infoBenar = BANK_SUKUKATA[targetSaatIni];
-        pesanPop = { teks: `Itu ${obj.teks}, cari ${targetSaatIni}!`, warna: "#DC2626", sisa: 65 };
+        pesanPop = { teks: `Itu ${obj.teks}, cari ${targetSaatIni}!`, warna: "#DC2626", sisa: 60 };
         bicara(`Itu ${infoSalah.lafal}. Ayo cari ${infoBenar.lafal}`);
       }
       continue;
@@ -661,13 +853,11 @@ function loopAksi() {
     if (obj.x < -50) objekArena.splice(i, 1);
   }
 
-  // Gambar karakter pemain
-  ctx.font = "44px sans-serif";
+  ctx.font = "42px sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(avatarPemain, pemain.x, pemain.y);
 
-  // Gambar partikel
   for (let i = partikel.length - 1; i >= 0; i--) {
     const pt = partikel[i];
     pt.x += pt.vx;
@@ -680,47 +870,396 @@ function loopAksi() {
     if (pt.umur <= 0) partikel.splice(i, 1);
   }
 
-  // Teks umpan balik melayang
   if (pesanPop.sisa > 0) {
     pesanPop.sisa -= 1;
     ctx.fillStyle = pesanPop.warna;
-    ctx.font = "900 20px sans-serif";
+    ctx.font = "900 19px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(pesanPop.teks, lebar / 2, 34);
+    ctx.fillText(pesanPop.teks, lebar / 2, 32);
   }
 
   animasiId = requestAnimationFrame(loopAksi);
 }
 
-async function selesaikanGame() {
+async function selesaikanLevelSingle() {
   gameAktif = false;
   if (animasiId) cancelAnimationFrame(animasiId);
   bunyiSfx("selesai");
 
+  const levelBerikutnya = Math.min(100, levelSaatIni + 1);
   if (window.SistemProfil?.catatHasilGame) {
-    await window.SistemProfil.catatHasilGame(GAME_ID, skorBenar, jumlahSalah, skorBenar);
+    await window.SistemProfil.catatHasilGame(GAME_ID, skorBenar, jumlahSalah, skorBenar, levelBerikutnya);
   }
 
-  document.getElementById("teks-ringkasan").textContent =
-    `Kamu berhasil menangkap ${skorBenar} balon suku kata dengan benar (+${skorBenar} ⭐)!`;
+  tampilkanModalNaikLevel(
+    `Level ${levelSaatIni} Selesai!`,
+    `Kamu menangkap ${skorBenar} balon suku kata (+${skorBenar} ⭐)!` +
+    (levelSaatIni < 100 ? `<br>Progres tersimpan: <strong>Level ${levelBerikutnya}</strong> terbuka!` : `<br>🏆 Selamat! Semua 100 Level telah tamat!`),
+    levelBerikutnya
+  );
+}
+
+// =========================================================
+// MODE MULTIPLAYER 1 LAYAR: GENRE AKSI SIMULTAN (2 - 4 PEMAIN)
+// =========================================================
+function inisialisasiMultiplayerAksi() {
+  document.getElementById("wadah-split-aksi").style.display = "flex";
+
+  const daftarUser = (Q.get("users") || "")
+    .split(",")
+    .map(s => s.trim().toUpperCase())
+    .filter(Boolean);
+
+  arenaSplit = [];
+  for (let i = 0; i < JML_PEMAIN; i++) {
+    const u = daftarUser[i] || "";
+    arenaSplit.push({
+      indeks: i,
+      username: u,
+      nama: u || `Pemain ${i + 1}`,
+      avatar: AVATAR_MULTI[i % AVATAR_MULTI.length],
+      benar: 0,
+      salah: 0,
+      target: cfgLevel.daftarSukuKata[0],
+      canvas: null,
+      ctx: null,
+      w: 300,
+      h: 180,
+      py: 0,
+      pvy: 0,
+      lompatSisa: 2,
+      objek: [],
+      jedaSpawn: 15 + i * 10,
+      pop: { teks: "", warna: "#16A34A", sisa: 0 }
+    });
+  }
+
+  let indeksAtas = [1];
+  let indeksBawah = [0];
+  if (JML_PEMAIN === 3) {
+    indeksAtas = [1];
+    indeksBawah = [0, 2];
+  } else if (JML_PEMAIN >= 4) {
+    indeksAtas = [1, 3];
+    indeksBawah = [0, 2];
+  }
+
+  const barisAtas = document.getElementById("baris-atas-split");
+  const barisBawah = document.getElementById("baris-bawah-split");
+  barisAtas.className = `baris-split kolom-${indeksAtas.length}`;
+  barisBawah.className = `baris-split kolom-${indeksBawah.length}`;
+
+  const buatZonaHtml = (idx, terbalik) => {
+    const p = arenaSplit[idx];
+    return `
+      <div class="zona-aksi-pemain ${terbalik ? "terbalik" : ""}" id="zona-aksi-${idx}" onpointerdown="tanganiSentuhZonaSplit(event, ${idx})">
+        <div class="hud-zona-aksi">
+          <span class="pill-nama-zona">${p.avatar} ${p.nama}</span>
+          <span class="pill-target-zona" id="target-split-${idx}">BA</span>
+          <span class="pill-skor-zona" id="skor-split-${idx}">⭐ 0</span>
+        </div>
+        <canvas id="kanvas-split-${idx}"></canvas>
+        <button class="btn-lompat-zona" onpointerdown="tanganiSentuhZonaSplit(event, ${idx})">⬆️ LOMPAT</button>
+      </div>
+    `;
+  };
+
+  barisAtas.innerHTML = indeksAtas.map(i => buatZonaHtml(i, true)).join("");
+  barisBawah.innerHTML = indeksBawah.map(i => buatZonaHtml(i, false)).join("");
+
+  arenaSplit.forEach(p => {
+    p.canvas = document.getElementById(`kanvas-split-${p.indeks}`);
+    p.ctx = p.canvas.getContext("2d");
+  });
+
+  aturUkuranSemuaKanvasSplit();
+  pilihTargetSplitBaru(true);
+
+  splitAktif = true;
+  if (animasiSplitId) cancelAnimationFrame(animasiSplitId);
+  loopMultiplayerAksi();
+}
+
+function aturUkuranSemuaKanvasSplit() {
+  arenaSplit.forEach(p => {
+    const zona = document.getElementById(`zona-aksi-${p.indeks}`);
+    if (!zona || !p.canvas) return;
+    const rect = zona.getBoundingClientRect();
+    p.w = Math.max(160, rect.width);
+    p.h = Math.max(120, rect.height);
+    p.canvas.width = p.w;
+    p.canvas.height = p.h;
+    const lantai = p.h * 0.74;
+    if (p.py === 0 || p.py > lantai - 18) p.py = lantai - 18;
+  });
+}
+
+function tanganiSentuhZonaSplit(event, idx) {
+  event.stopPropagation();
+  lompatPemainSplit(idx);
+}
+
+function lompatPemainSplit(idx) {
+  if (!splitAktif) return;
+  const p = arenaSplit[idx];
+  if (!p) return;
+  if (p.lompatSisa > 0) {
+    p.pvy = p.lompatSisa === 2 ? -9.5 : -8.5;
+    p.lompatSisa -= 1;
+    bunyiSfx("klik");
+  }
+}
+
+function pilihTargetSplitBaru(ucapkan = true) {
+  const pool = cfgLevel.daftarSukuKata;
+  if (TIM === "vs") {
+    const kandidat = pool.filter(s => s !== targetSplitBersama);
+    targetSplitBersama = kandidat[Math.floor(Math.random() * kandidat.length)] || pool[0];
+    arenaSplit.forEach(p => {
+      p.target = targetSplitBersama;
+      document.getElementById(`target-split-${p.indeks}`).textContent = targetSplitBersama;
+    });
+    document.getElementById("status-tengah-split").textContent =
+      `⚔️ Lvl ${levelSaatIni} • Target: ${targetSplitBersama} (${cfgLevel.targetBalon}⭐)`;
+    if (ucapkan) {
+      const info = BANK_SUKUKATA[targetSplitBersama];
+      bicara(`Tangkap suku kata ${info.lafal}`);
+    }
+  } else {
+    const totalTim = arenaSplit.reduce((acc, item) => acc + item.benar, 0);
+    const targetTim = cfgLevel.targetBalon * JML_PEMAIN;
+    arenaSplit.forEach(p => {
+      const acak = pool[Math.floor(Math.random() * pool.length)];
+      p.target = acak;
+      document.getElementById(`target-split-${p.indeks}`).textContent = acak;
+    });
+    document.getElementById("status-tengah-split").textContent =
+      `🤝 Lvl ${levelSaatIni} • Tim: ${totalTim}/${targetTim}⭐`;
+  }
+}
+
+function ucapkanTargetSplit() {
+  const kode = TIM === "vs" ? targetSplitBersama : (arenaSplit[0]?.target || "BA");
+  const info = BANK_SUKUKATA[kode];
+  bicara(`Tangkap suku kata ${info.lafal}`);
+}
+
+function spawnObjekZonaSplit(p) {
+  const lantai = p.h * 0.74;
+  if (Math.random() < cfgLevel.peluangBatu) {
+    p.objek.push({
+      tipe: "batu",
+      x: p.w + 22,
+      y: lantai - 12,
+      r: 12
+    });
+    return;
+  }
+
+  const pool = cfgLevel.daftarSukuKata;
+  const adalahTarget = Math.random() < 0.65;
+  let teks = p.target;
+  if (!adalahTarget && pool.length > 1) {
+    const lain = pool.filter(s => s !== p.target);
+    teks = lain[Math.floor(Math.random() * lain.length)];
+  }
+
+  const tinggiAcak = Math.random();
+  const yPos = tinggiAcak < 0.5 ? lantai - 32 : Math.max(42, lantai - 82);
+  const warnaBalon = ["#FF7043", "#29B6F6", "#AB47BC", "#FFA726", "#26A69A"];
+
+  p.objek.push({
+    tipe: "balon",
+    x: p.w + 25,
+    y: yPos,
+    r: 20,
+    teks,
+    warna: warnaBalon[Math.floor(Math.random() * warnaBalon.length)]
+  });
+}
+
+function loopMultiplayerAksi() {
+  if (!splitAktif) return;
+  const kec = Math.max(2.4, cfgLevel.kecepatan * 0.85);
+  const targetTimTotal = cfgLevel.targetBalon * JML_PEMAIN;
+
+  for (const p of arenaSplit) {
+    const c = p.ctx;
+    const lantai = p.h * 0.74;
+
+    p.pvy += 0.48;
+    p.py += p.pvy;
+    if (p.py >= lantai - 18) {
+      p.py = lantai - 18;
+      p.pvy = 0;
+      p.lompatSisa = 2;
+    }
+
+    p.jedaSpawn -= 1;
+    if (p.jedaSpawn <= 0) {
+      spawnObjekZonaSplit(p);
+      p.jedaSpawn = Math.max(44, Math.round(74 + Math.random() * 24));
+    }
+
+    c.clearRect(0, 0, p.w, p.h);
+    c.fillStyle = "#15803D";
+    c.fillRect(0, lantai, p.w, 5);
+
+    const px = 46;
+    for (let i = p.objek.length - 1; i >= 0; i--) {
+      const obj = p.objek[i];
+      obj.x -= kec;
+
+      if (obj.tipe === "batu") {
+        c.font = "22px sans-serif";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText("🪨", obj.x, obj.y);
+      } else {
+        c.fillStyle = obj.warna;
+        c.beginPath();
+        c.arc(obj.x, obj.y, obj.r, 0, Math.PI * 2);
+        c.fill();
+        c.lineWidth = 2;
+        c.strokeStyle = "#FFF";
+        c.stroke();
+
+        c.fillStyle = "#FFF";
+        c.font = "900 15px sans-serif";
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        c.fillText(obj.teks, obj.x, obj.y);
+      }
+
+      if (Math.hypot(px - obj.x, p.py - obj.y) < 18 + obj.r - 3) {
+        p.objek.splice(i, 1);
+        if (obj.tipe === "batu") {
+          bunyiSfx("salah");
+          p.pvy = -5.5;
+          p.pop = { teks: "Hop!", warna: "#DC2626", sisa: 30 };
+        } else if (obj.teks === p.target) {
+          p.benar += 1;
+          document.getElementById(`skor-split-${p.indeks}`).textContent = `⭐ ${p.benar}`;
+          bunyiSfx("benar");
+          p.pop = { teks: `+1 ⭐ (${obj.teks})`, warna: "#16A34A", sisa: 35 };
+
+          if (TIM === "vs") {
+            if (p.benar >= cfgLevel.targetBalon) {
+              selesaikanLevelSplit();
+              return;
+            }
+            pilihTargetSplitBaru(true);
+          } else {
+            const totalTim = arenaSplit.reduce((acc, item) => acc + item.benar, 0);
+            document.getElementById("status-tengah-split").textContent =
+              `🤝 Lvl ${levelSaatIni} • Tim: ${totalTim}/${targetTimTotal}⭐`;
+            if (totalTim >= targetTimTotal) {
+              selesaikanLevelSplit();
+              return;
+            }
+            const pool = cfgLevel.daftarSukuKata;
+            p.target = pool[Math.floor(Math.random() * pool.length)];
+            document.getElementById(`target-split-${p.indeks}`).textContent = p.target;
+          }
+        } else {
+          p.salah += 1;
+          bunyiSfx("salah");
+          p.pop = { teks: `Cari ${p.target}!`, warna: "#DC2626", sisa: 35 };
+        }
+        continue;
+      }
+
+      if (obj.x < -30) p.objek.splice(i, 1);
+    }
+
+    c.font = "32px sans-serif";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(p.avatar, px, p.py);
+
+    if (p.pop.sisa > 0) {
+      p.pop.sisa -= 1;
+      c.fillStyle = p.pop.warna;
+      c.font = "900 15px sans-serif";
+      c.textAlign = "center";
+      c.fillText(p.pop.teks, p.w / 2, 46);
+    }
+  }
+
+  animasiSplitId = requestAnimationFrame(loopMultiplayerAksi);
+}
+
+async function selesaikanLevelSplit() {
+  splitAktif = false;
+  if (animasiSplitId) cancelAnimationFrame(animasiSplitId);
+  bunyiSfx("selesai");
+
+  const levelBerikutnya = Math.min(100, levelSaatIni + 1);
+
+  if (window.MesinMultiplayer?.catatProgresMabar) {
+    await window.MesinMultiplayer.catatProgresMabar(GAME_ID, arenaSplit, TIM);
+  }
+  if (window.SistemProfil?.catatHasilKeUsername) {
+    for (const p of arenaSplit) {
+      if (p.username) {
+        await window.SistemProfil.catatHasilKeUsername(p.username, GAME_ID, 0, 0, 0, levelBerikutnya);
+      }
+    }
+  }
+
+  const daftarSkor = arenaSplit
+    .map(p => `${p.avatar} ${p.nama}: ⭐ ${p.benar}${p.username ? " (Tersimpan)" : ""}`)
+    .join("<br>");
+
+  tampilkanModalNaikLevel(
+    `Level ${levelSaatIni} Selesai!`,
+    `${TIM === "coop" ? "🤝 Kerja Sama Tim Hebat!<br>" : ""}${daftarSkor}`,
+    levelBerikutnya
+  );
+}
+
+// =========================================================
+// MODAL NAIK LEVEL OTOMATIS (1 -> 100)
+// =========================================================
+let targetLevelBerikutnya = 2;
+
+function tampilkanModalNaikLevel(judul, ringkasanHtml, nextLvl) {
+  targetLevelBerikutnya = nextLvl;
+  document.getElementById("judul-selesai").textContent = judul;
+  document.getElementById("teks-ringkasan").innerHTML = ringkasanHtml;
+
+  const btnLanjut = document.getElementById("btn-lanjut-level");
+  if (levelSaatIni >= 100) {
+    btnLanjut.style.display = "none";
+  } else {
+    btnLanjut.style.display = "block";
+    btnLanjut.textContent = `➡️ Lanjut Level ${nextLvl}`;
+  }
   document.getElementById("modal-selesai").style.display = "flex";
 }
 
-// Dukungan Split-Screen 2-4 Pemain
-function buatSoalSplitSukuKata() {
-  const target = DAFTAR_AKTIF[Math.floor(Math.random() * DAFTAR_AKTIF.length)];
-  const info = BANK_SUKUKATA[target];
-  const setOpsi = new Set([target]);
-  while (setOpsi.size < 4) {
-    const acak = DAFTAR_AKTIF[Math.floor(Math.random() * DAFTAR_AKTIF.length)];
-    setOpsi.add(acak);
+function lanjutKeLevelBerikutnya() {
+  document.getElementById("modal-selesai").style.display = "none";
+  perbaruiKonfigurasiKeLevel(targetLevelBerikutnya);
+
+  const url = new URL(window.location.href);
+  url.searchParams.set("level", String(levelSaatIni));
+  window.history.replaceState({}, "", url.toString());
+
+  if (MODE === "split") {
+    inisialisasiMultiplayerAksi();
+  } else {
+    mulaiArenaAksi();
   }
-  return {
-    visual: info.ikon,
-    pertanyaan: `Pilih suku kata awal "${info.kata}":`,
-    jawaban: target,
-    opsi: Array.from(setOpsi).sort(() => Math.random() - 0.5)
-  };
+}
+
+function ulangLevelIni() {
+  document.getElementById("modal-selesai").style.display = "none";
+  if (MODE === "split") {
+    inisialisasiMultiplayerAksi();
+  } else {
+    mulaiArenaAksi();
+  }
 }
 
 window.addEventListener("profil-siap", () => {
@@ -729,19 +1268,28 @@ window.addEventListener("profil-siap", () => {
     window.UIAnak.terapkanTema(profil.temaAktif);
   }
   if (profil?.avatar) avatarPemain = profil.avatar;
+
+  if (!Q.get("level") && window.SistemProfil?.ambilLevelGame) {
+    perbaruiKonfigurasiKeLevel(window.SistemProfil.ambilLevelGame(GAME_ID));
+    if (MODE !== "split") renderZonaBelajar();
+  }
 });
 
 window.addEventListener("DOMContentLoaded", () => {
   if (window.AudioAI?.isMuted) {
-    document.getElementById("btn-suara").textContent = window.AudioAI.isMuted() ? "🔇" : "🔊";
+    const ikon = window.AudioAI.isMuted() ? "🔇" : "🔊";
+    document.getElementById("btn-suara").textContent = ikon;
+    document.getElementById("btn-suara-split").textContent = ikon;
   }
 
-  if (window.MesinSplitScreen?.aktifkan({
-    gameId: GAME_ID,
-    buatSoal: () => buatSoalSplitSukuKata()
-  })) return;
+  perbaruiKonfigurasiKeLevel(levelSaatIni);
 
-  renderZonaBelajar();
+  if (MODE === "split") {
+    inisialisasiMultiplayerAksi();
+  } else {
+    document.getElementById("wadah-single").style.display = "flex";
+    renderZonaBelajar();
+  }
 });
 </script>
 </body>
