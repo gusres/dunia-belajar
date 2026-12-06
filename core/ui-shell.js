@@ -204,31 +204,31 @@ window.UIAnak = UIAnak;
       .avatar-tier-badge {
         position: absolute;
         bottom: -4px;
-        right: -4px;
+        right: -5px;
         background: #FFFFFF;
         border: 1.5px solid #CBD5E1;
         border-radius: 99px;
-        font-size: 0.68em;
-        line-height: 1.25;
-        padding: 0 4px;
+        font-size: 0.65em;
+        line-height: 1.2;
+        padding: 0 3px;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
         z-index: 2;
       }
-      .bingkai-s0 { border: 3px solid #60A5FA !important; }
-      .bingkai-s1 { border: 3px dashed #34D399 !important; }
-      .bingkai-s2 { border: 3px solid #F59E0B !important; }
-      .bingkai-s3 { border: 3px dotted #FB7185 !important; }
-      .bingkai-s4 { border: 4px double #4F46E5 !important; }
-      .bingkai-s5 { border: 4px solid #64748B !important; box-shadow: inset 0 0 0 2px #CBD5E1, 0 3px 8px rgba(15,23,42,0.14); }
-      .bingkai-s6 { border: 4px solid #9333EA !important; box-shadow: 0 0 10px rgba(147, 51, 234, 0.32); }
-      .bingkai-s7 { border: 4px solid #059669 !important; box-shadow: inset 0 0 0 2px #6EE7B7, 0 3px 8px rgba(15,23,42,0.14); }
+      .bingkai-s0 { border: 2.5px solid #60A5FA !important; }
+      .bingkai-s1 { border: 2.5px dashed #34D399 !important; }
+      .bingkai-s2 { border: 2.5px solid #F59E0B !important; }
+      .bingkai-s3 { border: 2.5px dotted #FB7185 !important; }
+      .bingkai-s4 { border: 3.5px double #4F46E5 !important; }
+      .bingkai-s5 { border: 3px solid #64748B !important; box-shadow: inset 0 0 0 1.5px #CBD5E1, 0 3px 8px rgba(15,23,42,0.14); }
+      .bingkai-s6 { border: 3px solid #9333EA !important; box-shadow: 0 0 10px rgba(147, 51, 234, 0.32); }
+      .bingkai-s7 { border: 3px solid #059669 !important; box-shadow: inset 0 0 0 1.5px #6EE7B7, 0 3px 8px rgba(15,23,42,0.14); }
       .bingkai-s8 {
-        border: 4px solid #D97706 !important;
+        border: 3px solid #D97706 !important;
         background-image: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 50%, #FEF3C7 100%) !important;
         box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
       }
       .bingkai-s9 {
-        border: 4px solid transparent !important;
+        border: 3px solid transparent !important;
         background-origin: border-box !important;
         background-clip: padding-box, border-box !important;
         background-image:
@@ -282,7 +282,7 @@ window.UIAnak = UIAnak;
     const info = ambilInfoAvatar(ikonAtauProfil);
     const ukuran = Number(opsi.ukuran || 46);
     const fontIkon = Math.round(ukuran * 0.56);
-    const fontBadge = Math.max(11, Math.round(ukuran * 0.28));
+    const fontBadge = Math.max(10, Math.round(ukuran * 0.28));
 
     return `
       <span
@@ -296,8 +296,8 @@ window.UIAnak = UIAnak;
     `;
   }
 
-  // 4. Helper HTML5 Canvas jika game menggambar karakter pelari di atas <canvas>
-  function gambarAvatarCanvas(ctx, ikonAtauProfil, x, y, radius = 26) {
+  // 4. Helper HTML5 Canvas untuk menggambar karakter pelari berbingkai di atas <canvas>
+  function gambarAvatarCanvas(ctx, ikonAtauProfil, x, y, radius = 26, opsi = {}) {
     if (!ctx) return;
     const info = ambilInfoAvatar(ikonAtauProfil);
     ctx.save();
@@ -305,8 +305,8 @@ window.UIAnak = UIAnak;
     // Latar lingkaran & bayangan
     ctx.shadowColor = (info.gayaKode === "s8" || info.gayaKode === "s9")
       ? "rgba(245, 158, 11, 0.55)"
-      : "rgba(15, 23, 42, 0.22)";
-    ctx.shadowBlur = 10;
+      : "rgba(15, 23, 42, 0.24)";
+    ctx.shadowBlur = 8;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fillStyle = info.warnaBg;
@@ -314,9 +314,9 @@ window.UIAnak = UIAnak;
     ctx.shadowBlur = 0;
 
     // Bingkai luar sesuai tier
-    ctx.lineWidth = Math.max(3, radius * 0.14);
-    if (info.gayaKode === "s1") ctx.setLineDash([6, 4]);
-    else if (info.gayaKode === "s3") ctx.setLineDash([2, 4]);
+    ctx.lineWidth = Math.max(2.5, radius * 0.14);
+    if (info.gayaKode === "s1") ctx.setLineDash([5, 3]);
+    else if (info.gayaKode === "s3") ctx.setLineDash([2, 3]);
 
     if (info.gayaKode === "s9") {
       const grad = ctx.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
@@ -337,20 +337,25 @@ window.UIAnak = UIAnak;
       ctx.beginPath();
       ctx.arc(x, y, radius - ctx.lineWidth * 0.95, 0, Math.PI * 2);
       ctx.lineWidth = 1.5;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.88)";
       ctx.stroke();
     }
 
-    // Ikon karakter di tengah
-    ctx.font = `${Math.round(radius * 1.22)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", serif`;
+    // Ikon karakter di tengah (mendukung balikHorizontal agar menghadap arah lari)
+    ctx.save();
+    ctx.translate(x, y + radius * 0.05);
+    if (opsi.balikHorizontal) ctx.scale(-1, 1);
+    ctx.font = `${Math.round(radius * 1.18)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(info.ikon, x, y + radius * 0.05);
+    ctx.fillStyle = "#000000";
+    ctx.fillText(info.ikon, 0, 0);
+    ctx.restore();
 
     // Lencana tier di sudut kanan bawah
     const bx = x + radius * 0.72;
     const by = y + radius * 0.72;
-    const br = Math.max(9, radius * 0.36);
+    const br = Math.max(8, radius * 0.36);
     ctx.beginPath();
     ctx.arc(bx, by, br, 0, Math.PI * 2);
     ctx.fillStyle = "#FFFFFF";
@@ -359,7 +364,9 @@ window.UIAnak = UIAnak;
     ctx.strokeStyle = info.warnaBorder;
     ctx.stroke();
 
-    ctx.font = `${Math.round(br * 1.2)}px serif`;
+    ctx.font = `${Math.round(br * 1.18)}px serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     ctx.fillText(info.badge, bx, by + 0.5);
     ctx.restore();
   }
