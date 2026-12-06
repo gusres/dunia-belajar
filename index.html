@@ -49,9 +49,10 @@
     .baris-user-split { display: grid; grid-template-columns: 88px 1fr; gap: 6px; align-items: center; margin-bottom: 6px; text-align: left; }
 
     .kontrol-toko { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .pratinjau-tile-stiker {
-      width: 48px; height: 48px; margin: 0 auto 6px; border-radius: 10px;
-      border: 2px solid rgba(0,0,0,0.12); background-size: 24px 24px; background-repeat: repeat;
+    .ikon-stiker-besar {
+      width: 56px; height: 56px; margin: 0 auto 6px; border-radius: 14px;
+      border: 2px solid rgba(0,0,0,0.08); display: flex; align-items: center;
+      justify-content: center; font-size: 2.35rem; line-height: 1;
     }
     .kartu-terpilih { border-color: var(--aksen-utama) !important; box-shadow: 0 0 0 2px var(--aksen-utama); }
   </style>
@@ -93,7 +94,7 @@
         <div>
           <div style="font-weight:900; font-size:1.2rem;" id="ui-nama">Nama Anak</div>
           <div style="font-size:0.84rem; color:var(--teks-sekunder);">
-            <span class="badge-jenjang" id="ui-jenjang">PAUD &amp; TK</span> • Kode: <strong id="ui-kode" class="badge-kode-klik" onclick="bukaUbahUsername()" title="Ketuk untuk ubah username">---</strong> ✏️ • Tile: <strong id="ui-stiker-aktif">Bawaan</strong>
+            <span class="badge-jenjang" id="ui-jenjang">PAUD &amp; TK</span> • Kode: <strong id="ui-kode" class="badge-kode-klik" onclick="bukaUbahUsername()" title="Ketuk untuk ubah username">---</strong> ✏️ • Stiker Latar: <strong id="ui-stiker-aktif">Bawaan</strong>
           </div>
         </div>
       </div>
@@ -148,7 +149,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: TEMA, 100 AVATAR, DAN 1.000 STIKER TILE LATAR HALAMAN -->
+    <!-- TAB 2: TEMA, 100 AVATAR, DAN 1.000 STIKER LATAR HALAMAN -->
     <div id="konten-toko" style="display:none;">
       <div class="kartu-tema" style="margin-bottom:12px;">
         <h3 style="margin:0 0 10px; font-size:1.12rem;">🌍 Pilih Tema Dunia (Gratis)</h3>
@@ -177,8 +178,8 @@
       <div class="kartu-tema">
         <div class="kontrol-toko">
           <div>
-            <h3 style="margin:0; font-size:1.12rem;">🧩 Tukar Stiker Tile Latar Halaman (1.000 Stiker)</h3>
-            <div style="font-size:0.82rem; color:var(--teks-sekunder);">Menjadi tile latar belakang halaman di luar game (di dalam game memakai tema).</div>
+            <h3 style="margin:0; font-size:1.12rem;">🧩 Tukar Stiker Latar Halaman (1.000 Stiker)</h3>
+            <div style="font-size:0.82rem; color:var(--teks-sekunder);">Saat dipasang, stiker otomatis menjadi pola tile latar belakang halaman utama.</div>
           </div>
           <select id="filter-tier-stiker" class="select-level" onchange="halamanStiker = 1; renderTokoStiker(ambilProfilAman())">
             <option value="semua">Semua (#1–#1000)</option>
@@ -356,7 +357,7 @@ function buatStikerKe(nomor) {
   const motif = MOTIF_STIKER_TILE[idx % MOTIF_STIKER_TILE.length];
   const kualitas = Math.floor(idx / 100);
   const harga = 3 + Math.round((idx / 999) * 85) + (kualitas >= 8 ? 7 : 0);
-  const kodeStiker = `TILE-${String(idx + 1).padStart(4, "0")}`;
+  const kodeStiker = `STIKER-${String(idx + 1).padStart(4, "0")}`;
   return {
     id: kodeStiker,
     nomor: idx + 1,
@@ -1033,14 +1034,13 @@ function renderTokoStiker(profil) {
     const st = buatStikerKe(n);
     const punya = koleksiStiker.includes(st.id);
     const dipakai = profil.stikerAktif === st.id;
-    const tileUrl = buatDataUrlTileStiker(st);
     cards += `
       <div class="kartu-tema kartu-klik ${dipakai ? "kartu-terpilih" : ""}" onclick="prosesKlikStiker(${st.nomor})">
-        <div class="pratinjau-tile-stiker" style="background-image:url('${tileUrl}')"></div>
+        <div class="ikon-stiker-besar" style="background:${st.warna};">${st.ikon}</div>
         <div style="font-weight:900; font-size:0.74rem;">${st.id}</div>
         <div style="font-size:0.72rem; color:var(--teks-sekunder); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${st.nama}</div>
         <div style="font-size:0.8rem; font-weight:900; color:${dipakai ? "#16A34A" : "var(--aksen-utama)"}; margin-top:3px;">
-          ${dipakai ? "✓ Tile Aktif" : (punya ? "Pasang Tile" : `⭐ ${st.harga}`)}
+          ${dipakai ? "✓ Dipasang" : (punya ? "Pasang" : `⭐ ${st.harga}`)}
         </div>
       </div>
     `;
@@ -1093,13 +1093,19 @@ async function prosesKlikStiker(nomor) {
     window.UIAnak?.rayakanBenar?.();
   }
 
-  profil.stikerAktif = st.id;
-  profil.tileStiker = {
-    id: st.id,
-    ikon: st.ikon,
-    warna: st.warna,
-    dataUrl: buatDataUrlTileStiker(st)
-  };
+  if (profil.stikerAktif === st.id) {
+    profil.stikerAktif = null;
+    profil.tileStiker = null;
+  } else {
+    profil.stikerAktif = st.id;
+    profil.tileStiker = {
+      id: st.id,
+      ikon: st.ikon,
+      warna: st.warna,
+      dataUrl: buatDataUrlTileStiker(st)
+    };
+  }
+
   const semua = JSON.parse(localStorage.getItem("db_semua_profil_v1") || "{}");
   semua[profil.kodePemain] = profil;
   localStorage.setItem("db_semua_profil_v1", JSON.stringify(semua));
